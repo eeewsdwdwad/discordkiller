@@ -47,6 +47,8 @@ model User {
   receivedFriendRequests Friendship[]       @relation("ReceivedFriendRequests")
   blockedUsers           Block[]            @relation("BlockedUsers")
   blockedBy              Block[]            @relation("BlockedBy")
+  createdEvents          Event[]            @relation("EventCreator")
+  eventRSVPs             EventRSVP[]        @relation("EventRSVPs")
 
   @@map("users")
 }
@@ -60,7 +62,7 @@ model Server {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  owner        User           @relation("ServerOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  owner        User             @relation("ServerOwner", fields: [ownerId], references: [id], onDelete: Cascade)
   members      ServerMember[]
   channels     Channel[]
   invites      Invite[]
@@ -69,6 +71,8 @@ model Server {
   Emoji        Emoji[]
   Sticker      Sticker[]
   AuditLog     AuditLog[]
+  events       Event[]
+  discovery    ServerDiscovery?
 
   @@map("servers")
 }
@@ -116,6 +120,7 @@ model Channel {
   voiceSessions VoiceSession[]
   files         File[]
   forumPosts    ForumPost[]
+  events        Event[]
 
   @@map("channels")
 }
@@ -801,3 +806,73 @@ model Command {
 }
 
 // Server Analytics and Insights
+
+enum EventType {
+  VOICE
+  STAGE
+  EXTERNAL
+}
+
+enum RSVPStatus {
+  INTERESTED
+  GOING
+  NOT_GOING
+}
+
+model Event {
+  id          String    @id @default(uuid())
+  name        String
+  description String?   @db.Text
+  type        EventType
+  startTime   DateTime  @map("start_time")
+  endTime     DateTime? @map("end_time")
+  location    String?
+  coverImage  String?   @map("cover_image")
+  recurring   Boolean   @default(false)
+  recurrence  Json?
+  serverId    String    @map("server_id")
+  channelId   String?   @map("channel_id")
+  creatorId   String    @map("creator_id")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+
+  server  Server      @relation(fields: [serverId], references: [id], onDelete: Cascade)
+  channel Channel?    @relation(fields: [channelId], references: [id], onDelete: SetNull)
+  creator User        @relation("EventCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  rsvps   EventRSVP[]
+
+  @@map("events")
+}
+
+model EventRSVP {
+  id        String     @id @default(uuid())
+  eventId   String     @map("event_id")
+  userId    String     @map("user_id")
+  status    RSVPStatus
+  createdAt DateTime   @default(now()) @map("created_at")
+  updatedAt DateTime   @updatedAt @map("updated_at")
+
+  event Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  user  User  @relation("EventRSVPs", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, userId])
+  @@map("event_rsvps")
+}
+
+model ServerDiscovery {
+  id          String   @id @default(uuid())
+  serverId    String   @unique @map("server_id")
+  description String   @db.Text
+  category    String
+  tags        String[]
+  banner      String?
+  featured    Boolean  @default(false)
+  verified    Boolean  @default(false)
+  memberCount Int      @default(0) @map("member_count")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  server Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
+
+  @@map("server_discovery")
+}
