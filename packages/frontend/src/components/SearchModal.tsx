@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { X, Clock, ExternalLink, FileText } from 'lucide-react';
-import { Modal } from './Modal';
+import Modal from './Modal';
 import { SearchBar } from './SearchBar';
 import { searchApi, SearchResult } from '../lib/api/search';
 import { useAuthStore } from '../stores/authStore';
