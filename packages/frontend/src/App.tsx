@@ -14,6 +14,8 @@ import { EventDetailPage } from './pages/EventDetailPage';
 import SubscriptionPage from './pages/SubscriptionPage';
 import SubscriptionSuccessPage from './pages/SubscriptionSuccessPage';
 import DMsPage from './pages/dms/DMsPage';
+import TemplatesPage from './pages/templates/TemplatesPage';
+import TemplateDetailPage from './pages/templates/TemplateDetailPage';
 
 function App() {
   const { user, isLoading, checkAuth } = useAuthStore();
@@ -78,6 +80,14 @@ function App() {
       <Route
         path="/events/:eventId"
         element={user ? <EventDetailPage /> : <Navigate to="/login" replace />}
+      />
+      <Route
+        path="/templates"
+        element={user ? <TemplatesPage /> : <Navigate to="/login" replace />}
+      />
+      <Route
+        path="/templates/:id"
+        element={user ? <TemplateDetailPage /> : <Navigate to="/login" replace />}
       />
       <Route
         path="/*"

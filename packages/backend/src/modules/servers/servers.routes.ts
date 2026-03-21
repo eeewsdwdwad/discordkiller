@@ -14,6 +14,7 @@ import {
   leaveServer,
   updateMemberRole,
 } from './members.controller.js';
+import { getServerWebhooks } from '../bots/webhooks.controller.js';
 import { authenticate } from '../../middleware/auth.js';
 import { createEndpointRateLimiter } from '../../middleware/advanced-rate-limit.js';
 
@@ -23,6 +24,7 @@ const router = Router();
 router.post('/', authenticate, createEndpointRateLimiter('serverCreate'), createServer);
 router.get('/', authenticate, getUserServers);
 router.get('/:id', authenticate, getServerById);
+router.get('/:id/webhooks', authenticate, getServerWebhooks);
 router.patch('/:id', authenticate, updateServer);
 router.delete('/:id', authenticate, deleteServer);
 

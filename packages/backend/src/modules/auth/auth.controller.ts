@@ -210,6 +210,8 @@ export const getMe = async (req: AuthRequest, res: Response) => {
         bio: true,
         status: true,
         customStatus: true,
+        dateOfBirth: true,
+        ageVerified: true,
         createdAt: true,
         updatedAt: true,
       },

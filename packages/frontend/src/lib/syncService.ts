@@ -1,7 +1,6 @@
 import { messageQueue } from './messageQueue';
 import { cacheService } from './cacheService';
 import { useOfflineStore } from '../stores/offlineStore';
-import { useMessageStore } from '../stores/messageStore';
 import api from './api';
 
 class SyncService {

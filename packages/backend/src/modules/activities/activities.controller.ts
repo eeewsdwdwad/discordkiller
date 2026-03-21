@@ -109,7 +109,7 @@ export const getUserActivity = async (req: Request, res: Response) => {
 
     res.json(activity);
   } catch (error) {
-    console.error('Error getting user activity:', error);
+    logger.error('Failed to get user activity', { error, userId: req.params.userId });
     res.status(500).json({ error: 'Failed to get user activity' });
   }
 };
@@ -128,7 +128,7 @@ export const getActivityHistory = async (req: Request, res: Response) => {
 
     res.json(activities);
   } catch (error) {
-    console.error('Error getting activity history:', error);
+    logger.error('Failed to get activity history', { error, userId: (req as any).user?.id });
     res.status(500).json({ error: 'Failed to get activity history' });
   }
 };
@@ -170,7 +170,7 @@ export const spotifyCallback = async (req: Request, res: Response) => {
     const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
     res.redirect(`${frontendUrl}/settings/connections?spotify_access_token=${access_token}&spotify_refresh_token=${refresh_token}&spotify_expires_in=${expires_in}`);
   } catch (error) {
-    console.error('Error in Spotify callback:', error);
+    logger.error('Spotify callback failed', { error });
     res.status(500).json({ error: 'Failed to connect Spotify' });
   }
 };
@@ -204,7 +204,7 @@ export const connectSpotify = async (req: Request, res: Response) => {
 
     res.json({ message: 'Spotify connected successfully' });
   } catch (error) {
-    console.error('Error connecting Spotify:', error);
+    logger.error('Failed to connect Spotify', { error, userId: (req as any).user?.id });
     res.status(500).json({ error: 'Failed to connect Spotify' });
   }
 };
@@ -230,7 +230,7 @@ export const disconnectSpotify = async (req: Request, res: Response) => {
 
     res.json({ message: 'Spotify disconnected successfully' });
   } catch (error) {
-    console.error('Error disconnecting Spotify:', error);
+    logger.error('Failed to disconnect Spotify', { error, userId: (req as any).user?.id });
     res.status(500).json({ error: 'Failed to disconnect Spotify' });
   }
 };
@@ -254,7 +254,7 @@ export const getSpotifyStatus = async (req: Request, res: Response) => {
       connection
     });
   } catch (error) {
-    console.error('Error getting Spotify status:', error);
+    logger.error('Failed to get Spotify status', { error, userId: (req as any).user?.id });
     res.status(500).json({ error: 'Failed to get Spotify status' });
   }
 };

@@ -31,6 +31,7 @@ import activitiesRoutes from './modules/activities/activities.routes.js';
 import badgesRoutes from './modules/badges/badges.routes.js';
 import dmsRoutes from './modules/dms/dms.routes.js';
 import pinsRoutes from './modules/pins/pins.routes.js';
+import queryMetricsRoutes from './routes/metrics.routes.js';
 import metricsRoutes from './routes/metrics.routes.js';
 import healthRoutes from './routes/health.routes.js';
 import { logger } from './utils/logger.js';
@@ -75,7 +76,7 @@ app.use(metricsMiddleware);
 
 // Health and metrics endpoints (no auth required)
 app.use('/', healthRoutes);
-app.use('/', metricsRoutes);
+app.use('/api/metrics', queryMetricsRoutes);
 
 // Rate limiting on auth endpoints
 app.use('/api/auth/login', authLimiter);
@@ -110,6 +111,8 @@ app.use('/api/folders', foldersRoutes);
 app.use('/api/search', searchRoutes);
 app.use('/api/badges', badgesRoutes);
 app.use('/api', activitiesRoutes);
+app.use('/api/dms', dmsRoutes);
+app.use('/api/templates', templatesRoutes);
 
 // 404 handler
 app.use((req, res) => {

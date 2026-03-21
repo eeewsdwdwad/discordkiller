@@ -7,6 +7,7 @@ interface Server {
   name: string;
   icon?: string;
   ownerId: string;
+  vanityUrl?: string;
   channels: any[];
   members: any[];
   owner: {
@@ -35,10 +36,12 @@ interface ServerState {
   isLoading: boolean;
   fetchServers: () => Promise<void>;
   createServer: (data: { name: string; icon?: string }) => Promise<Server>;
-  updateServer: (id: string, data: { name?: string; icon?: string | null }) => Promise<void>;
+  updateServer: (id: string, data: { name?: string; icon?: string | null; vanityUrl?: string | null }) => Promise<void>;
   deleteServer: (id: string) => Promise<void>;
   setCurrentServer: (server: Server | null) => void;
   getServerById: (id: string) => Promise<Server>;
+  checkVanityUrl: (vanityUrl: string) => Promise<boolean>;
+  getServerByVanityUrl: (vanityUrl: string) => Promise<any>;
   createInvite: (serverId: string, data: { expiresAt?: string; maxUses?: number }) => Promise<Invite>;
   joinServer: (inviteCode: string) => Promise<Server>;
   getServerMembers: (serverId: string) => Promise<any[]>;
@@ -118,6 +121,16 @@ export const useServerStore = create<ServerState>((set, _get) => ({
 
   getServerById: async (id) => {
     const response = await api.get(`/servers/${id}`);
+    return response.data;
+  },
+
+  checkVanityUrl: async (vanityUrl) => {
+    const response = await api.post('/servers/vanity/check', { vanityUrl });
+    return response.data.available;
+  },
+
+  getServerByVanityUrl: async (vanityUrl) => {
+    const response = await api.get(`/servers/vanity/${vanityUrl}`);
     return response.data;
   },
 

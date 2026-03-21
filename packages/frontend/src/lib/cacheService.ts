@@ -111,7 +111,7 @@ class CacheService {
   }
 
   // Channels
-  async cacheChannels(serverId: string, channels: any[]) {
+  async cacheChannels(_serverId: string, channels: any[]) {
     const cachedChannels: CachedChannel[] = channels.map((channel) => ({
       ...channel,
       createdAt: new Date(channel.createdAt),
