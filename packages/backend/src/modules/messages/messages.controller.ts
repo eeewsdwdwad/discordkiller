@@ -34,6 +34,23 @@ export const createMessage = async (req: AuthRequest, res: Response) => {
       return res.status(403).json({ error: 'Access denied' });
     }
 
+    const member = channel.server.members[0];
+    const userRoles = member.role === 'OWNER' || member.role === 'ADMIN' ? ['OWNER', 'ADMIN'] : [];
+
+    // Check slowmode
+    const slowmodeCheck = await slowmodeService.checkSlowmode(
+      data.channelId,
+      req.user!.userId,
+      userRoles
+    );
+
+    if (!slowmodeCheck.canSend) {
+      return res.status(429).json({
+        error: 'Slowmode active',
+        remainingSeconds: slowmodeCheck.remainingSeconds,
+      });
+    }
+
     // Process video embeds
     const videoEmbeds = await VideoMetadataService.processMessageEmbeds(data.content);
 

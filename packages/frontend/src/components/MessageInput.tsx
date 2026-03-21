@@ -93,6 +93,21 @@ export function MessageInput({ channelId }: MessageInputProps) {
     checkSlowmode();
   }, [channelId, currentChannel?.slowmode]);
 
+  // Check slowmode status
+  useEffect(() => {
+    const checkSlowmode = async () => {
+      if (currentChannel?.slowmode) {
+        try {
+          const response = await api.get(`/servers/channels/${channelId}/slowmode`);
+          setSlowmodeRemaining(response.data.remainingSeconds || 0);
+        } catch (error) {
+          console.error('Failed to check slowmode:', error);
+        }
+      }
+    };
+    checkSlowmode();
+  }, [channelId, currentChannel?.slowmode]);
+
   useKeyboardShortcuts({
     'format-bold': () => applyFormatting('**', '**'),
     'format-italic': () => applyFormatting('*', '*'),

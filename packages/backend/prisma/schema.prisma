@@ -531,3 +531,57 @@ enum BadgeType {
   ACHIEVEMENT
   SERVER
 }
+
+// Direct Messages System
+
+model DirectMessage {
+  id         String    @id @default(uuid())
+  senderId   String    @map("sender_id")
+  receiverId String    @map("receiver_id")
+  content    String    @db.Text
+  read       Boolean   @default(false)
+  editedAt   DateTime? @map("edited_at")
+  createdAt  DateTime  @default(now()) @map("created_at")
+
+  sender   User @relation("SentDMs", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User @relation("ReceivedDMs", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@index([senderId, receiverId])
+  @@index([receiverId, read])
+  @@map("direct_messages")
+}
+
+model DMConversation {
+  id            String    @id @default(uuid())
+  user1Id       String    @map("user1_id")
+  user2Id       String    @map("user2_id")
+  lastMessageAt DateTime? @map("last_message_at")
+  createdAt     DateTime  @default(now()) @map("created_at")
+
+  user1 User @relation("DMConversationsUser1", fields: [user1Id], references: [id], onDelete: Cascade)
+  user2 User @relation("DMConversationsUser2", fields: [user2Id], references: [id], onDelete: Cascade)
+
+  @@unique([user1Id, user2Id])
+  @@index([user1Id])
+  @@index([user2Id])
+  @@map("dm_conversations")
+}
+
+// OAuth Models
+
+model OAuthAccount {
+  id           String    @id @default(uuid())
+  userId       String    @map("user_id")
+  provider     String    // google, github, discord
+  providerId   String    @map("provider_id")
+  accessToken  String?   @map("access_token") @db.Text
+  refreshToken String?   @map("refresh_token") @db.Text
+  expiresAt    DateTime? @map("expires_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerId])
+  @@index([userId])
+  @@map("oauth_accounts")
+}
