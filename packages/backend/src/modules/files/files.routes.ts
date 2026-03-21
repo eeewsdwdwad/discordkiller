@@ -6,7 +6,7 @@ import {
   deleteFile,
   getChannelFiles,
 } from './files.controller.js';
-import { authenticate } from '../../middleware/auth.js';
+import { authenticate, authenticateFileAccess } from '../../middleware/auth.js';
 import { upload, handleMulterError } from '../../middleware/upload.js';
 import { createEndpointRateLimiter } from '../../middleware/advanced-rate-limit.js';
 
@@ -78,7 +78,7 @@ router.post('/upload', authenticate, createEndpointRateLimiter('fileUpload'), up
  *               type: string
  *               format: binary
  */
-router.get('/:id', authenticate, downloadFile);
+router.get('/:id', authenticateFileAccess, downloadFile);
 
 /**
  * @swagger
