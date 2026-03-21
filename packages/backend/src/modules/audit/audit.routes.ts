@@ -8,16 +8,13 @@ import {
 
 const router = Router();
 
-// All audit routes require authentication
-router.use(authenticate);
-
 // Get audit log with filters
-router.get('/servers/:id/audit-log', getAuditLog);
+router.get('/servers/:id/audit-log', authenticate, getAuditLog);
 
 // Export audit log
-router.get('/servers/:id/audit-log/export', exportAuditLog);
+router.get('/servers/:id/audit-log/export', authenticate, exportAuditLog);
 
 // Get available filter options
-router.get('/servers/:id/audit-log/filters', getAuditLogFilters);
+router.get('/servers/:id/audit-log/filters', authenticate, getAuditLogFilters);
 
 export default router;

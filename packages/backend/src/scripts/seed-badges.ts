@@ -62,11 +62,20 @@ async function seedBadges() {
     const allBadges = [...platformBadges, ...achievementBadges];
 
     for (const badge of allBadges) {
-      await prisma.badges.upsert({
+      const existing = await prisma.badges.findFirst({
         where: { name: badge.name },
-        update: badge,
-        create: badge,
       });
+
+      if (existing) {
+        await prisma.badges.update({
+          where: { id: existing.id },
+          data: badge,
+        });
+      } else {
+        await prisma.badges.create({
+          data: badge,
+        });
+      }
     }
 
     logger.info('Badges seeded successfully');

@@ -26,27 +26,27 @@ model User {
   createdAt    DateTime   @default(now()) @map("created_at")
   updatedAt    DateTime   @updatedAt @map("updated_at")
 
-  serverMembers      ServerMember[]
-  ownedServers       Server[]           @relation("ServerOwner")
-  messages           Message[]
-  voiceSessions      VoiceSession[]
-  uploadedFiles      File[]
-  TwoFactorAuth      TwoFactorAuth?
-  Emoji              Emoji[]
-  ServerTemplate     ServerTemplate[]
-  TemplateReview     TemplateReview[]
-  ServerFolder       ServerFolder[]
-  AuditLog           AuditLog[]
-  forumPosts         ForumPost[]
-  forumReplies       ForumReply[]
-  forumVotes         ForumVote[]
-  user_badges        user_badges[]
-  activities         Activity[]
-  spotifyConnection  SpotifyConnection?
-  sentFriendRequests     Friendship[] @relation("SentFriendRequests")
-  receivedFriendRequests Friendship[] @relation("ReceivedFriendRequests")
-  blockedUsers           Block[]      @relation("BlockedUsers")
-  blockedBy              Block[]      @relation("BlockedBy")
+  serverMembers          ServerMember[]
+  ownedServers           Server[]           @relation("ServerOwner")
+  messages               Message[]
+  voiceSessions          VoiceSession[]
+  uploadedFiles          File[]
+  TwoFactorAuth          TwoFactorAuth?
+  Emoji                  Emoji[]
+  ServerTemplate         ServerTemplate[]
+  TemplateReview         TemplateReview[]
+  ServerFolder           ServerFolder[]
+  AuditLog               AuditLog[]
+  forumPosts             ForumPost[]
+  forumReplies           ForumReply[]
+  forumVotes             ForumVote[]
+  user_badges            user_badges[]
+  activities             Activity[]
+  spotifyConnection      SpotifyConnection?
+  sentFriendRequests     Friendship[]       @relation("SentFriendRequests")
+  receivedFriendRequests Friendship[]       @relation("ReceivedFriendRequests")
+  blockedUsers           Block[]            @relation("BlockedUsers")
+  blockedBy              Block[]            @relation("BlockedBy")
 
   @@map("users")
 }
@@ -99,17 +99,17 @@ enum ChannelType {
 }
 
 model Channel {
-  id              String      @id @default(uuid())
-  serverId        String      @map("server_id")
-  name            String
-  type            ChannelType @default(TEXT)
-  position        Int         @default(0)
-  categoryId      String?     @map("category_id")
-  nsfw            Boolean     @default(false)
-  slowmode        Int?        @default(0)
-  slowmodeExempt  String[]    @default([]) @map("slowmode_exempt")
-  createdAt       DateTime    @default(now()) @map("created_at")
-  updatedAt       DateTime    @updatedAt @map("updated_at")
+  id             String      @id @default(uuid())
+  serverId       String      @map("server_id")
+  name           String
+  type           ChannelType @default(TEXT)
+  position       Int         @default(0)
+  categoryId     String?     @map("category_id")
+  nsfw           Boolean     @default(false)
+  slowmode       Int?        @default(0)
+  slowmodeExempt String[]    @default([]) @map("slowmode_exempt")
+  createdAt      DateTime    @default(now()) @map("created_at")
+  updatedAt      DateTime    @updatedAt @map("updated_at")
 
   server        Server         @relation(fields: [serverId], references: [id], onDelete: Cascade)
   messages      Message[]
