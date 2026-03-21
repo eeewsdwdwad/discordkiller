@@ -57,7 +57,7 @@ export const updateCurrentUser = async (req: AuthRequest, res: Response) => {
         ...(data.avatar !== undefined && { avatar: data.avatar }),
         ...(data.status && { status: data.status }),
         ...(data.customStatus !== undefined && { customStatus: data.customStatus }),
-      },
+      } as any,
       select: {
         id: true,
         email: true,

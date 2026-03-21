@@ -4,6 +4,7 @@ import { prismaMock } from '../mocks/prisma.js';
 import { mockUser, mockUserResponse } from '../fixtures/users.js';
 import * as passwordUtils from '../../utils/password.js';
 import * as jwtUtils from '../../utils/jwt.js';
+import { AuthRequest } from '../../middleware/auth.js';
 
 // Mock the database module
 jest.mock('../../config/database.js', () => ({
@@ -21,7 +22,7 @@ const mockGenerateAccessToken = jwtUtils.generateAccessToken as jest.MockedFunct
 const mockGenerateRefreshToken = jwtUtils.generateRefreshToken as jest.MockedFunction<typeof jwtUtils.generateRefreshToken>;
 
 describe('Auth Controller', () => {
-  let mockReq: Partial<Request>;
+  let mockReq: Partial<AuthRequest>;
   let mockRes: Partial<Response>;
   let jsonMock: jest.Mock;
   let statusMock: jest.Mock;

@@ -49,7 +49,7 @@ export const updateFingerprint = async (req: AuthRequest, res: Response) => {
     }
 
     // Validate consistency
-    const errors = validateFingerprintConsistency(data);
+    const errors = validateFingerprintConsistency(data as any);
     if (errors.length > 0) {
       return res.status(400).json({ error: 'Fingerprint validation failed', details: errors });
     }

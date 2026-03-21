@@ -82,7 +82,7 @@ export function generateFingerprint(options?: {
   const taskbarHeight = randomInt(40, 80);
 
   const webglVendor = randomChoice(WEBGL_VENDORS);
-  const webglRenderer = randomChoice(WEBGL_RENDERERS[webglVendor]);
+  const webglRenderer = randomChoice(WEBGL_RENDERERS[webglVendor as keyof typeof WEBGL_RENDERERS]);
 
   const timezone = options?.timezone || randomChoice(TIMEZONES);
   const timezoneOffset = getTimezoneOffset(timezone);
@@ -158,7 +158,7 @@ export function generateFingerprint(options?: {
     plugins: [],
 
     // Do Not Track
-    doNotTrack: randomChoice(['1', null, undefined]),
+    doNotTrack: randomChoice(['1', undefined, undefined]),
 
     // Client rects
     clientRectsNoise: true,

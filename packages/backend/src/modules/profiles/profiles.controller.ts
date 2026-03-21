@@ -239,7 +239,7 @@ export const cloneProfile = async (req: AuthRequest, res: Response) => {
         lastUsed: null,
         useCount: 0,
         fingerprint: {
-          create: fingerprintData,
+          create: fingerprintData as any,
         },
       },
       include: {
@@ -285,18 +285,18 @@ export const bulkCreateProfiles = async (req: AuthRequest, res: Response) => {
       profiles.push({
         name,
         status: 'ACTIVE',
-        groupId: data.groupId,
+        groupId: data.groupId ?? undefined,
         userId,
         platformPreset: data.platformPreset,
         startupUrls: [],
-        fingerprint: fingerprintData ? { create: fingerprintData } : undefined,
+        fingerprint: fingerprintData ? { create: fingerprintData as any } : undefined,
       });
     }
 
     const created = await Promise.all(
       profiles.map(profile =>
         prisma.profile.create({
-          data: profile,
+          data: profile as any,
           include: { group: true, fingerprint: false, tags: true },
         })
       )
