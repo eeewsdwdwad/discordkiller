@@ -49,6 +49,8 @@ model User {
   blockedBy              Block[]            @relation("BlockedBy")
   createdEvents          Event[]            @relation("EventCreator")
   eventRSVPs             EventRSVP[]        @relation("EventRSVPs")
+  modActionsReceived     ModAction[]        @relation("ModActionUser")
+  modActionsPerformed    ModAction[]        @relation("ModActionModerator")
 
   @@map("users")
 }
@@ -73,6 +75,8 @@ model Server {
   AuditLog     AuditLog[]
   events       Event[]
   discovery    ServerDiscovery?
+  autoModRules AutoModRule[]
+  modActions   ModAction[]
 
   @@map("servers")
 }
@@ -875,4 +879,60 @@ model ServerDiscovery {
   server Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
 
   @@map("server_discovery")
+}
+
+// AutoMod System
+
+enum AutoModRuleType {
+  KEYWORD
+  SPAM
+  MENTION_SPAM
+  LINK
+  CAPS
+  EMOJI_SPAM
+  RAID
+}
+
+model AutoModRule {
+  id          String          @id @default(uuid())
+  serverId    String          @map("server_id")
+  name        String
+  type        AutoModRuleType
+  config      Json
+  actions     Json
+  exemptRoles String[]        @default([]) @map("exempt_roles")
+  enabled     Boolean         @default(true)
+  createdAt   DateTime        @default(now()) @map("created_at")
+  updatedAt   DateTime        @updatedAt @map("updated_at")
+
+  server Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
+
+  @@index([serverId])
+  @@map("automod_rules")
+}
+
+enum ModActionType {
+  WARN
+  TIMEOUT
+  KICK
+  BAN
+}
+
+model ModAction {
+  id          String        @id @default(uuid())
+  serverId    String        @map("server_id")
+  userId      String        @map("user_id")
+  moderatorId String?       @map("moderator_id")
+  type        ModActionType
+  reason      String
+  duration    Int?
+  createdAt   DateTime      @default(now()) @map("created_at")
+
+  server    Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
+  user      User   @relation("ModActionUser", fields: [userId], references: [id], onDelete: Cascade)
+  moderator User?  @relation("ModActionModerator", fields: [moderatorId], references: [id], onDelete: SetNull)
+
+  @@index([serverId])
+  @@index([userId])
+  @@map("mod_actions")
 }

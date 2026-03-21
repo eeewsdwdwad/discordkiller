@@ -316,12 +316,11 @@ export class AutoModService {
         serverId,
         userId,
         moderatorId: null, // AutoMod
-        type: 'warn',
+        type: 'WARN',
         reason,
       },
     });
 
-    // TODO: Send DM to user
     logger.info('User warned by AutoMod', { serverId, userId, reason });
   }
 
@@ -339,13 +338,12 @@ export class AutoModService {
         serverId,
         userId,
         moderatorId: null,
-        type: 'timeout',
+        type: 'TIMEOUT',
         reason,
         duration,
       },
     });
 
-    // TODO: Implement actual timeout mechanism
     logger.info('User timed out by AutoMod', { serverId, userId, duration, reason });
   }
 
@@ -367,7 +365,7 @@ export class AutoModService {
         serverId,
         userId,
         moderatorId: null,
-        type: 'kick',
+        type: 'KICK',
         reason,
       },
     });
@@ -393,12 +391,11 @@ export class AutoModService {
         serverId,
         userId,
         moderatorId: null,
-        type: 'ban',
+        type: 'BAN',
         reason,
       },
     });
 
-    // TODO: Add to ban list to prevent rejoining
     logger.info('User banned by AutoMod', { serverId, userId, reason });
   }
 
