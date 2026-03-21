@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { X } from 'lucide-react';
-import { api } from '../../lib/api';
+import api from '../../lib/api';
 
 interface SetActivityModalProps {
   onClose: () => void;

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useSocket } from '../../hooks/useSocket';
-import { api } from '../../lib/api';
+import api from '../../lib/api';
 import { ActivityCard } from './ActivityCard';
 
 interface Activity {
