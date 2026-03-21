@@ -1,12 +1,8 @@
 import {
   KeyHelper,
-  SignalProtocolAddress,
-  SessionBuilder,
-  SessionCipher,
-  MessageType,
 } from '@privacyresearch/libsignal-protocol-typescript';
 import { encryptionStorage } from './storage';
-import type { KeyBundle, StoredIdentityKey, StoredPreKey, StoredSignedPreKey } from './types';
+import type { StoredIdentityKey, StoredPreKey, StoredSignedPreKey } from './types';
 import axios from 'axios';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';

@@ -4,7 +4,7 @@ import { useEventStore } from '../stores/eventStore';
 import { socketService } from '../lib/socket';
 
 export const useEventSocket = () => {
-  const token = useAuthStore((state) => state.token);
+  const user = useAuthStore((state) => state.user);
   const handleEventCreated = useEventStore((state) => state.handleEventCreated);
   const handleEventUpdated = useEventStore((state) => state.handleEventUpdated);
   const handleEventDeleted = useEventStore((state) => state.handleEventDeleted);
@@ -12,7 +12,7 @@ export const useEventSocket = () => {
   const handleEventStarting = useEventStore((state) => state.handleEventStarting);
 
   useEffect(() => {
-    if (!token) return;
+    if (!user) return;
 
     // Event handlers
     socketService.onEventCreated(handleEventCreated);
@@ -29,7 +29,7 @@ export const useEventSocket = () => {
       socketService.off('event:starting');
     };
   }, [
-    token,
+    user,
     handleEventCreated,
     handleEventUpdated,
     handleEventDeleted,

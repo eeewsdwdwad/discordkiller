@@ -70,7 +70,7 @@ export class SessionManager {
     );
 
     const ciphertext = await sessionCipher.encrypt(
-      this.stringToArrayBuffer(message)
+      new TextEncoder().encode(message)
     );
 
     return {

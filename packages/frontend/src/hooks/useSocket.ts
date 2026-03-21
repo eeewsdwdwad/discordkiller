@@ -3,13 +3,13 @@ import { useAuthStore } from '../stores/authStore';
 import { useMessageStore } from '../stores/messageStore';
 import { useNotificationStore } from '../stores/notificationStore';
 import { useEventStore } from '../stores/eventStore';
-import socketService from '../lib/socket';
+import { socketService } from '../lib/socket';
 
 export const useSocket = () => {
-  const token = useAuthStore((state) => state.token);
-  const handleNewMessage = useMessageStore((state) => state.handleNewMessage);
-  const handleMessageUpdate = useMessageStore((state) => state.handleMessageUpdate);
-  const handleMessageDelete = useMessageStore((state) => state.handleMessageDelete);
+  const user = useAuthStore((state) => state.user);
+  const addMessage = useMessageStore((state) => state.addMessage);
+  const updateMessageInStore = useMessageStore((state) => state.updateMessageInStore);
+  const removeMessage = useMessageStore((state) => state.removeMessage);
   const addNotification = useNotificationStore((state) => state.addNotification);
 
   // Event handlers
@@ -20,18 +20,19 @@ export const useSocket = () => {
   const handleEventStarting = useEventStore((state) => state.handleEventStarting);
 
   useEffect(() => {
-    if (!token) return;
+    const token = localStorage.getItem('accessToken');
+    if (!token || !user) return;
 
     // Connect socket
-    socketService.connect(token);
+    socketService.connect(token, user.id);
 
     // Message handlers
-    socketService.onMessage(handleNewMessage);
-    socketService.onMessageUpdate(handleMessageUpdate);
-    socketService.onMessageDelete(handleMessageDelete);
+    socketService.onMessage((message: any) => addMessage(message));
+    socketService.onMessageUpdate((message: any) => updateMessageInStore(message));
+    socketService.onMessageDelete((data: any) => removeMessage(data.id, data.channelId));
 
     // Notification handler
-    socketService.onNotification((notification) => {
+    socketService.onNotification((notification: any) => {
       addNotification(notification);
     });
 
@@ -40,11 +41,12 @@ export const useSocket = () => {
     socketService.onEventUpdated(handleEventUpdated);
     socketService.onEventDeleted(handleEventDeleted);
     socketService.onEventRSVP(handleEventRSVP);
-    socketService.onEventStarting((data) => {
+    socketService.onEventStarting((data: any) => {
       handleEventStarting(data);
       // Show notification for event starting
       addNotification({
         id: `event-starting-${data.id}`,
+        userId: user.id,
         type: 'EVENT_STARTING',
         title: 'Event Starting Soon',
         body: `"${data.name}" is starting in 5 minutes!`,
@@ -58,10 +60,10 @@ export const useSocket = () => {
       socketService.disconnect();
     };
   }, [
-    token,
-    handleNewMessage,
-    handleMessageUpdate,
-    handleMessageDelete,
+    user,
+    addMessage,
+    updateMessageInStore,
+    removeMessage,
     addNotification,
     handleEventCreated,
     handleEventUpdated,

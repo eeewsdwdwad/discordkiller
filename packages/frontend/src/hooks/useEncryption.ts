@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { encryptionService } from '../lib/encryption';
-import { useAuthStore } from '../store/authStore';
+import { useAuthStore } from '../stores/authStore';
 
 export function useEncryption() {
   const [isInitialized, setIsInitialized] = useState(false);

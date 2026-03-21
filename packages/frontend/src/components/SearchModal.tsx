@@ -3,7 +3,6 @@ import { ExternalLink, FileText } from 'lucide-react';
 import Modal from './Modal';
 import { SearchBar } from './SearchBar';
 import { searchApi, SearchResult } from '../lib/api/search';
-import { useAuthStore } from '../stores/authStore';
 import { formatDistanceToNow } from 'date-fns';
 
 interface SearchModalProps {

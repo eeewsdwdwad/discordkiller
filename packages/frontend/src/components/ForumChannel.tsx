@@ -65,12 +65,6 @@ const ForumChannel: React.FC = () => {
       <div className="p-4 border-b border-gray-700">
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-bold text-white">Forum</h2>
-          <button
-            onClick={() => setShowCreatePost(true)}
-            className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
-          >
-            Create Post
-          </button>
         </div>
 
         <div className="flex gap-2">
