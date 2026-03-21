@@ -1,4 +1,4 @@
-import { api } from './client';
+import api from '../api';
 
 export interface SearchResult {
   id: string;
