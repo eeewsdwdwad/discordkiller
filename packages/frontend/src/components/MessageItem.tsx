@@ -6,6 +6,8 @@ import { ForwardModal } from './ForwardModal';
 import { EncryptionBadge } from './EncryptionBadge';
 import { VideoEmbed } from './VideoEmbed';
 import { MarkdownRenderer } from './MarkdownRenderer';
+import { FilePreview } from './FilePreview';
+import { getFileDownloadUrl } from '../lib/files-api';
 
 interface MessageItemProps {
   message: {
@@ -15,6 +17,14 @@ interface MessageItemProps {
     editedAt: string | null;
     encrypted?: boolean;
     embeds?: any;
+    files?: Array<{
+      id: string;
+      filename: string;
+      originalName: string;
+      mimetype: string;
+      size: number;
+      isImage: boolean;
+    }>;
     user: {
       id: string;
       username: string;
@@ -114,6 +124,19 @@ export const MessageItem: React.FC<MessageItemProps> = ({
             <div className="space-y-2 mt-2">
               {message.embeds.videos.map((video: any, index: number) => (
                 <VideoEmbed key={`${message.id}-video-${index}`} metadata={video} />
+              ))}
+            </div>
+          )}
+
+          {/* File Attachments */}
+          {message.files && message.files.length > 0 && (
+            <div className="space-y-2 mt-2">
+              {message.files.map((file) => (
+                <FilePreview
+                  key={file.id}
+                  file={file}
+                  downloadUrl={getFileDownloadUrl(file.id)}
+                />
               ))}
             </div>
           )}

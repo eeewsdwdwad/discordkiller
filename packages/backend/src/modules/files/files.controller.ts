@@ -108,6 +108,40 @@ export const uploadFile = async (req: AuthRequest, res: Response) => {
       },
     });
 
+    // If file is attached to a message, emit update event so clients see it immediately
+    if (data.messageId) {
+      const io = req.app.get('io');
+      if (io) {
+        const updatedMessage = await prisma.message.findUnique({
+          where: { id: data.messageId },
+          include: {
+            user: {
+              select: {
+                id: true,
+                username: true,
+                avatar: true,
+                status: true,
+              },
+            },
+            files: {
+              select: {
+                id: true,
+                filename: true,
+                originalName: true,
+                mimetype: true,
+                size: true,
+                isImage: true,
+              },
+            },
+          },
+        });
+
+        if (updatedMessage) {
+          io.to(`channel:${data.channelId}`).emit('message:update', updatedMessage);
+        }
+      }
+    }
+
     res.status(201).json(file);
   } catch (error: any) {
     // Clean up file if it was uploaded
