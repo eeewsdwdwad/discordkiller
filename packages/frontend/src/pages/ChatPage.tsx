@@ -40,7 +40,7 @@ export function ChatPage() {
 
   // Keyboard shortcuts
   useKeyboardShortcuts({
-    'quick-switcher': () => {}, // QuickSwitcher manages its own state
+    'quick-switcher': () => {}, // QuickSwitcher manages its own state via useQuickSwitcher hook
     'show-shortcuts': () => setIsShortcutsHelpOpen(true),
     'search-channel': () => setIsSearchOpen(true),
     'mark-all-read': () => markAllAsRead(),
