@@ -125,7 +125,7 @@ export const login = async (req: Request, res: Response) => {
     const user = await prisma.user.findUnique({
       where: { email: data.email },
       include: {
-        twoFactorAuth: true,
+        TwoFactorAuth: true,
       },
     });
 
@@ -140,7 +140,7 @@ export const login = async (req: Request, res: Response) => {
     }
 
     // Check if 2FA is enabled
-    if (user.twoFactorAuth && user.twoFactorAuth.enabled) {
+    if (user.TwoFactorAuth && user.TwoFactorAuth.enabled) {
       // Return 2FA required response
       return res.json({
         requires2FA: true,
@@ -210,8 +210,6 @@ export const getMe = async (req: AuthRequest, res: Response) => {
         bio: true,
         status: true,
         customStatus: true,
-        dateOfBirth: true,
-        ageVerified: true,
         createdAt: true,
         updatedAt: true,
       },

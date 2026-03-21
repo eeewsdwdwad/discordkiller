@@ -1,8 +1,8 @@
 import { Server as SocketServer } from 'socket.io';
 import { Server as HttpServer } from 'http';
-import prisma from '../config/database.js';
-import { verifyAccessToken } from '../utils/jwt.js';
-import { logger } from '../utils/logger.js';
+import prisma from '../../config/database.js';
+import { verifyAccessToken } from '../../utils/jwt.js';
+import { logger } from '../../utils/logger.js';
 
 interface BotSocketData {
   botId: string;

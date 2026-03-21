@@ -5,6 +5,7 @@ import prisma from '../config/database.js';
 import { env } from './env.js';
 import { SocketRateLimiter } from '../middleware/socket-rate-limit.js';
 import { websocketConnectionsActive, websocketMessagesTotal } from '../utils/metrics.js';
+import { logger } from '../utils/logger.js';
 
 interface AuthenticatedSocket extends Socket {
   userId?: string;

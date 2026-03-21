@@ -5,7 +5,7 @@ import { logger } from '../utils/logger.js';
 const router = Router();
 
 // Metrics endpoint for Prometheus
-router.get('/metrics', async (req: Request, res: Response) => {
+router.get('/', async (req: Request, res: Response) => {
   try {
     res.set('Content-Type', register.contentType);
     const metrics = await register.metrics();
@@ -16,7 +16,7 @@ router.get('/metrics', async (req: Request, res: Response) => {
 });
 
 // Frontend performance metrics endpoint
-router.post('/metrics/frontend', async (req: Request, res: Response) => {
+router.post('/frontend', async (req: Request, res: Response) => {
   try {
     const { webVitals, customMetrics, userAgent, url, timestamp } = req.body;
 
@@ -55,7 +55,7 @@ router.post('/metrics/frontend', async (req: Request, res: Response) => {
 });
 
 // Frontend error tracking endpoint
-router.post('/metrics/errors', async (req: Request, res: Response) => {
+router.post('/errors', async (req: Request, res: Response) => {
   try {
     const { message, stack, componentStack, url, userAgent, timestamp, severity, context } = req.body;
 

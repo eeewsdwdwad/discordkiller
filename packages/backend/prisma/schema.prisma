@@ -26,21 +26,23 @@ model User {
   createdAt    DateTime   @default(now()) @map("created_at")
   updatedAt    DateTime   @updatedAt @map("updated_at")
 
-  serverMembers  ServerMember[]
-  ownedServers   Server[]         @relation("ServerOwner")
-  messages       Message[]
-  voiceSessions  VoiceSession[]
-  uploadedFiles  File[]
-  TwoFactorAuth  TwoFactorAuth?
-  Emoji          Emoji[]
-  ServerTemplate ServerTemplate[]
-  TemplateReview TemplateReview[]
-  ServerFolder   ServerFolder[]
-  AuditLog       AuditLog[]
-  forumPosts     ForumPost[]
-  forumReplies   ForumReply[]
-  forumVotes     ForumVote[]
-  user_badges    user_badges[]
+  serverMembers      ServerMember[]
+  ownedServers       Server[]           @relation("ServerOwner")
+  messages           Message[]
+  voiceSessions      VoiceSession[]
+  uploadedFiles      File[]
+  TwoFactorAuth      TwoFactorAuth?
+  Emoji              Emoji[]
+  ServerTemplate     ServerTemplate[]
+  TemplateReview     TemplateReview[]
+  ServerFolder       ServerFolder[]
+  AuditLog           AuditLog[]
+  forumPosts         ForumPost[]
+  forumReplies       ForumReply[]
+  forumVotes         ForumVote[]
+  user_badges        user_badges[]
+  activities         Activity[]
+  spotifyConnection  SpotifyConnection?
 
   @@map("users")
 }
@@ -99,6 +101,7 @@ model Channel {
   type       ChannelType @default(TEXT)
   position   Int         @default(0)
   categoryId String?     @map("category_id")
+  nsfw       Boolean     @default(false)
   createdAt  DateTime    @default(now()) @map("created_at")
   updatedAt  DateTime    @updatedAt @map("updated_at")
 
@@ -566,6 +569,48 @@ enum BadgeType {
   PLATFORM
   ACHIEVEMENT
   SERVER
+}
+
+// Activity System
+
+enum ActivityType {
+  PLAYING
+  STREAMING
+  LISTENING
+  WATCHING
+  COMPETING
+  CUSTOM
+}
+
+model Activity {
+  id         String       @id @default(uuid())
+  userId     String       @map("user_id")
+  type       ActivityType
+  name       String
+  details    String?
+  state      String?
+  largeImage String?      @map("large_image")
+  smallImage String?      @map("small_image")
+  startTime  DateTime?    @map("start_time")
+  createdAt  DateTime     @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("activities")
+}
+
+model SpotifyConnection {
+  id           String   @id @default(uuid())
+  userId       String   @unique @map("user_id")
+  accessToken  String   @map("access_token") @db.Text
+  refreshToken String   @map("refresh_token") @db.Text
+  expiresAt    DateTime @map("expires_at")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("spotify_connections")
 }
 
 // Forum System
