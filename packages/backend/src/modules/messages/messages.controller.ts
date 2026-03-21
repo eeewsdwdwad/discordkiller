@@ -78,6 +78,7 @@ export const createMessage = async (req: AuthRequest, res: Response) => {
             status: true,
           },
         },
+        files: true,
       },
     });
 

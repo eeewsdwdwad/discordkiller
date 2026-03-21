@@ -38,6 +38,14 @@ interface Message {
     status: string;
   };
   reactions?: Reaction[];
+  files?: Array<{
+    id: string;
+    filename: string;
+    originalName: string;
+    mimetype: string;
+    size: number;
+    isImage: boolean;
+  }>;
 }
 
 interface MessageState {
