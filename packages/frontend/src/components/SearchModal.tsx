@@ -70,7 +70,7 @@ export const SearchModal = ({
     const parts = text.split(new RegExp(`(${cleanQuery})`, 'gi'));
     return parts.map((part, i) =>
       part.toLowerCase() === cleanQuery.toLowerCase() ? (
-        <mark key={i} className="bg-yellow-500 text-black">
+        <mark key={i} className="bg-warning-500 text-background-primary px-1 rounded">
           {part}
         </mark>
       ) : (
@@ -99,14 +99,14 @@ export const SearchModal = ({
         />
 
         {results.length > 0 && (
-          <div className="text-sm text-gray-400">
+          <div className="text-sm text-text-secondary">
             Found {total} results in {processingTime}ms
           </div>
         )}
 
         <div className="max-h-96 overflow-y-auto space-y-2">
           {results.length === 0 && query && !isLoading && (
-            <div className="text-center py-8 text-gray-400">
+            <div className="text-center py-8 text-text-secondary">
               No results found
             </div>
           )}
@@ -115,7 +115,7 @@ export const SearchModal = ({
             <div
               key={result.id}
               onClick={() => handleResultClick(result)}
-              className="p-3 bg-gray-700 rounded-lg hover:bg-gray-600 cursor-pointer transition-colors"
+              className="p-3 bg-background-secondary rounded-lg hover:bg-background-hover cursor-pointer transition-colors border border-border-primary"
             >
               <div className="flex items-start gap-3">
                 <img
@@ -125,30 +125,30 @@ export const SearchModal = ({
                 />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="font-semibold text-white">
+                    <span className="font-semibold text-text-primary">
                       {result.username}
                     </span>
-                    <span className="text-xs text-gray-400">
+                    <span className="text-xs text-text-muted">
                       {formatDistanceToNow(new Date(result.createdAt), {
                         addSuffix: true,
                       })}
                     </span>
                     {result.editedAt && (
-                      <span className="text-xs text-gray-500">(edited)</span>
+                      <span className="text-xs text-text-muted">(edited)</span>
                     )}
                   </div>
-                  <div className="text-sm text-gray-300 break-words">
+                  <div className="text-sm text-text-secondary break-words">
                     {highlightText(result.content, query)}
                   </div>
                   <div className="flex items-center gap-2 mt-2">
                     {result.hasLink && (
-                      <span className="inline-flex items-center gap-1 text-xs text-blue-400">
+                      <span className="inline-flex items-center gap-1 text-xs text-info-400">
                         <ExternalLink className="w-3 h-3" />
                         Link
                       </span>
                     )}
                     {result.hasFile && (
-                      <span className="inline-flex items-center gap-1 text-xs text-green-400">
+                      <span className="inline-flex items-center gap-1 text-xs text-success-400">
                         <FileText className="w-3 h-3" />
                         File
                       </span>
