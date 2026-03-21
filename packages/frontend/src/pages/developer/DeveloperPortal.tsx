@@ -16,7 +16,6 @@ interface BotData {
 }
 
 export default function DeveloperPortal() {
-  const user = useAuthStore((state) => state.user);
   const [bots, setBots] = useState<BotData[]>([]);
   const [loading, setLoading] = useState(true);
   const [showCreateModal, setShowCreateModal] = useState(false);

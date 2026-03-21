@@ -5,7 +5,6 @@ import { CheckCircle } from 'lucide-react';
 export default function SubscriptionSuccessPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const sessionId = searchParams.get('session_id');
 
   useEffect(() => {
     // Redirect to subscription page after 3 seconds

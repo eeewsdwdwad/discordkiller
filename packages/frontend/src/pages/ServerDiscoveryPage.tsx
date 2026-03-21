@@ -21,7 +21,6 @@ export function ServerDiscoveryPage() {
   } = useDiscoveryStore();
 
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [showPreview, setShowPreview] = useState(false);
 
   useEffect(() => {
