@@ -329,4 +329,67 @@ export const deleteServer = async (req: AuthRequest, res: Response) => {
   }
 };
 
+export const checkVanityUrl = async (req: AuthRequest, res: Response) => {
+  try {
+    const data = checkVanityUrlSchema.parse(req.body);
+
+    const existingServer = await prisma.server.findUnique({
+      where: { vanityUrl: data.vanityUrl },
+      select: { id: true },
+    });
+
+    res.json({ available: !existingServer });
+  } catch (error: any) {
+    if (error.name === 'ZodError') {
+      return res.status(400).json({ error: error.errors[0].message });
+    }
+    logger.error('Failed to check vanity URL', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+    });
+    res.status(500).json({ error: 'Failed to check vanity URL' });
+  }
+};
+
+export const getServerByVanityUrl = async (req: AuthRequest, res: Response) => {
+  try {
+    const { vanityUrl } = req.params;
+
+    const server = await prisma.server.findUnique({
+      where: { vanityUrl },
+      select: {
+        id: true,
+        name: true,
+        icon: true,
+        vanityUrl: true,
+        members: {
+          select: {
+            id: true,
+          },
+        },
+      },
+    });
+
+    if (!server) {
+      return res.status(404).json({ error: 'Server not found' });
+    }
+
+    res.json({
+      id: server.id,
+      name: server.name,
+      icon: server.icon,
+      vanityUrl: server.vanityUrl,
+      memberCount: server.members.length,
+    });
+  } catch (error) {
+    logger.error('Failed to get server by vanity URL', {
+      error,
+      correlationId: req.correlationId,
+      vanityUrl: req.params.vanityUrl,
+    });
+    res.status(500).json({ error: 'Failed to get server' });
+  }
+};
+
 

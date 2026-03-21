@@ -36,14 +36,10 @@ import dmsRoutes from './modules/dms/dms.routes.js';
 import pinsRoutes from './modules/pins/pins.routes.js';
 import templatesRoutes from './modules/templates/templates.routes.js';
 import queryMetricsRoutes from './routes/metrics.routes.js';
-import metricsRoutes from './routes/metrics.routes.js';
 import healthRoutes from './routes/health.routes.js';
 import { logger } from './utils/logger.js';
 
 const app = express();
-
-// Initialize Swagger documentation
-const swaggerSpec = swaggerJsdoc(swaggerOptions);
 
 // Initialize Swagger documentation
 const swaggerSpec = swaggerJsdoc(swaggerOptions);
@@ -129,6 +125,7 @@ app.use('/api/badges', badgesRoutes);
 app.use('/api', activitiesRoutes);
 app.use('/api/dms', dmsRoutes);
 app.use('/api/templates', templatesRoutes);
+app.use('/api/videos', videosRoutes);
 
 // 404 handler
 app.use((req, res) => {

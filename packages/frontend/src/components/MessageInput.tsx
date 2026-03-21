@@ -7,10 +7,12 @@ import { getChannelCommands } from '../lib/api/commands';
 import { FilePreview } from './FilePreview';
 import { SlashCommandPicker } from './SlashCommandPicker';
 import { CommandExecutionModal } from './CommandExecutionModal';
+import { SlowmodeIndicator } from './SlowmodeIndicator';
 import { encryptionService } from '../lib/encryption';
 import { Shield } from 'lucide-react';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import { BotCommand } from '@nexus/shared';
+import api from '../lib/api';
 
 interface MessageInputProps {
   channelId: string;
@@ -26,6 +28,7 @@ export function MessageInput({ channelId }: MessageInputProps) {
   const [availableCommands, setAvailableCommands] = useState<BotCommand[]>([]);
   const [selectedCommand, setSelectedCommand] = useState<BotCommand | null>(null);
   const [pickerPosition, setPickerPosition] = useState({ top: 0, left: 0 });
+  const [slowmodeRemaining, setSlowmodeRemaining] = useState(0);
   const { sendMessage } = useMessageStore();
   const { currentChannel } = useChannelStore();
   const typingTimeoutRef = useRef<NodeJS.Timeout>();

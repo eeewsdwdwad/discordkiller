@@ -5,6 +5,11 @@ import { AuthRequest } from '../../middleware/auth.js';
 import { NotificationService } from '../notifications/notifications.service.js';
 import { indexMessage, updateMessage as updateSearchIndex, deleteMessage as deleteFromSearchIndex } from '../search/search.service.js';
 import { messagesTotal } from '../../utils/metrics.js';
+import { VideoMetadataService } from '../videos/video-metadata.service.js';
+import { logger } from '../../utils/logger.js';
+import { SlowmodeService } from '../../services/slowmode.service.js';
+
+const slowmodeService = new SlowmodeService();
 
 export const createMessage = async (req: AuthRequest, res: Response) => {
   try {

@@ -3,6 +3,8 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuthStore } from './stores/authStore';
 import { useNotifications } from './hooks/useNotifications';
 import { QuickSwitcher } from './components/QuickSwitcher';
+import { SkipLinks } from './components/SkipLinks';
+import { AriaAnnouncer } from './components/AriaAnnouncer';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import { ChatPage } from './pages/ChatPage';
@@ -31,7 +33,12 @@ function App() {
 
   if (isLoading) {
     return (
-      <div className="flex h-screen items-center justify-center bg-background-primary">
+      <div
+        className="flex h-screen items-center justify-center bg-background-primary"
+        role="status"
+        aria-live="polite"
+        aria-label="Loading application"
+      >
         <div className="text-2xl font-bold text-primary-500">Loading NEXUS...</div>
       </div>
     );
@@ -39,6 +46,8 @@ function App() {
 
   return (
     <>
+      <SkipLinks />
+      <AriaAnnouncer />
       <Routes>
         <Route
           path="/login"
