@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import api from '../lib/api';
 import { TwoFactorSetup } from '../components/TwoFactorSetup';
+import { SettingsPageSkeleton } from '../components/SkeletonLoader';
 
 export function TwoFactorSettingsPage() {
   const [enabled, setEnabled] = useState(false);
@@ -67,7 +68,7 @@ export function TwoFactorSettingsPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-background-primary text-text-primary flex items-center justify-center">
-        <div className="text-text-secondary">Loading...</div>
+        <SettingsPageSkeleton />
       </div>
     );
   }

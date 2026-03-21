@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { Plus, Bot, Settings, Trash2, Copy } from 'lucide-react';
+import { SettingsPageSkeleton } from '../../components/SkeletonLoader';
 
 interface BotData {
   id: string;
@@ -82,7 +83,7 @@ export default function DeveloperPortal() {
   };
 
   if (loading) {
-    return <div className="p-8 bg-background-primary text-text-secondary">Loading...</div>;
+    return <SettingsPageSkeleton />;
   }
 
   return (

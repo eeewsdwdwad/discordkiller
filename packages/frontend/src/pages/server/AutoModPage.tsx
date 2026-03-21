@@ -4,6 +4,7 @@ import api from '../../lib/api';
 import Button from '../../components/Button';
 import Card from '../../components/Card';
 import CreateAutoModRuleModal from '../../components/CreateAutoModRuleModal';
+import { SettingsPageSkeleton } from '../../components/SkeletonLoader';
 
 interface AutoModRule {
   id: string;
@@ -94,7 +95,7 @@ const AutoModPage: React.FC = () => {
     return labels[type] || type;
   };
 
-  if (loading) return <div className="p-6 bg-background-primary text-text-secondary">Loading...</div>;
+  if (loading) return <SettingsPageSkeleton />;
 
   return (
     <div className="flex-1 flex flex-col h-screen bg-background-primary">
