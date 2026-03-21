@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useChannelStore } from '../stores/channelStore';
+import { useAuthStore } from '../stores/authStore';
 import { CreateChannelModal } from './CreateChannelModal';
+import { ContextMenu } from './ContextMenu';
 
 interface ChannelListProps {
   serverId: string;
@@ -8,7 +10,14 @@ interface ChannelListProps {
 
 export function ChannelList({ serverId }: ChannelListProps) {
   const [showCreateModal, setShowCreateModal] = useState(false);
-  const { channels, currentChannel, setCurrentChannel, fetchChannels, isLoading } = useChannelStore();
+  const [contextMenu, setContextMenu] = useState<{
+    x: number;
+    y: number;
+    channelId: string;
+    channelName: string;
+  } | null>(null);
+  const { channels, currentChannel, setCurrentChannel, fetchChannels, deleteChannel, isLoading } = useChannelStore();
+  const { user } = useAuthStore();
 
   useEffect(() => {
     if (serverId) {
@@ -18,6 +27,31 @@ export function ChannelList({ serverId }: ChannelListProps) {
 
   const textChannels = channels.filter(c => c.type === 'TEXT');
   const voiceChannels = channels.filter(c => c.type === 'VOICE');
+
+  const handleContextMenu = (e: React.MouseEvent, channelId: string, channelName: string) => {
+    e.preventDefault();
+    setContextMenu({
+      x: e.clientX,
+      y: e.clientY,
+      channelId,
+      channelName,
+    });
+  };
+
+  const copyChannelId = (channelId: string) => {
+    navigator.clipboard.writeText(channelId);
+  };
+
+  const handleDeleteChannel = async (channelId: string) => {
+    if (!confirm(`Are you sure you want to delete #${contextMenu?.channelName}?`)) return;
+
+    try {
+      await deleteChannel(channelId);
+      setContextMenu(null);
+    } catch (error) {
+      console.error('Failed to delete channel:', error);
+    }
+  };
 
   if (isLoading) {
     return (
@@ -54,6 +88,7 @@ export function ChannelList({ serverId }: ChannelListProps) {
                 <button
                   key={channel.id}
                   onClick={() => setCurrentChannel(channel)}
+                  onContextMenu={(e) => handleContextMenu(e, channel.id, channel.name)}
                   className={`w-full flex items-center gap-2 px-2 py-1.5 rounded transition-colors ${
                     currentChannel?.id === channel.id
                       ? 'bg-gray-700 text-white'
@@ -83,6 +118,7 @@ export function ChannelList({ serverId }: ChannelListProps) {
                 <button
                   key={channel.id}
                   onClick={() => setCurrentChannel(channel)}
+                  onContextMenu={(e) => handleContextMenu(e, channel.id, channel.name)}
                   className={`w-full flex items-center gap-2 px-2 py-1.5 rounded transition-colors ${
                     currentChannel?.id === channel.id
                       ? 'bg-gray-700 text-white'
@@ -103,6 +139,44 @@ export function ChannelList({ serverId }: ChannelListProps) {
         onClose={() => setShowCreateModal(false)}
         serverId={serverId}
       />
+
+      {contextMenu && (
+        <ContextMenu
+          x={contextMenu.x}
+          y={contextMenu.y}
+          onClose={() => setContextMenu(null)}
+          items={[
+            {
+              label: 'Mark As Read',
+              icon: '✓',
+              onClick: () => setContextMenu(null),
+            },
+            {
+              label: 'Mute Channel',
+              icon: '🔕',
+              onClick: () => setContextMenu(null),
+            },
+            { separator: true } as any,
+            {
+              label: 'Edit Channel',
+              icon: '⚙️',
+              onClick: () => setContextMenu(null),
+            },
+            {
+              label: 'Copy Channel ID',
+              icon: '🆔',
+              onClick: () => copyChannelId(contextMenu.channelId),
+            },
+            { separator: true } as any,
+            {
+              label: 'Delete Channel',
+              icon: '🗑️',
+              danger: true,
+              onClick: () => handleDeleteChannel(contextMenu.channelId),
+            },
+          ]}
+        />
+      )}
     </>
   );
 }

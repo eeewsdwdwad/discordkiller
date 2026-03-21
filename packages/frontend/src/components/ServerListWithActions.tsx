@@ -1,10 +1,19 @@
 import { useState, useEffect } from 'react';
 import { useServerStore } from '../stores/serverStore';
+import { useAuthStore } from '../stores/authStore';
 import { CreateServerModal } from '../components';
+import { ContextMenu } from './ContextMenu';
 
 export function ServerListWithActions() {
   const [showCreateModal, setShowCreateModal] = useState(false);
-  const { servers, currentServer, setCurrentServer, fetchServers, isLoading } = useServerStore();
+  const [contextMenu, setContextMenu] = useState<{
+    x: number;
+    y: number;
+    serverId: string;
+    serverName: string;
+  } | null>(null);
+  const { servers, currentServer, setCurrentServer, fetchServers, deleteServer, isLoading } = useServerStore();
+  const { user } = useAuthStore();
 
   useEffect(() => {
     fetchServers();
@@ -12,6 +21,31 @@ export function ServerListWithActions() {
 
   const handleCreateServer = () => {
     setShowCreateModal(true);
+  };
+
+  const handleContextMenu = (e: React.MouseEvent, serverId: string, serverName: string) => {
+    e.preventDefault();
+    setContextMenu({
+      x: e.clientX,
+      y: e.clientY,
+      serverId,
+      serverName,
+    });
+  };
+
+  const copyServerId = (serverId: string) => {
+    navigator.clipboard.writeText(serverId);
+  };
+
+  const handleDeleteServer = async (serverId: string) => {
+    if (!confirm(`Are you sure you want to delete "${contextMenu?.serverName}"?`)) return;
+
+    try {
+      await deleteServer(serverId);
+      setContextMenu(null);
+    } catch (error) {
+      console.error('Failed to delete server:', error);
+    }
   };
 
   if (isLoading) {
@@ -45,6 +79,7 @@ export function ServerListWithActions() {
           <button
             key={server.id}
             onClick={() => setCurrentServer(server)}
+            onContextMenu={(e) => handleContextMenu(e, server.id, server.name)}
             className={`w-12 h-12 rounded-full flex items-center justify-center transition-all hover:rounded-2xl ${
               currentServer?.id === server.id
                 ? 'bg-indigo-600 rounded-2xl'
@@ -80,6 +115,58 @@ export function ServerListWithActions() {
         isOpen={showCreateModal}
         onClose={() => setShowCreateModal(false)}
       />
+
+      {contextMenu && (
+        <ContextMenu
+          x={contextMenu.x}
+          y={contextMenu.y}
+          onClose={() => setContextMenu(null)}
+          items={[
+            {
+              label: 'Invite People',
+              icon: '👥',
+              onClick: () => setContextMenu(null),
+            },
+            {
+              label: 'Server Settings',
+              icon: '⚙️',
+              onClick: () => setContextMenu(null),
+            },
+            {
+              label: 'Create Channel',
+              icon: '➕',
+              onClick: () => {
+                setContextMenu(null);
+                setShowCreateModal(true);
+              },
+            },
+            { separator: true } as any,
+            {
+              label: 'Notification Settings',
+              icon: '🔔',
+              onClick: () => setContextMenu(null),
+            },
+            {
+              label: 'Privacy Settings',
+              icon: '🔒',
+              onClick: () => setContextMenu(null),
+            },
+            { separator: true } as any,
+            {
+              label: 'Copy Server ID',
+              icon: '🆔',
+              onClick: () => copyServerId(contextMenu.serverId),
+            },
+            { separator: true } as any,
+            {
+              label: 'Leave Server',
+              icon: '🚪',
+              danger: true,
+              onClick: () => handleDeleteServer(contextMenu.serverId),
+            },
+          ]}
+        />
+      )}
     </>
   );
 }

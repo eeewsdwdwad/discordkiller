@@ -136,187 +136,186 @@ export function MessageList({ channelId }: MessageListProps) {
               className={`flex gap-3 hover:bg-gray-800/50 px-4 py-0.5 group relative ${showHeader ? 'mt-4' : ''}`}
               onContextMenu={(e) => handleContextMenu(e, message.id, message.content, message.userId)}
             >
-            {showHeader ? (
-              <>
-                <UserAvatar
-                  username={message.user.username}
-                  avatar={message.user.avatar}
-                  status={message.user.status as any}
-                  size="md"
-                  showStatus
-                />
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-baseline gap-2">
-                    <span className="font-semibold text-white hover:underline cursor-pointer">
-                      {message.user.username}
-                    </span>
-                    <span className="text-xs text-gray-400">{formatDate(message.createdAt)}</span>
-                    {message.editedAt && (
-                      <span className="text-xs text-gray-500">(edited)</span>
+              {showHeader ? (
+                <>
+                  <UserAvatar
+                    username={message.user.username}
+                    avatar={message.user.avatar}
+                    status={message.user.status as any}
+                    size="md"
+                    showStatus
+                  />
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-baseline gap-2">
+                      <span className="font-semibold text-white hover:underline cursor-pointer">
+                        {message.user.username}
+                      </span>
+                      <span className="text-xs text-gray-400">{formatDate(message.createdAt)}</span>
+                      {message.editedAt && (
+                        <span className="text-xs text-gray-500">(edited)</span>
+                      )}
+                    </div>
+                    {editingId === message.id ? (
+                      <div className="mt-1">
+                        <input
+                          type="text"
+                          value={editContent}
+                          onChange={(e) => setEditContent(e.target.value)}
+                          className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded text-white"
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') handleSaveEdit(message.id);
+                            if (e.key === 'Escape') setEditingId(null);
+                          }}
+                          autoFocus
+                        />
+                        <div className="flex gap-2 mt-2">
+                          <button
+                            onClick={() => handleSaveEdit(message.id)}
+                            className="px-3 py-1 bg-indigo-600 text-white rounded text-sm hover:bg-indigo-700"
+                          >
+                            Save
+                          </button>
+                          <button
+                            onClick={() => setEditingId(null)}
+                            className="px-3 py-1 bg-gray-600 text-white rounded text-sm hover:bg-gray-700"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="text-gray-100 break-words leading-snug">{message.content}</p>
+                    )}
+                    {user?.id === message.userId && !editingId && (
+                      <div className="absolute top-0 right-4 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-800 border border-gray-700 rounded shadow-lg flex">
+                        <button
+                          onClick={() => handleEdit(message.id, message.content)}
+                          className="px-2 py-1 text-xs text-gray-300 hover:text-white hover:bg-gray-700"
+                          title="Edit"
+                        >
+                          ✏️
+                        </button>
+                        <button
+                          onClick={() => handleDelete(message.id)}
+                          className="px-2 py-1 text-xs text-gray-300 hover:text-red-400 hover:bg-gray-700"
+                          title="Delete"
+                        >
+                          🗑️
+                        </button>
+                      </div>
                     )}
                   </div>
-                  {editingId === message.id ? (
-                    <div className="mt-1">
-                      <input
-                        type="text"
-                        value={editContent}
-                        onChange={(e) => setEditContent(e.target.value)}
-                        className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded text-white"
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') handleSaveEdit(message.id);
-                          if (e.key === 'Escape') setEditingId(null);
-                        }}
-                        autoFocus
-                      />
-                      <div className="flex gap-2 mt-2">
+                </>
+              ) : (
+                <>
+                  <div className="w-10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                    <span className="text-xs text-gray-500">{formatTime(message.createdAt)}</span>
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    {editingId === message.id ? (
+                      <div>
+                        <input
+                          type="text"
+                          value={editContent}
+                          onChange={(e) => setEditContent(e.target.value)}
+                          className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded text-white"
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') handleSaveEdit(message.id);
+                            if (e.key === 'Escape') setEditingId(null);
+                          }}
+                          autoFocus
+                        />
+                        <div className="flex gap-2 mt-2">
+                          <button
+                            onClick={() => handleSaveEdit(message.id)}
+                            className="px-3 py-1 bg-indigo-600 text-white rounded text-sm hover:bg-indigo-700"
+                          >
+                            Save
+                          </button>
+                          <button
+                            onClick={() => setEditingId(null)}
+                            className="px-3 py-1 bg-gray-600 text-white rounded text-sm hover:bg-gray-700"
+                          >
+                            Cancel
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <p className="text-gray-100 break-words leading-snug">
+                        {message.content}
+                        {message.editedAt && (
+                          <span className="text-xs text-gray-500 ml-1">(edited)</span>
+                        )}
+                      </p>
+                    )}
+                    {user?.id === message.userId && !editingId && (
+                      <div className="absolute top-0 right-4 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-800 border border-gray-700 rounded shadow-lg flex">
                         <button
-                          onClick={() => handleSaveEdit(message.id)}
-                          className="px-3 py-1 bg-indigo-600 text-white rounded text-sm hover:bg-indigo-700"
+                          onClick={() => handleEdit(message.id, message.content)}
+                          className="px-2 py-1 text-xs text-gray-300 hover:text-white hover:bg-gray-700"
+                          title="Edit"
                         >
-                          Save
+                          ✏️
                         </button>
                         <button
-                          onClick={() => setEditingId(null)}
-                          className="px-3 py-1 bg-gray-600 text-white rounded text-sm hover:bg-gray-700"
+                          onClick={() => handleDelete(message.id)}
+                          className="px-2 py-1 text-xs text-gray-300 hover:text-red-400 hover:bg-gray-700"
+                          title="Delete"
                         >
-                          Cancel
+                          🗑️
                         </button>
                       </div>
-                    </div>
-                  ) : (
-                    <p className="text-gray-100 break-words leading-snug">{message.content}</p>
-                  )}
-                  {user?.id === message.userId && !editingId && (
-                    <div className="absolute top-0 right-4 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-800 border border-gray-700 rounded shadow-lg flex">
-                      <button
-                        onClick={() => handleEdit(message.id, message.content)}
-                        className="px-2 py-1 text-xs text-gray-300 hover:text-white hover:bg-gray-700"
-                        title="Edit"
-                      >
-                        ✏️
-                      </button>
-                      <button
-                        onClick={() => handleDelete(message.id)}
-                        className="px-2 py-1 text-xs text-gray-300 hover:text-red-400 hover:bg-gray-700"
-                        title="Delete"
-                      >
-                        🗑️
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </>
-            ) : (
-              <>
-                <div className="w-10 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
-                  <span className="text-xs text-gray-500">{formatTime(message.createdAt)}</span>
-                </div>
-                <div className="flex-1 min-w-0">
-                  {editingId === message.id ? (
-                    <div>
-                      <input
-                        type="text"
-                        value={editContent}
-                        onChange={(e) => setEditContent(e.target.value)}
-                        className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded text-white"
-                        onKeyDown={(e) => {
-                          if (e.key === 'Enter') handleSaveEdit(message.id);
-                          if (e.key === 'Escape') setEditingId(null);
-                        }}
-                        autoFocus
-                      />
-                      <div className="flex gap-2 mt-2">
-                        <button
-                          onClick={() => handleSaveEdit(message.id)}
-                          className="px-3 py-1 bg-indigo-600 text-white rounded text-sm hover:bg-indigo-700"
-                        >
-                          Save
-                        </button>
-                        <button
-                          onClick={() => setEditingId(null)}
-                          className="px-3 py-1 bg-gray-600 text-white rounded text-sm hover:bg-gray-700"
-                        >
-                          Cancel
-                        </button>
-                      </div>
-                    </div>
-                  ) : (
-                    <p className="text-gray-100 break-words leading-snug">
-                      {message.content}
-                      {message.editedAt && (
-                        <span className="text-xs text-gray-500 ml-1">(edited)</span>
-                      )}
-                    </p>
-                  )}
-                  {user?.id === message.userId && !editingId && (
-                    <div className="absolute top-0 right-4 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-800 border border-gray-700 rounded shadow-lg flex">
-                      <button
-                        onClick={() => handleEdit(message.id, message.content)}
-                        className="px-2 py-1 text-xs text-gray-300 hover:text-white hover:bg-gray-700"
-                        title="Edit"
-                      >
-                        ✏️
-                      </button>
-                      <button
-                        onClick={() => handleDelete(message.id)}
-                        className="px-2 py-1 text-xs text-gray-300 hover:text-red-400 hover:bg-gray-700"
-                        title="Delete"
-                      >
-                        🗑️
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </>
-            )}
-          </div>
-        );
-      })}
-      <div ref={messagesEndRef} />
-    </div>
-
-    {contextMenu && (
-      <ContextMenu
-        x={contextMenu.x}
-        y={contextMenu.y}
-        onClose={() => setContextMenu(null)}
-        items={[
-          {
-            label: 'Copy Message',
-            icon: '📋',
-            onClick: () => copyMessage(contextMenu.content),
-          },
-          ...(contextMenu.isOwn
-            ? [
-                {
-                  label: 'Edit Message',
-                  icon: '✏️',
-                  onClick: () => {
-                    setEditingId(contextMenu.messageId);
-                    setEditContent(contextMenu.content);
+                    )}
+                  </div>
+                </>
+              )}
+            </div>
+          );
+        })}
+        <div ref={messagesEndRef} />
+      </div>
+      {contextMenu && (
+        <ContextMenu
+          x={contextMenu.x}
+          y={contextMenu.y}
+          onClose={() => setContextMenu(null)}
+          items={[
+            {
+              label: 'Copy Message',
+              icon: '📋',
+              onClick: () => copyMessage(contextMenu.content),
+            },
+            ...(contextMenu.isOwn
+              ? [
+                  {
+                    label: 'Edit Message',
+                    icon: '✏️',
+                    onClick: () => {
+                      setEditingId(contextMenu.messageId);
+                      setEditContent(contextMenu.content);
+                    },
                   },
-                },
-              ]
-            : []),
-          {
-            label: 'Copy Message ID',
-            icon: '🆔',
-            onClick: () => copyMessageId(contextMenu.messageId),
-          },
-          { separator: true } as any,
-          ...(contextMenu.isOwn
-            ? [
-                {
-                  label: 'Delete Message',
-                  icon: '🗑️',
-                  danger: true,
-                  onClick: () => handleDelete(contextMenu.messageId),
-                },
-              ]
-            : []),
-        ]}
-      />
-    )}
-  </>
+                ]
+              : []),
+            {
+              label: 'Copy Message ID',
+              icon: '🆔',
+              onClick: () => copyMessageId(contextMenu.messageId),
+            },
+            { separator: true } as any,
+            ...(contextMenu.isOwn
+              ? [
+                  {
+                    label: 'Delete Message',
+                    icon: '🗑️',
+                    danger: true,
+                    onClick: () => handleDelete(contextMenu.messageId),
+                  },
+                ]
+              : []),
+          ]}
+        />
+      )}
+    </>
   );
 }
