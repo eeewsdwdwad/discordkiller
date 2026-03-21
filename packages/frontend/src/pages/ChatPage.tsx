@@ -4,6 +4,8 @@ import { useServerStore } from '../stores/serverStore';
 import { useChannelStore } from '../stores/channelStore';
 import { useMessageStore } from '../stores/messageStore';
 import { useVoiceStore } from '../stores/voiceStore';
+import { useNotificationStore } from '../stores/notificationStore';
+import { useEventSocket } from '../hooks/useEventSocket';
 import { socketService } from '../lib/socket';
 import VoiceChannel from '../components/VoiceChannel';
 import { NotificationCenter } from '../components/NotificationCenter';
@@ -15,30 +17,57 @@ import {
   TypingIndicator,
   MemberList,
   SearchModal,
+  QuickSwitcher,
+  ShortcutsHelpModal,
 } from '../components';
 import { SearchResult } from '../lib/api/search';
 import { Search } from 'lucide-react';
+import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 
 export function ChatPage() {
   const { user } = useAuthStore();
   const { currentServer } = useServerStore();
-  const { currentChannel, setCurrentChannel } = useChannelStore();
+  const { currentChannel, setCurrentChannel, channels } = useChannelStore();
   const { messages, addMessage, updateMessageInStore, removeMessage } = useMessageStore();
-  const { currentVoiceChannel, leaveVoiceChannel } = useVoiceStore();
+  const { currentVoiceChannel, leaveVoiceChannel, isMuted, isDeafened, toggleMute, toggleDeafen } = useVoiceStore();
+  const { markAllAsRead } = useNotificationStore();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isQuickSwitcherOpen, setIsQuickSwitcherOpen] = useState(false);
+  const [isShortcutsHelpOpen, setIsShortcutsHelpOpen] = useState(false);
 
-  // Keyboard shortcut for search (Ctrl+F or Cmd+F)
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === 'f') {
-        e.preventDefault();
-        setIsSearchOpen(true);
+  // Initialize event socket handlers
+  useEventSocket();
+
+  // Keyboard shortcuts
+  useKeyboardShortcuts({
+    'quick-switcher': () => setIsQuickSwitcherOpen(true),
+    'show-shortcuts': () => setIsShortcutsHelpOpen(true),
+    'search-channel': () => setIsSearchOpen(true),
+    'mark-all-read': () => markAllAsRead(),
+    'toggle-mute': () => toggleMute(),
+    'toggle-deafen': () => toggleDeafen(),
+    'close-modal': () => {
+      setIsSearchOpen(false);
+      setIsQuickSwitcherOpen(false);
+      setIsShortcutsHelpOpen(false);
+    },
+    'navigate-channel-up': () => {
+      if (!currentChannel || !currentServer) return;
+      const serverChannels = channels.filter(c => c.serverId === currentServer.id);
+      const currentIndex = serverChannels.findIndex(c => c.id === currentChannel.id);
+      if (currentIndex > 0) {
+        setCurrentChannel(serverChannels[currentIndex - 1]);
       }
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
+    },
+    'navigate-channel-down': () => {
+      if (!currentChannel || !currentServer) return;
+      const serverChannels = channels.filter(c => c.serverId === currentServer.id);
+      const currentIndex = serverChannels.findIndex(c => c.id === currentChannel.id);
+      if (currentIndex < serverChannels.length - 1) {
+        setCurrentChannel(serverChannels[currentIndex + 1]);
+      }
+    },
+  }, { context: 'chat' });
 
   const handleSearchResultClick = async (result: SearchResult) => {
     // Navigate to the channel where the message is located
@@ -225,6 +254,18 @@ export function ChatPage() {
         serverId={currentServer?.id}
         channelId={currentChannel?.id}
         onResultClick={handleSearchResultClick}
+      />
+
+      {/* Quick Switcher */}
+      <QuickSwitcher
+        isOpen={isQuickSwitcherOpen}
+        onClose={() => setIsQuickSwitcherOpen(false)}
+      />
+
+      {/* Shortcuts Help Modal */}
+      <ShortcutsHelpModal
+        isOpen={isShortcutsHelpOpen}
+        onClose={() => setIsShortcutsHelpOpen(false)}
       />
     </div>
   );

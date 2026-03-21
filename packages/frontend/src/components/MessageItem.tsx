@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { MessageSquare, MoreVertical, Edit2, Trash2, Forward } from 'lucide-react';
+import { MoreVertical, Edit2, Trash2, Forward } from 'lucide-react';
 import { ThreadButton } from './ThreadButton';
 import { CreateThreadModal } from './CreateThreadModal';
 import { ForwardModal } from './ForwardModal';
 import { EncryptionBadge } from './EncryptionBadge';
+import { VideoEmbed } from './VideoEmbed';
 
 interface MessageItemProps {
   message: {
@@ -106,6 +107,15 @@ export const MessageItem: React.FC<MessageItemProps> = ({
           <p className="text-gray-800 dark:text-gray-200 mt-1 break-words">
             {message.content}
           </p>
+
+          {/* Video Embeds */}
+          {message.embeds?.videos && message.embeds.videos.length > 0 && (
+            <div className="space-y-2 mt-2">
+              {message.embeds.videos.map((video: any, index: number) => (
+                <VideoEmbed key={`${message.id}-video-${index}`} metadata={video} />
+              ))}
+            </div>
+          )}
 
           {/* Message actions */}
           <div className="flex items-center gap-2 mt-2 opacity-0 group-hover:opacity-100 transition-opacity">

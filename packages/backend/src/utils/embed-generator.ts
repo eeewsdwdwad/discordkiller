@@ -1,5 +1,6 @@
 import axios from 'axios';
 import * as cheerio from 'cheerio';
+import { logger } from './logger.js';
 
 export interface Embed {
   type: 'link' | 'image' | 'video';
@@ -93,7 +94,7 @@ export async function generateEmbed(url: string): Promise<Embed | null> {
       favicon: favicon ? new URL(favicon, url).href : undefined,
     };
   } catch (error) {
-    console.error('Embed generation error:', error);
+    logger.error('Failed to generate embed', { error, url });
     return null;
   }
 }
@@ -115,7 +116,7 @@ export async function generateEmbeds(content: string): Promise<Embed[]> {
         embeds.push(embed);
       }
     } catch (error) {
-      console.error(`Failed to generate embed for ${url}:`, error);
+      logger.error('Failed to generate embed for URL', { error, url });
     }
   }
 

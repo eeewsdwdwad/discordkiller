@@ -44,7 +44,7 @@ export const initializeSocketIO = (httpServer: HTTPServer) => {
   });
 
   io.on('connection', async (socket: AuthenticatedSocket) => {
-    console.log(`User connected: ${socket.userId}`);
+    logger.info('WebSocket user connected', { userId: socket.userId });
 
     // Track WebSocket connection
     websocketConnectionsActive.inc();
@@ -83,10 +83,10 @@ export const initializeSocketIO = (httpServer: HTTPServer) => {
 
         if (member) {
           socket.join(`server:${serverId}`);
-          console.log(`User ${socket.userId} joined server ${serverId}`);
+          logger.debug('User joined server room', { userId: socket.userId, serverId });
         }
       } catch (error) {
-        console.error('Error joining server:', error);
+        logger.error('Failed to join server room', { error, userId: socket.userId, serverId });
       }
     });
 
@@ -97,7 +97,7 @@ export const initializeSocketIO = (httpServer: HTTPServer) => {
       }
 
       socket.leave(`server:${serverId}`);
-      console.log(`User ${socket.userId} left server ${serverId}`);
+      logger.debug('User left server room', { userId: socket.userId, serverId });
     });
 
     // Join channel room
@@ -123,10 +123,10 @@ export const initializeSocketIO = (httpServer: HTTPServer) => {
 
         if (channel && channel.server.members.length > 0) {
           socket.join(`channel:${channelId}`);
-          console.log(`User ${socket.userId} joined channel ${channelId}`);
+          logger.debug('User joined channel room', { userId: socket.userId, channelId });
         }
       } catch (error) {
-        console.error('Error joining channel:', error);
+        logger.error('Failed to join channel room', { error, userId: socket.userId, channelId });
       }
     });
 
@@ -137,7 +137,7 @@ export const initializeSocketIO = (httpServer: HTTPServer) => {
       }
 
       socket.leave(`channel:${channelId}`);
-      console.log(`User ${socket.userId} left channel ${channelId}`);
+      logger.debug('User left channel room', { userId: socket.userId, channelId });
     });
 
     // Typing indicator with rate limiting
@@ -167,7 +167,7 @@ export const initializeSocketIO = (httpServer: HTTPServer) => {
           });
         }
       } catch (error) {
-        console.error('Typing start error:', error);
+        logger.error('Failed to emit typing start', { error, userId: socket.userId, channelId });
       }
     });
 
@@ -197,7 +197,7 @@ export const initializeSocketIO = (httpServer: HTTPServer) => {
           });
         }
       } catch (error) {
-        console.error('Typing stop error:', error);
+        logger.error('Failed to emit typing stop', { error, userId: socket.userId, channelId });
       }
     });
 
@@ -230,10 +230,10 @@ export const initializeSocketIO = (httpServer: HTTPServer) => {
             userId: socket.userId,
             channelId,
           });
-          console.log(`User ${socket.userId} joined voice channel ${channelId}`);
+          logger.debug('User joined voice channel', { userId: socket.userId, channelId });
         }
       } catch (error) {
-        console.error('Voice join error:', error);
+        logger.error('Failed to join voice channel', { error, userId: socket.userId, channelId });
       }
     });
 

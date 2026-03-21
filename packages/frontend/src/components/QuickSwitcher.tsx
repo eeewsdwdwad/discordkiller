@@ -43,7 +43,7 @@ export const QuickSwitcher = () => {
         <div className="px-3 py-2 text-xs font-semibold text-gray-400 uppercase tracking-wider">
           {title}
         </div>
-        {items.map((item, index) => {
+        {items.map((item) => {
           const globalIndex = filteredItems.indexOf(item);
           const isSelected = globalIndex === selectedIndex;
 

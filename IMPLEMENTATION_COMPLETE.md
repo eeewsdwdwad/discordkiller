@@ -224,7 +224,7 @@ The NEXUS Phase 1 MVP has been **successfully implemented** using the Kiro Auton
 ## 🚀 Getting Started
 
 ### Prerequisites
-- Node.js 20+ (currently 18.x, upgrade recommended)
+- Node.js 20+ LTS
 - Docker & Docker Compose
 - pnpm 8+
 

@@ -52,7 +52,7 @@ interface MessageState {
   updateReactions: (messageId: string, channelId: string, reactions: Reaction[]) => void;
 }
 
-export const useMessageStore = create<MessageState>((set, get) => ({
+export const useMessageStore = create<MessageState>((set) => ({
   messages: {},
   isLoading: false,
 

@@ -34,6 +34,9 @@ export const createMessage = async (req: AuthRequest, res: Response) => {
       return res.status(403).json({ error: 'Access denied' });
     }
 
+    // Process video embeds
+    const videoEmbeds = await VideoMetadataService.processMessageEmbeds(data.content);
+
     // Create message
     const message = await prisma.message.create({
       data: {
@@ -42,6 +45,7 @@ export const createMessage = async (req: AuthRequest, res: Response) => {
         userId: req.user!.userId,
         encrypted: (data as any).encrypted || false,
         senderKeyId: (data as any).senderKeyId || null,
+        embeds: videoEmbeds.length > 0 ? { videos: videoEmbeds } : null,
       },
       include: {
         user: {
@@ -76,7 +80,12 @@ export const createMessage = async (req: AuthRequest, res: Response) => {
     if (error.name === 'ZodError') {
       return res.status(400).json({ error: error.errors[0].message });
     }
-    console.error('Create message error:', error);
+    logger.error('Failed to create message', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      channelId: req.body.channelId,
+    });
     res.status(500).json({ error: 'Failed to create message' });
   }
 };
@@ -146,7 +155,12 @@ export const getChannelMessages = async (req: AuthRequest, res: Response) => {
 
     res.json(messages.reverse());
   } catch (error) {
-    console.error('Get channel messages error:', error);
+    logger.error('Failed to get channel messages', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      channelId: req.params.channelId,
+    });
     res.status(500).json({ error: 'Failed to get messages' });
   }
 };
@@ -207,7 +221,7 @@ export const updateMessage = async (req: AuthRequest, res: Response) => {
 
     // Update message in search index (async)
     updateSearchIndex(id).catch((error) => {
-      console.error('Failed to update message in search:', error);
+      logger.error('Failed to update message in search', { error, messageId: id });
     });
 
     res.json(updatedMessage);

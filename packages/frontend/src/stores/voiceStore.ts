@@ -19,11 +19,15 @@ interface VoiceState {
   voiceSessions: VoiceSession[];
   isConnecting: boolean;
   error: string | null;
+  isMuted: boolean;
+  isDeafened: boolean;
 
   setCurrentVoiceChannel: (channelId: string | null) => void;
   fetchVoiceSessions: (channelId: string) => Promise<void>;
   joinVoiceChannel: (channelId: string) => Promise<void>;
   leaveVoiceChannel: (channelId: string) => Promise<void>;
+  toggleMute: () => void;
+  toggleDeafen: () => void;
   clearError: () => void;
 }
 
@@ -32,6 +36,8 @@ export const useVoiceStore = create<VoiceState>((set, get) => ({
   voiceSessions: [],
   isConnecting: false,
   error: null,
+  isMuted: false,
+  isDeafened: false,
 
   setCurrentVoiceChannel: (channelId) => {
     set({ currentVoiceChannel: channelId });
@@ -74,11 +80,27 @@ export const useVoiceStore = create<VoiceState>((set, get) => ({
       set({
         currentVoiceChannel: null,
         voiceSessions: [],
+        isMuted: false,
+        isDeafened: false,
       });
     } catch (error: any) {
       console.error('Failed to leave voice channel:', error);
       set({ error: error.response?.data?.error || 'Failed to leave voice channel' });
     }
+  },
+
+  toggleMute: () => {
+    set((state) => ({
+      isMuted: !state.isMuted,
+      isDeafened: state.isMuted ? state.isDeafened : false,
+    }));
+  },
+
+  toggleDeafen: () => {
+    set((state) => ({
+      isDeafened: !state.isDeafened,
+      isMuted: !state.isDeafened ? true : state.isMuted,
+    }));
   },
 
   clearError: () => {

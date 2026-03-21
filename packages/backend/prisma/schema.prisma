@@ -72,7 +72,6 @@ model ServerMember {
 }
 
 enum ChannelType {
-  metrics              ServerMetric[]
   TEXT
   VOICE
 }

@@ -61,7 +61,6 @@ export const getChannelVoiceSessions = async (req: AuthRequest, res: Response) =
   } catch (error) {
     logger.error('Failed to get voice sessions', {
       error,
-      correlationId: req.correlationId,
       userId: req.user?.userId,
       channelId: req.params.channelId,
     });
@@ -149,7 +148,6 @@ export const joinVoiceChannel = async (req: AuthRequest, res: Response) => {
   } catch (error) {
     logger.error('Failed to join voice channel', {
       error,
-      correlationId: req.correlationId,
       userId: req.user?.userId,
       channelId: req.params.channelId,
     });
@@ -187,7 +185,6 @@ export const leaveVoiceChannel = async (req: AuthRequest, res: Response) => {
   } catch (error) {
     logger.error('Failed to leave voice channel', {
       error,
-      correlationId: req.correlationId,
       userId: req.user?.userId,
       channelId: req.params.channelId,
     });

@@ -13,11 +13,13 @@ export * from './validators/invite';
 export * from './validators/channel';
 export * from './validators/message';
 export * from './validators/profile';
-export * from './validators/file';
 export * from './validators/thread';
 export * from './validators/subscription';
-export * from './validators/emoji';
 export * from './validators/bot';
+
+// File and Emoji validators (excluding constants to avoid duplicates)
+export { uploadFileSchema, type UploadFileInput } from './validators/file';
+export { uploadEmojiSchema, uploadStickerSchema, type UploadEmojiInput, type UploadStickerInput } from './validators/emoji';
 
 // Constants
 export * from './constants';

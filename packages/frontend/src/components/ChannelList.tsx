@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useChannelStore } from '../stores/channelStore';
 import { useVoiceStore } from '../stores/voiceStore';
 import { CreateChannelModal } from './CreateChannelModal';
 import { ContextMenu } from './ContextMenu';
+import { Calendar } from 'lucide-react';
 
 interface ChannelListProps {
   serverId: string;
 }
 
 export function ChannelList({ serverId }: ChannelListProps) {
+  const navigate = useNavigate();
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [contextMenu, setContextMenu] = useState<{
     x: number;
@@ -79,6 +82,17 @@ export function ChannelList({ serverId }: ChannelListProps) {
   return (
     <>
       <div className="w-60 bg-gray-800 flex flex-col">
+        {/* Events Button */}
+        <div className="p-3 border-b border-gray-700">
+          <button
+            onClick={() => navigate(`/servers/${serverId}/events`)}
+            className="w-full flex items-center gap-2 px-3 py-2 rounded bg-blue-600 hover:bg-blue-700 text-white transition-colors"
+          >
+            <Calendar className="w-4 h-4" />
+            <span className="text-sm font-medium">Events</span>
+          </button>
+        </div>
+
         {/* Text Channels */}
         <div className="p-3">
           <div className="flex items-center justify-between mb-2">

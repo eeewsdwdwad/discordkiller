@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import api from '../lib/api';
+import { cacheService } from '../lib/cacheService';
 
 interface Server {
   id: string;
@@ -55,16 +56,32 @@ export const useServerStore = create<ServerState>((set, _get) => ({
     set({ isLoading: true });
     try {
       const response = await api.get('/servers');
-      set({ servers: response.data, isLoading: false });
+      const servers = response.data;
+
+      // Cache servers
+      await cacheService.cacheServers(servers);
+
+      set({ servers, isLoading: false });
     } catch (error) {
-      set({ isLoading: false });
-      throw error;
+      // Try to load from cache if offline
+      console.log('[Servers] Failed to fetch from server, loading from cache');
+      try {
+        const cachedServers = await cacheService.getCachedServers();
+        set({ servers: cachedServers, isLoading: false });
+      } catch (cacheError) {
+        set({ isLoading: false });
+        throw error;
+      }
     }
   },
 
   createServer: async (data) => {
     const response = await api.post('/servers', data);
     const newServer = response.data;
+
+    // Cache the new server
+    await cacheService.cacheServer(newServer);
+
     set((state) => ({
       servers: [...state.servers, newServer],
       currentServer: newServer,
@@ -75,6 +92,10 @@ export const useServerStore = create<ServerState>((set, _get) => ({
   updateServer: async (id, data) => {
     const response = await api.patch(`/servers/${id}`, data);
     const updatedServer = response.data;
+
+    // Update cache
+    await cacheService.cacheServer(updatedServer);
+
     set((state) => ({
       servers: state.servers.map((s) => (s.id === id ? updatedServer : s)),
       currentServer: state.currentServer?.id === id ? updatedServer : state.currentServer,
@@ -83,6 +104,10 @@ export const useServerStore = create<ServerState>((set, _get) => ({
 
   deleteServer: async (id) => {
     await api.delete(`/servers/${id}`);
+
+    // Remove from cache
+    await cacheService.deleteCachedServer(id);
+
     set((state) => ({
       servers: state.servers.filter((s) => s.id !== id),
       currentServer: state.currentServer?.id === id ? null : state.currentServer,

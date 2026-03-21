@@ -38,6 +38,7 @@
     "rehype-raw": "^7.0.0",
     "remark-gfm": "^4.0.1",
     "socket.io-client": "^4.8.3",
+    "uuid": "^13.0.0",
     "zod": "^3.25.76",
     "zustand": "^4.5.7"
   },
@@ -48,6 +49,7 @@
     "@testing-library/user-event": "^14.6.1",
     "@types/react": "^18.3.28",
     "@types/react-dom": "^18.3.7",
+    "@types/uuid": "^11.0.0",
     "@vitejs/plugin-react": "^4.7.0",
     "@vitest/ui": "^4.1.0",
     "autoprefixer": "^10.4.27",

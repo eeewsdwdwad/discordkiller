@@ -23,6 +23,8 @@ import twofaRoutes from './modules/2fa/twofa.routes.js';
 import threadsRoutes from './modules/threads/threads.routes.js';
 import friendsRoutes from './modules/friends/friends.routes.js';
 import forumsRoutes from './modules/forums/forums.routes.js';
+import eventsRoutes from './modules/events/events.routes.js';
+import foldersRoutes from './modules/folders/folders.routes.js';
 import metricsRoutes from './routes/metrics.routes.js';
 import healthRoutes from './routes/health.routes.js';
 import { logger } from './utils/logger.js';
@@ -94,6 +96,8 @@ app.use('/api/discovery', discoveryRoutes);
 app.use('/api/subscriptions', subscriptionsRoutes);
 app.use('/api/friends', friendsRoutes);
 app.use('/api/forums', forumsRoutes);
+app.use('/api', eventsRoutes);
+app.use('/api/folders', foldersRoutes);
 
 // 404 handler
 app.use((req, res) => {

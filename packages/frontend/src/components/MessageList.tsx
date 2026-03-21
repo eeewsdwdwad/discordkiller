@@ -245,9 +245,9 @@ export function MessageList({ channelId }: MessageListProps) {
                     ) : (
                       <>
                         <p className="text-gray-100 break-words leading-snug">{message.content}</p>
-                        {message.files && message.files.length > 0 && (
+                        {(message as any).files && (message as any).files.length > 0 && (
                           <div className="mt-2 space-y-2">
-                            {message.files.map((file) => (
+                            {(message as any).files.map((file: any) => (
                               <FilePreview
                                 key={file.id}
                                 file={file}
@@ -333,9 +333,9 @@ export function MessageList({ channelId }: MessageListProps) {
                             <span className="text-xs text-gray-500 ml-1">(edited)</span>
                           )}
                         </p>
-                        {message.files && message.files.length > 0 && (
+                        {(message as any).files && (message as any).files.length > 0 && (
                           <div className="mt-2 space-y-2">
-                            {message.files.map((file) => (
+                            {(message as any).files.map((file: any) => (
                               <FilePreview
                                 key={file.id}
                                 file={file}
