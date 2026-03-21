@@ -36,6 +36,9 @@ model User {
   TemplateReview TemplateReview[]
   ServerFolder   ServerFolder[]
   AuditLog       AuditLog[]
+  forumPosts     ForumPost[]
+  forumReplies   ForumReply[]
+  forumVotes     ForumVote[]
 
   @@map("users")
 }
@@ -97,10 +100,10 @@ model Channel {
   createdAt  DateTime    @default(now()) @map("created_at")
   updatedAt  DateTime    @updatedAt @map("updated_at")
 
+  forumPosts    ForumPost[]
   server        Server         @relation(fields: [serverId], references: [id], onDelete: Cascade)
   messages      Message[]
   voiceSessions VoiceSession[]
-  webhooks      Webhook[]
 
   @@map("channels")
 }
@@ -533,147 +536,56 @@ enum BadgeType {
   SERVER
 }
 
-// Direct Messages System
+// Forum System
 
-model DirectMessage {
-  id         String    @id @default(uuid())
-  senderId   String    @map("sender_id")
-  receiverId String    @map("receiver_id")
-  content    String    @db.Text
-  read       Boolean   @default(false)
-  editedAt   DateTime? @map("edited_at")
-  createdAt  DateTime  @default(now()) @map("created_at")
-
-  sender   User @relation("SentDMs", fields: [senderId], references: [id], onDelete: Cascade)
-  receiver User @relation("ReceivedDMs", fields: [receiverId], references: [id], onDelete: Cascade)
-
-  @@index([senderId, receiverId])
-  @@index([receiverId, read])
-  @@map("direct_messages")
-}
-
-model DMConversation {
-  id            String    @id @default(uuid())
-  user1Id       String    @map("user1_id")
-  user2Id       String    @map("user2_id")
-  lastMessageAt DateTime? @map("last_message_at")
-  createdAt     DateTime  @default(now()) @map("created_at")
-
-  user1 User @relation("DMConversationsUser1", fields: [user1Id], references: [id], onDelete: Cascade)
-  user2 User @relation("DMConversationsUser2", fields: [user2Id], references: [id], onDelete: Cascade)
-
-  @@unique([user1Id, user2Id])
-  @@index([user1Id])
-  @@index([user2Id])
-  @@map("dm_conversations")
-}
-
-// OAuth Models
-
-model OAuthAccount {
-  id           String    @id @default(uuid())
-  userId       String    @map("user_id")
-  provider     String    // google, github, discord
-  providerId   String    @map("provider_id")
-  accessToken  String?   @map("access_token") @db.Text
-  refreshToken String?   @map("refresh_token") @db.Text
-  expiresAt    DateTime? @map("expires_at")
-  createdAt    DateTime  @default(now()) @map("created_at")
-
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-
-  @@unique([provider, providerId])
-  @@index([userId])
-  @@map("oauth_accounts")
-}
-
-// Badges System
-
-model Badge {
-  id          String      @id @default(uuid())
-  name        String
-  description String
-  icon        String
-  type        BadgeType
-  createdAt   DateTime    @default(now()) @map("created_at")
-  users       UserBadge[]
-
-  @@map("badges")
-}
-
-model UserBadge {
-  id       String   @id @default(uuid())
-  userId   String   @map("user_id")
-  badgeId  String   @map("badge_id")
-  earnedAt DateTime @default(now()) @map("earned_at")
-
-  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
-  badge Badge @relation(fields: [badgeId], references: [id], onDelete: Cascade)
-
-// Direct Messages System
-
-model DirectMessage {
-  id         String    @id @default(uuid())
-
-// Bot API Models
-
-model Bot {
-  id            String   @id @default(uuid())
-  name          String
-  description   String?  @db.Text
-  ownerId       String   @map("owner_id")
-  token         String   @unique
-  publicKey     String   @map("public_key")
-  verified      Boolean  @default(false)
-  avatar        String?
-  createdAt     DateTime @default(now()) @map("created_at")
-  updatedAt     DateTime @updatedAt @map("updated_at")
-
-  owner         User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
-  commands      BotCommand[]
-  installations BotInstallation[]
-
-  @@map("bots")
-}
-
-model BotCommand {
-  id          String @id @default(uuid())
-  botId       String @map("bot_id")
-  name        String
-  description String
-  options     Json?
-
-  bot Bot @relation(fields: [botId], references: [id], onDelete: Cascade)
-
-  @@unique([botId, name])
-  @@map("bot_commands")
-}
-
-model BotInstallation {
-  id          String   @id @default(uuid())
-  botId       String   @map("bot_id")
-  serverId    String   @map("server_id")
-  permissions Int      @default(0)
-  installedAt DateTime @default(now()) @map("installed_at")
-
-  bot    Bot    @relation(fields: [botId], references: [id], onDelete: Cascade)
-  server Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
-
-  @@unique([botId, serverId])
-  @@map("bot_installations")
-}
-
-model Webhook {
+model ForumPost {
   id        String   @id @default(uuid())
-  serverId  String   @map("server_id")
   channelId String   @map("channel_id")
-  name      String
-  token     String   @unique
-  avatar    String?
+  authorId  String   @map("author_id")
+  title     String
+  content   String   @db.Text
+  pinned    Boolean  @default(false)
+  locked    Boolean  @default(false)
+  tags      String[]
+  viewCount Int      @default(0) @map("view_count")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  channel Channel       @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  author  User          @relation(fields: [authorId], references: [id])
+  replies ForumReply[]
+  votes   ForumVote[]
+
+  @@index([channelId])
+  @@index([authorId])
+  @@map("forum_posts")
+}
+
+model ForumReply {
+  id        String   @id @default(uuid())
+  postId    String   @map("post_id")
+  authorId  String   @map("author_id")
+  content   String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  post   ForumPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  author User      @relation(fields: [authorId], references: [id])
+
+  @@index([postId])
+  @@map("forum_replies")
+}
+
+model ForumVote {
+  id        String   @id @default(uuid())
+  postId    String   @map("post_id")
+  userId    String   @map("user_id")
+  value     Int
   createdAt DateTime @default(now()) @map("created_at")
 
-  server  Server  @relation(fields: [serverId], references: [id], onDelete: Cascade)
-  channel Channel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  post ForumPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  user User      @relation(fields: [userId], references: [id])
 
-  @@map("webhooks")
+  @@unique([postId, userId])
+  @@map("forum_votes")
 }

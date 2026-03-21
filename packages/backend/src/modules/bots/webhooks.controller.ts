@@ -2,13 +2,13 @@ import { Response } from 'express';
 import prisma from '../../config/database.js';
 import { AuthRequest } from '../../middleware/auth.js';
 import { logger } from '../../utils/logger.js';
-import crypto from 'crypto';
+import { randomBytes } from 'crypto';
 
 /**
  * Generate a secure webhook token
  */
 const generateWebhookToken = (): string => {
-  return crypto.randomBytes(32).toString('base64url');
+  return randomBytes(32).toString('base64url');
 };
 
 /**

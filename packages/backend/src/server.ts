@@ -8,6 +8,7 @@ import { initializeBotGateway } from './modules/bots/bot.gateway.js';
 import { initializeMeilisearch } from './config/meilisearch.js';
 import { SpotifyService } from './modules/activities/spotify.service.js';
 import { EventReminderService } from './modules/events/eventReminders.js';
+import { startMetricsCollector } from './jobs/metrics-collector.js';
 import { logger } from './utils/logger.js';
 
 const httpServer = createServer(app);
@@ -68,6 +69,9 @@ const startServer = async () => {
 
       // Start event reminder service
       eventReminderService.start();
+
+      // Start metrics collector
+      startMetricsCollector();
     });
   } catch (error) {
     logger.error('Failed to start server', { error });
