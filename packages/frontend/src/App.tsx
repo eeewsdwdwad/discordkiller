@@ -3,7 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuthStore } from './stores/authStore';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
-import HomePage from './pages/HomePage';
+import { ChatPage } from './pages/ChatPage';
 import { ProfilesPage } from './pages/ProfilesPage';
 import { ProfileDetailPage } from './pages/ProfileDetailPage';
 
@@ -42,7 +42,7 @@ function App() {
       />
       <Route
         path="/*"
-        element={user ? <HomePage /> : <Navigate to="/login" replace />}
+        element={user ? <ChatPage /> : <Navigate to="/login" replace />}
       />
     </Routes>
   );
