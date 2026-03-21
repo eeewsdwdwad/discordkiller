@@ -49,7 +49,6 @@ export function ChannelList({ serverId }: ChannelListProps) {
             </button>
           </div>
           {textChannels.length > 0 ? (
-          <div className="space-y-1">
             <div className="space-y-1">
               {textChannels.map((channel) => (
                 <button
