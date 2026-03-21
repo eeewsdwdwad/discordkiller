@@ -16,8 +16,8 @@ function App() {
 
   if (isLoading) {
     return (
-      <div className="flex h-screen items-center justify-center">
-        <div className="text-text-secondary">Loading...</div>
+      <div className="flex h-screen items-center justify-center bg-background-primary">
+        <div className="text-2xl font-bold text-primary-500">Loading NEXUS...</div>
       </div>
     );
   }

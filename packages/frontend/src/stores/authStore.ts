@@ -69,19 +69,24 @@ export const useAuthStore = create<AuthState>((set) => ({
 
   checkAuth: async () => {
     try {
+      console.log('[Auth] Checking authentication...');
       const token = localStorage.getItem('accessToken');
       if (!token) {
+        console.log('[Auth] No token found, setting isLoading to false');
         set({ isLoading: false });
         return;
       }
 
+      console.log('[Auth] Token found, calling /auth/me');
       const response = await api.get('/auth/me');
+      console.log('[Auth] User authenticated:', response.data);
       set({ user: response.data, isLoading: false });
       useUserStore.getState().setCurrentUser(response.data);
 
       // Connect to Socket.IO if authenticated
       socketService.connect(token);
     } catch (error) {
+      console.error('[Auth] Authentication check failed:', error);
       localStorage.removeItem('accessToken');
       localStorage.removeItem('refreshToken');
       set({ user: null, isLoading: false });
