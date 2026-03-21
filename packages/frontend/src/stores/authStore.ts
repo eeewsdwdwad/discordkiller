@@ -48,7 +48,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     socketService.connect(accessToken, user.id);
 
     // Initialize encryption
-    encryptionService.initialize(user.id).catch((error) => {
+    encryptionService.initialize().catch((error) => {
       console.error('Failed to initialize encryption:', error);
     });
   },
@@ -72,7 +72,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     socketService.connect(accessToken, user.id);
 
     // Initialize encryption
-    await encryptionService.initialize(user.id);
+    await encryptionService.initialize();
 
     return response.data;
   },
@@ -90,7 +90,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     socketService.connect(accessToken, user.id);
 
     // Initialize encryption
-    await encryptionService.initialize(user.id);
+    await encryptionService.initialize();
   },
 
   logout: () => {
@@ -123,7 +123,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       socketService.connect(token, response.data.id);
 
       // Initialize encryption
-      await encryptionService.initialize(response.data.id);
+      await encryptionService.initialize();
     } catch (error) {
       console.error('[Auth] Authentication check failed:', error);
       localStorage.removeItem('accessToken');

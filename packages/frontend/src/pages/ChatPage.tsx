@@ -260,10 +260,7 @@ export function ChatPage() {
       />
 
       {/* Quick Switcher */}
-      <QuickSwitcher
-        isOpen={isQuickSwitcherOpen}
-        onClose={() => setIsQuickSwitcherOpen(false)}
-      />
+      <QuickSwitcher />
 
       {/* Shortcuts Help Modal */}
       <ShortcutsHelpModal

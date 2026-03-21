@@ -75,7 +75,7 @@ export class SessionManager {
 
     return {
       type: ciphertext.type,
-      body: this.arrayBufferToBase64(ciphertext.body!),
+      body: this.arrayBufferToBase64(ciphertext.body as ArrayBuffer),
     };
   }
 
