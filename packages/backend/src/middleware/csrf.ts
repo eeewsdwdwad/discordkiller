@@ -26,14 +26,15 @@ const csrfProtection = csrf({
  * CSRF middleware that exempts certain routes
  */
 export const csrfMiddleware = (req: Request, res: Response, next: NextFunction) => {
-  // Exempt health checks, metrics, and webhooks from CSRF
+  // Exempt health checks, metrics, webhooks, and auth endpoints from CSRF
+  // Note: This middleware is mounted at /api/, so paths don't include /api prefix
   const exemptPaths = [
     '/health',
-    '/api/health',
-    '/api/metrics',
-    '/api/subscriptions/webhooks',
-    '/api/webhooks',
-    '/api-docs',
+    '/metrics',
+    '/subscriptions/webhooks',
+    '/webhooks',
+    '/auth',  // Auth endpoints use JWT, not vulnerable to CSRF
+    '/csrf-token',  // CSRF token endpoint itself
   ];
 
   // Exempt GET, HEAD, OPTIONS (safe methods)
@@ -41,12 +42,21 @@ export const csrfMiddleware = (req: Request, res: Response, next: NextFunction) 
     return next();
   }
 
-  // Check if path is exempt
-  if (exemptPaths.some(path => req.path.startsWith(path))) {
+  // Check if path is exempt (using originalUrl to get full path)
+  const fullPath = req.originalUrl.split('?')[0]; // Remove query string
+  if (exemptPaths.some(path => fullPath.startsWith('/api' + path) || req.path.startsWith(path))) {
     return next();
   }
 
-  // Apply CSRF protection
+  // Exempt requests with JWT token in Authorization header
+  // JWT tokens are not vulnerable to CSRF attacks because browsers
+  // don't automatically send Authorization headers in cross-site requests
+  const authHeader = req.headers.authorization;
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    return next();
+  }
+
+  // Apply CSRF protection for cookie-based authentication
   csrfProtection(req, res, (err) => {
     if (err) {
       logger.warn('CSRF validation failed', {
