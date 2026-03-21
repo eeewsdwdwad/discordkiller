@@ -14,11 +14,18 @@ export function MessageList({ channelId }: MessageListProps) {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editContent, setEditContent] = useState('');
-  const [contextMenu, setContextMenu] = useState<{
+  const [messageContextMenu, setMessageContextMenu] = useState<{
     x: number;
     y: number;
     messageId: string;
     content: string;
+    isOwn: boolean;
+  } | null>(null);
+  const [userContextMenu, setUserContextMenu] = useState<{
+    x: number;
+    y: number;
+    userId: string;
+    username: string;
     isOwn: boolean;
   } | null>(null);
 
@@ -65,11 +72,23 @@ export function MessageList({ channelId }: MessageListProps) {
 
   const handleContextMenu = (e: React.MouseEvent, messageId: string, content: string, userId: string) => {
     e.preventDefault();
-    setContextMenu({
+    setMessageContextMenu({
       x: e.clientX,
       y: e.clientY,
       messageId,
       content,
+      isOwn: userId === user?.id,
+    });
+  };
+
+  const handleUserContextMenu = (e: React.MouseEvent, userId: string, username: string) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setUserContextMenu({
+      x: e.clientX,
+      y: e.clientY,
+      userId,
+      username,
       isOwn: userId === user?.id,
     });
   };
@@ -80,6 +99,10 @@ export function MessageList({ channelId }: MessageListProps) {
 
   const copyMessageId = (messageId: string) => {
     navigator.clipboard.writeText(messageId);
+  };
+
+  const copyUserId = (userId: string) => {
+    navigator.clipboard.writeText(userId);
   };
 
   const formatTime = (date: Date) => {
@@ -147,7 +170,10 @@ export function MessageList({ channelId }: MessageListProps) {
                   />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-baseline gap-2">
-                      <span className="font-semibold text-white hover:underline cursor-pointer">
+                      <span
+                        className="font-semibold text-white hover:underline cursor-pointer"
+                        onContextMenu={(e) => handleUserContextMenu(e, message.userId, message.user.username)}
+                      >
                         {message.user.username}
                       </span>
                       <span className="text-xs text-gray-400">{formatDate(message.createdAt)}</span>
@@ -274,25 +300,25 @@ export function MessageList({ channelId }: MessageListProps) {
         })}
         <div ref={messagesEndRef} />
       </div>
-      {contextMenu && (
+      {messageContextMenu && (
         <ContextMenu
-          x={contextMenu.x}
-          y={contextMenu.y}
-          onClose={() => setContextMenu(null)}
+          x={messageContextMenu.x}
+          y={messageContextMenu.y}
+          onClose={() => setMessageContextMenu(null)}
           items={[
             {
               label: 'Copy Message',
               icon: '📋',
-              onClick: () => copyMessage(contextMenu.content),
+              onClick: () => copyMessage(messageContextMenu.content),
             },
-            ...(contextMenu.isOwn
+            ...(messageContextMenu.isOwn
               ? [
                   {
                     label: 'Edit Message',
                     icon: '✏️',
                     onClick: () => {
-                      setEditingId(contextMenu.messageId);
-                      setEditContent(contextMenu.content);
+                      setEditingId(messageContextMenu.messageId);
+                      setEditContent(messageContextMenu.content);
                     },
                   },
                 ]
@@ -300,16 +326,64 @@ export function MessageList({ channelId }: MessageListProps) {
             {
               label: 'Copy Message ID',
               icon: '🆔',
-              onClick: () => copyMessageId(contextMenu.messageId),
+              onClick: () => copyMessageId(messageContextMenu.messageId),
             },
             { separator: true } as any,
-            ...(contextMenu.isOwn
+            ...(messageContextMenu.isOwn
               ? [
                   {
                     label: 'Delete Message',
                     icon: '🗑️',
                     danger: true,
-                    onClick: () => handleDelete(contextMenu.messageId),
+                    onClick: () => handleDelete(messageContextMenu.messageId),
+                  },
+                ]
+              : []),
+          ]}
+        />
+      )}
+      {userContextMenu && (
+        <ContextMenu
+          x={userContextMenu.x}
+          y={userContextMenu.y}
+          onClose={() => setUserContextMenu(null)}
+          items={[
+            {
+              label: 'Profile',
+              icon: '👤',
+              onClick: () => setUserContextMenu(null),
+            },
+            {
+              label: 'Send Message',
+              icon: '💬',
+              onClick: () => setUserContextMenu(null),
+            },
+            { separator: true } as any,
+            {
+              label: 'Mention',
+              icon: '@',
+              onClick: () => setUserContextMenu(null),
+            },
+            { separator: true } as any,
+            {
+              label: 'Copy User ID',
+              icon: '🆔',
+              onClick: () => copyUserId(userContextMenu.userId),
+            },
+            ...(!userContextMenu.isOwn
+              ? [
+                  { separator: true } as any,
+                  {
+                    label: 'Kick User',
+                    icon: '👢',
+                    danger: true,
+                    onClick: () => setUserContextMenu(null),
+                  },
+                  {
+                    label: 'Ban User',
+                    icon: '🔨',
+                    danger: true,
+                    onClick: () => setUserContextMenu(null),
                   },
                 ]
               : []),
