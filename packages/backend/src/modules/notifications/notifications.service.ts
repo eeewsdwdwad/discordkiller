@@ -1,11 +1,12 @@
 import prisma from '../../config/database.js';
 import { Server as SocketIOServer } from 'socket.io';
+import { NotificationType } from '@prisma/client';
 
 export interface CreateNotificationData {
   userId: string;
-  type: string;
+  type: NotificationType;
   title: string;
-  body: string;
+  message: string;
   data?: any;
 }
 
@@ -25,7 +26,7 @@ export class NotificationService {
         userId: data.userId,
         type: data.type,
         title: data.title,
-        body: data.body,
+        message: data.message,
         data: data.data || {},
       },
     });
@@ -67,12 +68,12 @@ export class NotificationService {
     channelId?: string
   ) {
     // Try channel-specific settings first
-    if (channelId) {
+    if (channelId && serverId) {
       const channelSettings = await prisma.notificationSettings.findUnique({
         where: {
           userId_serverId_channelId: {
             userId,
-            serverId: serverId || null,
+            serverId,
             channelId,
           },
         },
@@ -82,26 +83,22 @@ export class NotificationService {
 
     // Try server-specific settings
     if (serverId) {
-      const serverSettings = await prisma.notificationSettings.findUnique({
+      const serverSettings = await prisma.notificationSettings.findFirst({
         where: {
-          userId_serverId_channelId: {
-            userId,
-            serverId,
-            channelId: null,
-          },
+          userId,
+          serverId,
+          channelId: null,
         },
       });
       if (serverSettings) return serverSettings;
     }
 
     // Fall back to global settings
-    const globalSettings = await prisma.notificationSettings.findUnique({
+    const globalSettings = await prisma.notificationSettings.findFirst({
       where: {
-        userId_serverId_channelId: {
-          userId,
-          serverId: null,
-          channelId: null,
-        },
+        userId,
+        serverId: null,
+        channelId: null,
       },
     });
 
@@ -175,7 +172,7 @@ export class NotificationService {
       }
 
       let shouldNotify = false;
-      let notificationType = 'message';
+      let notificationType: NotificationType = 'MESSAGE';
 
       // Check for mentions
       const hasMention = this.containsMention(
@@ -186,7 +183,7 @@ export class NotificationService {
 
       if (hasMention) {
         shouldNotify = true;
-        notificationType = 'mention';
+        notificationType = 'MENTION';
       } else if (settings.level === 'ALL') {
         shouldNotify = true;
       }
@@ -197,7 +194,7 @@ export class NotificationService {
         this.containsKeyword(message.content, settings.keywords)
       ) {
         shouldNotify = true;
-        notificationType = 'keyword';
+        notificationType = 'MESSAGE';
       }
 
       if (shouldNotify && settings.desktopEnabled) {
@@ -205,7 +202,7 @@ export class NotificationService {
           userId: member.userId,
           type: notificationType,
           title: `#${channel.name}`,
-          body: `${message.user.username}: ${message.content.substring(0, 100)}`,
+          message: `${message.user.username}: ${message.content.substring(0, 100)}`,
           data: {
             serverId,
             channelId: channel.id,

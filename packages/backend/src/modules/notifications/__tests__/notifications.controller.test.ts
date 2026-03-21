@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { getNotifications, markAsRead, markAllAsRead } from '../notifications.controller';
 import prisma from '../../../config/database';
+import { jest } from '@jest/globals';
 
 jest.mock('../../../config/database', () => ({
   __esModule: true,
