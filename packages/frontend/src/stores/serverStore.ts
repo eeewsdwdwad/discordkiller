@@ -1,11 +1,13 @@
 import { create } from 'zustand';
 import api from '../lib/api';
+import { cacheService } from '../lib/cacheService';
 
 interface Server {
   id: string;
   name: string;
   icon?: string;
   ownerId: string;
+  vanityUrl?: string;
   channels: any[];
   members: any[];
   owner: {
@@ -34,10 +36,12 @@ interface ServerState {
   isLoading: boolean;
   fetchServers: () => Promise<void>;
   createServer: (data: { name: string; icon?: string }) => Promise<Server>;
-  updateServer: (id: string, data: { name?: string; icon?: string | null }) => Promise<void>;
+  updateServer: (id: string, data: { name?: string; icon?: string | null; vanityUrl?: string | null }) => Promise<void>;
   deleteServer: (id: string) => Promise<void>;
   setCurrentServer: (server: Server | null) => void;
   getServerById: (id: string) => Promise<Server>;
+  checkVanityUrl: (vanityUrl: string) => Promise<boolean>;
+  getServerByVanityUrl: (vanityUrl: string) => Promise<any>;
   createInvite: (serverId: string, data: { expiresAt?: string; maxUses?: number }) => Promise<Invite>;
   joinServer: (inviteCode: string) => Promise<Server>;
   getServerMembers: (serverId: string) => Promise<any[]>;
@@ -55,16 +59,32 @@ export const useServerStore = create<ServerState>((set, _get) => ({
     set({ isLoading: true });
     try {
       const response = await api.get('/servers');
-      set({ servers: response.data, isLoading: false });
+      const servers = response.data;
+
+      // Cache servers
+      await cacheService.cacheServers(servers);
+
+      set({ servers, isLoading: false });
     } catch (error) {
-      set({ isLoading: false });
-      throw error;
+      // Try to load from cache if offline
+      console.log('[Servers] Failed to fetch from server, loading from cache');
+      try {
+        const cachedServers = await cacheService.getCachedServers();
+        set({ servers: cachedServers, isLoading: false });
+      } catch (cacheError) {
+        set({ isLoading: false });
+        throw error;
+      }
     }
   },
 
   createServer: async (data) => {
     const response = await api.post('/servers', data);
     const newServer = response.data;
+
+    // Cache the new server
+    await cacheService.cacheServer(newServer);
+
     set((state) => ({
       servers: [...state.servers, newServer],
       currentServer: newServer,
@@ -75,6 +95,10 @@ export const useServerStore = create<ServerState>((set, _get) => ({
   updateServer: async (id, data) => {
     const response = await api.patch(`/servers/${id}`, data);
     const updatedServer = response.data;
+
+    // Update cache
+    await cacheService.cacheServer(updatedServer);
+
     set((state) => ({
       servers: state.servers.map((s) => (s.id === id ? updatedServer : s)),
       currentServer: state.currentServer?.id === id ? updatedServer : state.currentServer,
@@ -83,6 +107,10 @@ export const useServerStore = create<ServerState>((set, _get) => ({
 
   deleteServer: async (id) => {
     await api.delete(`/servers/${id}`);
+
+    // Remove from cache
+    await cacheService.deleteCachedServer(id);
+
     set((state) => ({
       servers: state.servers.filter((s) => s.id !== id),
       currentServer: state.currentServer?.id === id ? null : state.currentServer,
@@ -93,6 +121,16 @@ export const useServerStore = create<ServerState>((set, _get) => ({
 
   getServerById: async (id) => {
     const response = await api.get(`/servers/${id}`);
+    return response.data;
+  },
+
+  checkVanityUrl: async (vanityUrl) => {
+    const response = await api.post('/servers/vanity/check', { vanityUrl });
+    return response.data.available;
+  },
+
+  getServerByVanityUrl: async (vanityUrl) => {
+    const response = await api.get(`/servers/vanity/${vanityUrl}`);
     return response.data;
   },
 

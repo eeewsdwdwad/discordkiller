@@ -1,12 +1,17 @@
 import { Response } from 'express';
 import { PLATFORM_PRESETS } from '@nexus/shared';
 import { AuthRequest } from '../../middleware/auth.js';
+import { logger } from '../../utils/logger.js';
 
 export const listPresets = async (req: AuthRequest, res: Response) => {
   try {
     res.json(PLATFORM_PRESETS);
   } catch (error) {
-    console.error('List presets error:', error);
+    logger.error('Failed to list presets', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+    });
     res.status(500).json({ error: 'Failed to list presets' });
   }
 };
@@ -23,7 +28,12 @@ export const getPreset = async (req: AuthRequest, res: Response) => {
 
     res.json(preset);
   } catch (error) {
-    console.error('Get preset error:', error);
+    logger.error('Failed to get preset', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      presetId: req.params.id,
+    });
     res.status(500).json({ error: 'Failed to get preset' });
   }
 };

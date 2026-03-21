@@ -15,6 +15,7 @@ export const updateChannelSchema = z.object({
   name: z.string().min(1).max(100).regex(/^[a-z0-9-]+$/).optional(),
   position: z.number().int().min(0).optional(),
   categoryId: z.string().uuid().optional().nullable(),
+  e2eEnabled: z.boolean().optional(),
 });
 
 export type CreateChannelInput = z.infer<typeof createChannelSchema>;

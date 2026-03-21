@@ -5,6 +5,8 @@ import {
   getServerById,
   updateServer,
   deleteServer,
+  checkVanityUrl,
+  getServerByVanityUrl,
 } from './servers.controller.js';
 import {
   createInvite,
@@ -14,16 +16,23 @@ import {
   leaveServer,
   updateMemberRole,
 } from './members.controller.js';
+import { getServerWebhooks } from '../bots/webhooks.controller.js';
 import { authenticate } from '../../middleware/auth.js';
+import { createEndpointRateLimiter } from '../../middleware/advanced-rate-limit.js';
 
 const router = Router();
 
 // Server routes
-router.post('/', authenticate, createServer);
+router.post('/', authenticate, createEndpointRateLimiter('serverCreate'), createServer);
 router.get('/', authenticate, getUserServers);
 router.get('/:id', authenticate, getServerById);
+router.get('/:id/webhooks', authenticate, getServerWebhooks);
 router.patch('/:id', authenticate, updateServer);
 router.delete('/:id', authenticate, deleteServer);
+
+// Vanity URL routes
+router.post('/vanity/check', authenticate, checkVanityUrl);
+router.get('/vanity/:vanityUrl', authenticate, getServerByVanityUrl);
 
 // Invite routes
 router.post('/:id/invites', authenticate, createInvite);

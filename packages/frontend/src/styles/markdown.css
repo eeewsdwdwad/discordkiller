@@ -1,0 +1,78 @@
+/* Markdown Content Styles */
+.markdown-content {
+  @apply text-gray-800 dark:text-gray-200;
+}
+
+.markdown-content h1 {
+  @apply text-2xl font-bold mt-4 mb-2;
+}
+
+.markdown-content h2 {
+  @apply text-xl font-bold mt-3 mb-2;
+}
+
+.markdown-content h3 {
+  @apply text-lg font-bold mt-2 mb-1;
+}
+
+.markdown-content p {
+  @apply my-2;
+}
+
+.markdown-content ul {
+  @apply list-disc list-inside my-2;
+}
+
+.markdown-content ol {
+  @apply list-decimal list-inside my-2;
+}
+
+.markdown-content li {
+  @apply my-1;
+}
+
+.markdown-content pre {
+  @apply bg-gray-900 dark:bg-gray-950 rounded-lg p-4 my-3 overflow-x-auto;
+}
+
+.markdown-content pre code {
+  @apply text-sm font-mono;
+}
+
+.markdown-content hr {
+  @apply border-gray-300 dark:border-gray-600 my-4;
+}
+
+/* Spoiler Styles */
+.markdown-content .spoiler {
+  @apply bg-gray-800 dark:bg-gray-900 text-gray-800 dark:text-gray-900 px-1 rounded cursor-pointer transition-colors;
+}
+
+.markdown-content .spoiler:hover,
+.markdown-content .spoiler:active {
+  @apply bg-transparent text-gray-800 dark:text-gray-200;
+}
+
+/* Task List Styles */
+.markdown-content input[type="checkbox"] {
+  @apply mr-2;
+}
+
+/* Strikethrough */
+.markdown-content del {
+  @apply line-through opacity-75;
+}
+
+/* Strong and Emphasis */
+.markdown-content strong {
+  @apply font-bold;
+}
+
+.markdown-content em {
+  @apply italic;
+}
+
+/* Underline (using HTML) */
+.markdown-content u {
+  @apply underline;
+}

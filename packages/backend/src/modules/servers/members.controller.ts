@@ -7,6 +7,7 @@ import {
 import prisma from '../../config/database.js';
 import { AuthRequest } from '../../middleware/auth.js';
 import { randomBytes } from 'crypto';
+import { logger } from '../../utils/logger.js';
 
 // Generate random invite code
 const generateInviteCode = (): string => {
@@ -58,7 +59,12 @@ export const createInvite = async (req: AuthRequest, res: Response) => {
     if (error.name === 'ZodError') {
       return res.status(400).json({ error: error.errors[0].message });
     }
-    console.error('Create invite error:', error);
+    logger.error('Failed to create invite', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      serverId: req.params.id,
+    });
     res.status(500).json({ error: 'Failed to create invite' });
   }
 };
@@ -133,7 +139,12 @@ export const joinServer = async (req: AuthRequest, res: Response) => {
     if (error.name === 'ZodError') {
       return res.status(400).json({ error: error.errors[0].message });
     }
-    console.error('Join server error:', error);
+    logger.error('Failed to join server', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      inviteCode: req.body.inviteCode,
+    });
     res.status(500).json({ error: 'Failed to join server' });
   }
 };
@@ -174,7 +185,12 @@ export const getServerMembers = async (req: AuthRequest, res: Response) => {
 
     res.json(members);
   } catch (error) {
-    console.error('Get server members error:', error);
+    logger.error('Failed to get server members', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      serverId: req.params.id,
+    });
     res.status(500).json({ error: 'Failed to get server members' });
   }
 };
@@ -226,7 +242,13 @@ export const removeMember = async (req: AuthRequest, res: Response) => {
 
     res.json({ message: 'Member removed successfully' });
   } catch (error) {
-    console.error('Remove member error:', error);
+    logger.error('Failed to remove member', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      serverId: req.params.id,
+      targetUserId: req.params.userId,
+    });
     res.status(500).json({ error: 'Failed to remove member' });
   }
 };
@@ -257,7 +279,12 @@ export const leaveServer = async (req: AuthRequest, res: Response) => {
 
     res.json({ message: 'Left server successfully' });
   } catch (error) {
-    console.error('Leave server error:', error);
+    logger.error('Failed to leave server', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      serverId: req.params.id,
+    });
     res.status(500).json({ error: 'Failed to leave server' });
   }
 };
@@ -317,7 +344,13 @@ export const updateMemberRole = async (req: AuthRequest, res: Response) => {
     if (error.name === 'ZodError') {
       return res.status(400).json({ error: error.errors[0].message });
     }
-    console.error('Update member role error:', error);
+    logger.error('Failed to update member role', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      serverId: req.params.id,
+      targetUserId: req.params.userId,
+    });
     res.status(500).json({ error: 'Failed to update member role' });
   }
 };

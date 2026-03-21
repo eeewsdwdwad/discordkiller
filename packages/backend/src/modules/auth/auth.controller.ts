@@ -1,10 +1,11 @@
 import { Request, Response } from 'express';
-import { registerSchema, loginSchema } from '@nexus/shared';
+import { registerSchema, loginSchema, refreshTokenSchema } from '@nexus/shared';
 import prisma from '../../config/database.js';
 import { hashPassword, comparePassword } from '../../utils/password.js';
 import { generateAccessToken, generateRefreshToken } from '../../utils/jwt.js';
 import { verifyRefreshToken } from '../../utils/jwt.js';
 import { AuthRequest } from '../../middleware/auth.js';
+import { logger } from '../../utils/logger.js';
 
 /**
  * Register a new user account.
@@ -84,7 +85,12 @@ export const register = async (req: Request, res: Response) => {
     if (error.name === 'ZodError') {
       return res.status(400).json({ error: error.errors[0].message });
     }
-    console.error('Register error:', error);
+    logger.error('Failed to register user', {
+      error,
+      correlationId: (req as any).correlationId,
+      email: req.body.email,
+      username: req.body.username,
+    });
     res.status(500).json({ error: 'Failed to register user' });
   }
 };
@@ -118,6 +124,9 @@ export const login = async (req: Request, res: Response) => {
     // Find user
     const user = await prisma.user.findUnique({
       where: { email: data.email },
+      include: {
+        TwoFactorAuth: true,
+      },
     });
 
     if (!user) {
@@ -125,9 +134,18 @@ export const login = async (req: Request, res: Response) => {
     }
 
     // Verify password
-    const isValid = await comparePassword(data.password, user.passwordHash);
+    const isValid = await comparePassword(data.password, user.passwordHash!);
     if (!isValid) {
       return res.status(401).json({ error: 'Invalid credentials' });
+    }
+
+    // Check if 2FA is enabled
+    if (user.TwoFactorAuth && user.TwoFactorAuth.enabled) {
+      // Return 2FA required response
+      return res.json({
+        requires2FA: true,
+        userId: user.id,
+      });
     }
 
     // Generate tokens
@@ -152,7 +170,11 @@ export const login = async (req: Request, res: Response) => {
     if (error.name === 'ZodError') {
       return res.status(400).json({ error: error.errors[0].message });
     }
-    console.error('Login error:', error);
+    logger.error('Failed to login', {
+      error,
+      correlationId: (req as any).correlationId,
+      email: req.body.email,
+    });
     res.status(500).json({ error: 'Failed to login' });
   }
 };
@@ -199,7 +221,11 @@ export const getMe = async (req: AuthRequest, res: Response) => {
 
     res.json(user);
   } catch (error) {
-    console.error('Get me error:', error);
+    logger.error('Failed to get user profile', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+    });
     res.status(500).json({ error: 'Failed to get user' });
   }
 };
@@ -225,11 +251,7 @@ export const getMe = async (req: AuthRequest, res: Response) => {
  */
 export const refreshToken = async (req: Request, res: Response) => {
   try {
-    const { refreshToken } = req.body;
-    
-    if (!refreshToken) {
-      return res.status(401).json({ error: 'Refresh token required' });
-    }
+    const { refreshToken } = refreshTokenSchema.parse(req.body);
     
     const payload = verifyRefreshToken(refreshToken);
     const accessToken = generateAccessToken({ 
@@ -238,7 +260,10 @@ export const refreshToken = async (req: Request, res: Response) => {
     });
     
     res.json({ accessToken });
-  } catch (error) {
+  } catch (error: any) {
+    if (error.name === 'ZodError') {
+      return res.status(400).json({ error: error.errors[0].message });
+    }
     return res.status(401).json({ error: 'Invalid or expired refresh token' });
   }
 };

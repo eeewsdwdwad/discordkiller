@@ -7,6 +7,7 @@ interface UserAvatarProps {
   status?: UserStatus;
   size?: 'sm' | 'md' | 'lg' | 'xl';
   showStatus?: boolean;
+  onContextMenu?: (e: React.MouseEvent) => void;
 }
 
 const sizeConfig = {
@@ -21,22 +22,23 @@ export function UserAvatar({
   avatar,
   status = UserStatus.OFFLINE,
   size = 'md',
-  showStatus = false
+  showStatus = false,
+  onContextMenu
 }: UserAvatarProps) {
   const config = sizeConfig[size];
   const initials = username.slice(0, 2).toUpperCase();
 
   return (
-    <div className="relative inline-block">
+    <div className="relative inline-block" onContextMenu={onContextMenu}>
       {avatar ? (
         <img
           src={avatar}
           alt={username}
-          className={`${config.container} rounded-full object-cover bg-gray-700`}
+          className={`${config.container} rounded-full object-cover bg-gray-700 ${onContextMenu ? 'cursor-pointer' : ''}`}
         />
       ) : (
         <div
-          className={`${config.container} ${config.text} rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center font-semibold text-white`}
+          className={`${config.container} ${config.text} rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center font-semibold text-white ${onContextMenu ? 'cursor-pointer' : ''}`}
         >
           {initials}
         </div>

@@ -1,0 +1,28 @@
+-- Add to User model relations (line 32):
+  pinnedMessages PinnedMessage[]
+
+-- Add to Channel model relations (line 92):
+  pinnedMessages PinnedMessage[]
+
+-- Add to Message model relations (line 106):
+  pinnedMessage PinnedMessage?
+
+-- Add to Server model relations (line 50):
+  serverMetric ServerMetric[]
+
+-- Add after Role model (after line 150):
+
+model PinnedMessage {
+  id        String   @id @default(uuid())
+  messageId String   @unique @map("message_id")
+  channelId String   @map("channel_id")
+  pinnedBy  String   @map("pinned_by")
+  pinnedAt  DateTime @default(now()) @map("pinned_at")
+
+  message Message @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  channel Channel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [pinnedBy], references: [id])
+
+  @@index([channelId])
+  @@map("pinned_messages")
+}

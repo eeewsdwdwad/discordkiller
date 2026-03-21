@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { Button, Input, Card } from '../components';
+import { OAuthButtons } from '../components/OAuthButtons';
 
 export default function RegisterPage() {
   const [email, setEmail] = useState('');
@@ -87,6 +88,8 @@ export default function RegisterPage() {
             >
               {isLoading ? 'Creating account...' : 'Continue'}
             </Button>
+
+            <OAuthButtons mode="register" />
 
             <div className="text-sm text-text-secondary text-center">
               Already have an account?{' '}

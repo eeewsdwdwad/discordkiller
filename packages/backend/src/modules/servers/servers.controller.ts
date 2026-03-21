@@ -2,6 +2,7 @@ import { Response } from 'express';
 import { createServerSchema, updateServerSchema } from '@nexus/shared';
 import prisma from '../../config/database.js';
 import { AuthRequest } from '../../middleware/auth.js';
+import { logger } from '../../utils/logger.js';
 
 /**
  * Create a new server.
@@ -79,7 +80,12 @@ export const createServer = async (req: AuthRequest, res: Response) => {
     if (error.name === 'ZodError') {
       return res.status(400).json({ error: error.errors[0].message });
     }
-    console.error('Create server error:', error);
+    logger.error('Failed to create server', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      serverName: req.body.name,
+    });
     res.status(500).json({ error: 'Failed to create server' });
   }
 };
@@ -150,7 +156,11 @@ export const getUserServers = async (req: AuthRequest, res: Response) => {
 
     res.json(servers);
   } catch (error) {
-    console.error('Get user servers error:', error);
+    logger.error('Failed to get user servers', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+    });
     res.status(500).json({ error: 'Failed to get servers' });
   }
 };
@@ -204,7 +214,12 @@ export const getServerById = async (req: AuthRequest, res: Response) => {
 
     res.json(server);
   } catch (error) {
-    console.error('Get server by ID error:', error);
+    logger.error('Failed to get server by ID', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      serverId: req.params.id,
+    });
     res.status(500).json({ error: 'Failed to get server' });
   }
 };
@@ -268,7 +283,12 @@ export const updateServer = async (req: AuthRequest, res: Response) => {
     if (error.name === 'ZodError') {
       return res.status(400).json({ error: error.errors[0].message });
     }
-    console.error('Update server error:', error);
+    logger.error('Failed to update server', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      serverId: req.params.id,
+    });
     res.status(500).json({ error: 'Failed to update server' });
   }
 };
@@ -299,8 +319,76 @@ export const deleteServer = async (req: AuthRequest, res: Response) => {
 
     res.json({ message: 'Server deleted successfully' });
   } catch (error) {
-    console.error('Delete server error:', error);
+    logger.error('Failed to delete server', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      serverId: req.params.id,
+    });
     res.status(500).json({ error: 'Failed to delete server' });
+  }
+};
+
+export const checkVanityUrl = async (req: AuthRequest, res: Response) => {
+  try {
+    const data = checkVanityUrlSchema.parse(req.body);
+
+    const existingServer = await prisma.server.findUnique({
+      where: { vanityUrl: data.vanityUrl },
+      select: { id: true },
+    });
+
+    res.json({ available: !existingServer });
+  } catch (error: any) {
+    if (error.name === 'ZodError') {
+      return res.status(400).json({ error: error.errors[0].message });
+    }
+    logger.error('Failed to check vanity URL', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+    });
+    res.status(500).json({ error: 'Failed to check vanity URL' });
+  }
+};
+
+export const getServerByVanityUrl = async (req: AuthRequest, res: Response) => {
+  try {
+    const { vanityUrl } = req.params;
+
+    const server = await prisma.server.findUnique({
+      where: { vanityUrl },
+      select: {
+        id: true,
+        name: true,
+        icon: true,
+        vanityUrl: true,
+        members: {
+          select: {
+            id: true,
+          },
+        },
+      },
+    });
+
+    if (!server) {
+      return res.status(404).json({ error: 'Server not found' });
+    }
+
+    res.json({
+      id: server.id,
+      name: server.name,
+      icon: server.icon,
+      vanityUrl: server.vanityUrl,
+      memberCount: server.members.length,
+    });
+  } catch (error) {
+    logger.error('Failed to get server by vanity URL', {
+      error,
+      correlationId: req.correlationId,
+      vanityUrl: req.params.vanityUrl,
+    });
+    res.status(500).json({ error: 'Failed to get server' });
   }
 };
 

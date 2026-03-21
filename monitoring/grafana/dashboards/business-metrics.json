@@ -1,0 +1,108 @@
+{
+  "dashboard": {
+    "title": "NEXUS - Business Metrics",
+    "tags": ["nexus", "business"],
+    "timezone": "browser",
+    "schemaVersion": 16,
+    "version": 0,
+    "refresh": "10s",
+    "panels": [
+      {
+        "id": 1,
+        "title": "Messages Per Second",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 0},
+        "targets": [
+          {
+            "expr": "rate(messages_total[5m])",
+            "legendFormat": "{{channel_type}}"
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "title": "Total Messages",
+        "type": "stat",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 0},
+        "targets": [
+          {
+            "expr": "sum(messages_total)",
+            "legendFormat": "Total Messages"
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "title": "Active WebSocket Connections",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 0, "y": 8},
+        "targets": [
+          {
+            "expr": "websocket_connections_active",
+            "legendFormat": "Active Connections"
+          }
+        ]
+      },
+      {
+        "id": 4,
+        "title": "WebSocket Messages",
+        "type": "graph",
+        "gridPos": {"h": 8, "w": 12, "x": 12, "y": 8},
+        "targets": [
+          {
+            "expr": "rate(websocket_messages_total[5m])",
+            "legendFormat": "{{event}} - {{direction}}"
+          }
+        ]
+      },
+      {
+        "id": 5,
+        "title": "Active Servers",
+        "type": "stat",
+        "gridPos": {"h": 8, "w": 6, "x": 0, "y": 16},
+        "targets": [
+          {
+            "expr": "active_servers_total",
+            "legendFormat": "Servers"
+          }
+        ]
+      },
+      {
+        "id": 6,
+        "title": "Active Channels",
+        "type": "stat",
+        "gridPos": {"h": 8, "w": 6, "x": 6, "y": 16},
+        "targets": [
+          {
+            "expr": "active_channels_total",
+            "legendFormat": "Channels"
+          }
+        ]
+      },
+      {
+        "id": 7,
+        "title": "Active Users",
+        "type": "stat",
+        "gridPos": {"h": 8, "w": 6, "x": 12, "y": 16},
+        "targets": [
+          {
+            "expr": "active_users_total",
+            "legendFormat": "Users"
+          }
+        ]
+      },
+      {
+        "id": 8,
+        "title": "User Registrations",
+        "type": "stat",
+        "gridPos": {"h": 8, "w": 6, "x": 18, "y": 16},
+        "targets": [
+          {
+            "expr": "sum(user_registrations_total)",
+            "legendFormat": "Total Registrations"
+          }
+        ]
+      }
+    ]
+  }
+}

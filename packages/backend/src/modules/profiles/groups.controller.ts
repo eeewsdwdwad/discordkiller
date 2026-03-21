@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import { createProfileGroupSchema, updateProfileGroupSchema } from '@nexus/shared';
 import prisma from '../../config/database.js';
 import { AuthRequest } from '../../middleware/auth.js';
+import { logger } from '../../utils/logger.js';
 
 export const listGroups = async (req: AuthRequest, res: Response) => {
   try {
@@ -19,7 +20,11 @@ export const listGroups = async (req: AuthRequest, res: Response) => {
 
     res.json(groups);
   } catch (error) {
-    console.error('List groups error:', error);
+    logger.error('Failed to list groups', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+    });
     res.status(500).json({ error: 'Failed to list groups' });
   }
 };
@@ -46,7 +51,12 @@ export const createGroup = async (req: AuthRequest, res: Response) => {
     if (error.name === 'ZodError') {
       return res.status(400).json({ error: error.errors[0].message });
     }
-    console.error('Create group error:', error);
+    logger.error('Failed to create group', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      groupName: req.body.name,
+    });
     res.status(500).json({ error: 'Failed to create group' });
   }
 };
@@ -80,7 +90,12 @@ export const updateGroup = async (req: AuthRequest, res: Response) => {
     if (error.name === 'ZodError') {
       return res.status(400).json({ error: error.errors[0].message });
     }
-    console.error('Update group error:', error);
+    logger.error('Failed to update group', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      groupId: req.params.id,
+    });
     res.status(500).json({ error: 'Failed to update group' });
   }
 };
@@ -102,7 +117,12 @@ export const deleteGroup = async (req: AuthRequest, res: Response) => {
 
     res.json({ message: 'Group deleted successfully' });
   } catch (error) {
-    console.error('Delete group error:', error);
+    logger.error('Failed to delete group', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      groupId: req.params.id,
+    });
     res.status(500).json({ error: 'Failed to delete group' });
   }
 };

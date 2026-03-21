@@ -89,7 +89,7 @@ See [QUICKSTART.md](QUICKSTART.md) for detailed instructions.
 - **Real-time**: Socket.IO Client
 
 ### Backend
-- **Runtime**: Node.js 20.x
+- **Runtime**: Node.js 20+ LTS
 - **Framework**: Express.js with TypeScript
 - **Database**: PostgreSQL 16 with Prisma ORM
 - **Cache**: Redis 7.x
@@ -141,7 +141,7 @@ nexus/
 ## 🔧 Development
 
 ### Prerequisites
-- Node.js 20.x or higher
+- Node.js 20+ LTS or higher
 - pnpm 8.x or higher
 - Docker and Docker Compose
 - Git
@@ -247,3 +247,26 @@ Built with modern web technologies and best practices. Special thanks to the ope
 ---
 
 **Made with ❤️ by the NEXUS team**
+
+## 🖥️ Desktop Client
+
+NEXUS now includes a native desktop client built with Tauri 2.0!
+
+### Features
+- **System Tray Integration**: Minimize to tray, quick access menu
+- **Global Hotkeys**: Push-to-Talk (Ctrl+Shift+T), Mute (Ctrl+Shift+M), Deafen (Ctrl+Shift+D)
+- **Native Notifications**: System-level notifications
+- **Auto-Updater**: Automatic updates with signature verification
+- **Cross-Platform**: Linux, macOS, Windows
+
+### Quick Start
+
+```bash
+cd packages/desktop
+./setup.sh      # First time setup
+./verify.sh     # Check prerequisites
+pnpm dev        # Start development
+```
+
+See [packages/desktop/README.md](packages/desktop/README.md) for complete documentation.
+

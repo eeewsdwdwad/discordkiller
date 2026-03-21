@@ -189,7 +189,6 @@ pnpm test:coverage
 - Socket.IO events are mocked in unit tests
 
 ### Frontend
-- jsdom compatibility issues with Node.js 18.x (requires Node 20+)
 - Some tests may need adjustment for actual component implementations
 - Router context needed for components with navigation
 
@@ -208,12 +207,11 @@ pnpm test:coverage
 ## Next Steps
 
 1. **Fix Backend Test Execution**: Resolve TypeScript compilation issues
-2. **Upgrade Node.js**: Update to Node 20+ for frontend test compatibility
-3. **Add E2E Tests**: Implement Playwright or Cypress for full user journeys
-4. **Increase Coverage**: Add tests for edge cases and error scenarios
-5. **CI/CD Integration**: Add test runs to GitHub Actions workflow
-6. **Performance Tests**: Add load testing for API endpoints
-7. **Security Tests**: Add penetration testing for auth flows
+2. **Add E2E Tests**: Implement Playwright or Cypress for full user journeys
+3. **Increase Coverage**: Add tests for edge cases and error scenarios
+4. **CI/CD Integration**: Add test runs to GitHub Actions workflow
+5. **Performance Tests**: Add load testing for API endpoints
+6. **Security Tests**: Add penetration testing for auth flows
 
 ## Test Best Practices Implemented
 

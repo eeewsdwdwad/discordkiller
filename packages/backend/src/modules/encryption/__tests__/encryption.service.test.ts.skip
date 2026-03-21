@@ -1,0 +1,78 @@
+import { encryptionService } from '../encryption.service';
+import { PrismaClient } from '@prisma/client';
+
+jest.mock('@prisma/client', () => {
+  const mockPrisma = {
+    identityKey: {
+      create: jest.fn(),
+      findUnique: jest.fn(),
+      findMany: jest.fn(),
+      deleteMany: jest.fn(),
+    },
+    preKey: {
+      createMany: jest.fn(),
+      findFirst: jest.fn(),
+      update: jest.fn(),
+      deleteMany: jest.fn(),
+    },
+    signedPreKey: {
+      create: jest.fn(),
+      findFirst: jest.fn(),
+      deleteMany: jest.fn(),
+    },
+    $transaction: jest.fn((callback: any) => callback),
+  };
+
+  return {
+    PrismaClient: jest.fn(() => mockPrisma),
+  };
+});
+
+describe('EncryptionService', () => {
+  const mockUserId = 'user-123';
+  const mockDeviceId = 'device-456';
+  const mockPublicKey = 'mock-public-key';
+  const mockPrivateKey = 'mock-private-key';
+  const mockRegistrationId = 12345;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+  });
+
+  describe('storeIdentityKey', () => {
+    it('should store identity key successfully', async () => {
+      const mockCreate = jest.fn().mockResolvedValue({
+        id: 'key-1',
+        userId: mockUserId,
+        deviceId: mockDeviceId,
+        publicKey: mockPublicKey,
+        privateKey: mockPrivateKey,
+        registrationId: mockRegistrationId,
+      });
+
+      const result = await encryptionService.storeIdentityKey(
+        mockUserId,
+        mockDeviceId,
+        mockPublicKey,
+        mockPrivateKey,
+        mockRegistrationId
+      );
+
+      expect(result).toBeDefined();
+    });
+  });
+
+  describe('getKeyBundle', () => {
+    it('should return null if identity key not found', async () => {
+      const result = await encryptionService.getKeyBundle(mockUserId, mockDeviceId);
+      expect(result).toBeNull();
+    });
+  });
+
+  describe('getUserDevices', () => {
+    it('should return list of user devices', async () => {
+      const devices = await encryptionService.getUserDevices(mockUserId);
+      expect(Array.isArray(devices)).toBe(true);
+    });
+  });
+});

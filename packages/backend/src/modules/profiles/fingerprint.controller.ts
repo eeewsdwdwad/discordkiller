@@ -3,6 +3,7 @@ import { updateFingerprintSchema } from '@nexus/shared';
 import prisma from '../../config/database.js';
 import { AuthRequest } from '../../middleware/auth.js';
 import { generateFingerprint, validateFingerprintConsistency } from '../../utils/fingerprint-generator.js';
+import { logger } from '../../utils/logger.js';
 
 export const getFingerprint = async (req: AuthRequest, res: Response) => {
   try {
@@ -24,7 +25,12 @@ export const getFingerprint = async (req: AuthRequest, res: Response) => {
 
     res.json(profile.fingerprint);
   } catch (error) {
-    console.error('Get fingerprint error:', error);
+    logger.error('Failed to get fingerprint', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      profileId: req.params.id,
+    });
     res.status(500).json({ error: 'Failed to get fingerprint' });
   }
 };
@@ -64,7 +70,12 @@ export const updateFingerprint = async (req: AuthRequest, res: Response) => {
     if (error.name === 'ZodError') {
       return res.status(400).json({ error: error.errors[0].message });
     }
-    console.error('Update fingerprint error:', error);
+    logger.error('Failed to update fingerprint', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      profileId: req.params.id,
+    });
     res.status(500).json({ error: 'Failed to update fingerprint' });
   }
 };
@@ -96,7 +107,12 @@ export const randomizeFingerprint = async (req: AuthRequest, res: Response) => {
 
     res.json(fingerprint);
   } catch (error) {
-    console.error('Randomize fingerprint error:', error);
+    logger.error('Failed to randomize fingerprint', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      profileId: req.params.id,
+    });
     res.status(500).json({ error: 'Failed to randomize fingerprint' });
   }
 };

@@ -8,19 +8,19 @@ export function ProfilePage() {
 
   if (!user) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <p className="text-gray-400">Please log in to view your profile</p>
+      <div className="flex items-center justify-center min-h-screen bg-background-primary">
+        <p className="text-text-secondary">Please log in to view your profile</p>
       </div>
     );
   }
 
   return (
-    <div className="max-w-2xl mx-auto p-6">
+    <div className="max-w-2xl mx-auto p-6 bg-background-primary min-h-screen">
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-3xl font-bold text-white">My Profile</h1>
+        <h1 className="text-3xl font-bold text-text-primary">My Profile</h1>
         <button
           onClick={() => setIsEditing(true)}
-          className="px-4 py-2 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors"
+          className="px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors"
         >
           Edit Profile
         </button>

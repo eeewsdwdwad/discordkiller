@@ -1,0 +1,70 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  ONLINE
+  IDLE
+  DND
+  OFFLINE
+}
+
+model User {
+  id           String     @id @default(uuid())
+  email        String     @unique
+  username     String     @unique
+  passwordHash String     @map("password_hash")
+  avatar       String?
+  bio          String?    @db.Text
+  status       UserStatus @default(OFFLINE)
+  customStatus String?    @map("custom_status")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  serverMembers        ServerMember[]
+  ownedServers         Server[]                @relation("ServerOwner")
+  messages             Message[]
+  voiceSessions        VoiceSession[]
+  uploadedFiles        File[]
+  reactions            Reaction[]
+  notifications        Notification[]
+  notificationSettings NotificationSettings[]
+  bots                 Bot[]
+  identityKeys         IdentityKey[]
+  preKeys              PreKey[]
+  signedPreKeys        SignedPreKey[]
+  Subscription         Subscription?
+  ServerBoost          ServerBoost[]
+  modActionsReceived   ModAction[]             @relation("ModActionUser")
+  modActionsPerformed  ModAction[]             @relation("ModActionModerator")
+
+  @@map("users")
+}
+
+model Server {
+  id        String   @id @default(uuid())
+  name      String
+  icon      String?
+  ownerId   String   @map("owner_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  owner                User                   @relation("ServerOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  members              ServerMember[]
+  channels             Channel[]
+  invites              Invite[]
+  roles                Role[]
+  notificationSettings NotificationSettings[]
+  botInstallations     BotInstallation[]
+  webhooks             Webhook[]
+  boosts               ServerBoost[]
+  autoModRules         AutoModRule[]
+  modActions           ModAction[]
+
+  @@map("servers")
+}

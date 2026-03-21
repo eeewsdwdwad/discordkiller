@@ -2,6 +2,8 @@ import { Response } from 'express';
 import { createChannelSchema, updateChannelSchema } from '@nexus/shared';
 import prisma from '../../config/database.js';
 import { AuthRequest } from '../../middleware/auth.js';
+import { logger } from '../../utils/logger.js';
+import { AuditService } from '../audit/audit.service.js';
 
 /**
  * Create a new channel in a server.
@@ -63,7 +65,21 @@ export const createChannel = async (req: AuthRequest, res: Response) => {
         type: data.type,
         serverId,
         categoryId: data.categoryId,
+        nsfw: data.nsfw || false,
         position: (highestPosition?.position ?? -1) + 1,
+      },
+    });
+
+    // Log audit entry
+    await AuditService.logAction({
+      serverId,
+      userId: req.user!.userId,
+      action: 'CHANNEL_CREATE',
+      targetType: 'channel',
+      targetId: channel.id,
+      metadata: {
+        channelName: channel.name,
+        channelType: channel.type,
       },
     });
 
@@ -72,7 +88,13 @@ export const createChannel = async (req: AuthRequest, res: Response) => {
     if (error.name === 'ZodError') {
       return res.status(400).json({ error: error.errors[0].message });
     }
-    console.error('Create channel error:', error);
+    logger.error('Failed to create channel', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      serverId: req.params.serverId,
+      channelName: req.body.name,
+    });
     res.status(500).json({ error: 'Failed to create channel' });
   }
 };
@@ -125,7 +147,12 @@ export const getServerChannels = async (req: AuthRequest, res: Response) => {
 
     res.json(channels);
   } catch (error) {
-    console.error('Get server channels error:', error);
+    logger.error('Failed to get server channels', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      serverId: req.params.serverId,
+    });
     res.status(500).json({ error: 'Failed to get channels' });
   }
 };
@@ -166,6 +193,25 @@ export const updateChannel = async (req: AuthRequest, res: Response) => {
         ...(data.name && { name: data.name }),
         ...(data.position !== undefined && { position: data.position }),
         ...(data.categoryId !== undefined && { categoryId: data.categoryId }),
+        ...(data.nsfw !== undefined && { nsfw: data.nsfw }),
+      },
+    });
+
+    // Log audit entry
+    const changes: any = {};
+    if (data.name) changes.name = data.name;
+    if (data.position !== undefined) changes.position = data.position;
+    if (data.categoryId !== undefined) changes.categoryId = data.categoryId;
+
+    await AuditService.logAction({
+      serverId: channel.serverId,
+      userId: req.user!.userId,
+      action: 'CHANNEL_UPDATE',
+      targetType: 'channel',
+      targetId: id,
+      changes,
+      metadata: {
+        channelName: updatedChannel.name,
       },
     });
 
@@ -174,7 +220,12 @@ export const updateChannel = async (req: AuthRequest, res: Response) => {
     if (error.name === 'ZodError') {
       return res.status(400).json({ error: error.errors[0].message });
     }
-    console.error('Update channel error:', error);
+    logger.error('Failed to update channel', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      channelId: req.params.id,
+    });
     res.status(500).json({ error: 'Failed to update channel' });
   }
 };
@@ -221,9 +272,26 @@ export const deleteChannel = async (req: AuthRequest, res: Response) => {
       where: { id },
     });
 
+    // Log audit entry
+    await AuditService.logAction({
+      serverId: channel.serverId,
+      userId: req.user!.userId,
+      action: 'CHANNEL_DELETE',
+      targetType: 'channel',
+      targetId: id,
+      metadata: {
+        channelName: channel.name,
+      },
+    });
+
     res.json({ message: 'Channel deleted successfully' });
   } catch (error) {
-    console.error('Delete channel error:', error);
+    logger.error('Failed to delete channel', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      channelId: req.params.id,
+    });
     res.status(500).json({ error: 'Failed to delete channel' });
   }
 };

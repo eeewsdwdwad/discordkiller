@@ -13,6 +13,7 @@ export function CreateChannelModal({ isOpen, onClose, serverId }: CreateChannelM
   const [formData, setFormData] = useState({
     name: '',
     type: 'TEXT' as 'TEXT' | 'VOICE',
+    nsfw: false,
   });
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -27,7 +28,7 @@ export function CreateChannelModal({ isOpen, onClose, serverId }: CreateChannelM
         name: formData.name.toLowerCase().replace(/\s+/g, '-'),
         type: formData.type,
       });
-      setFormData({ name: '', type: 'TEXT' });
+      setFormData({ name: '', type: 'TEXT', nsfw: false });
       onClose();
     } catch (err: any) {
       setError(err.response?.data?.error || 'Failed to create channel');
@@ -37,19 +38,19 @@ export function CreateChannelModal({ isOpen, onClose, serverId }: CreateChannelM
   };
 
   const handleClose = () => {
-    setFormData({ name: '', type: 'TEXT' });
+    setFormData({ name: '', type: 'TEXT', nsfw: false });
     setError('');
     onClose();
   };
 
   return (
     <Modal isOpen={isOpen} onClose={handleClose} title="Create Channel">
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label className="block text-sm font-medium text-gray-300 mb-2">
+      <form onSubmit={handleSubmit} className="space-y-4" aria-label="Create channel form">
+        <fieldset>
+          <legend className="block text-sm font-medium text-gray-300 mb-2">
             Channel Type
-          </label>
-          <div className="flex gap-2">
+          </legend>
+          <div className="flex gap-2" role="group" aria-label="Channel type selection">
             <button
               type="button"
               onClick={() => setFormData({ ...formData, type: 'TEXT' })}
@@ -58,8 +59,10 @@ export function CreateChannelModal({ isOpen, onClose, serverId }: CreateChannelM
                   ? 'bg-indigo-600 border-indigo-600 text-white'
                   : 'bg-gray-700 border-gray-600 text-gray-300 hover:border-gray-500'
               }`}
+              aria-pressed={formData.type === 'TEXT'}
+              aria-label="Text channel"
             >
-              # Text
+              <span aria-hidden="true">#</span> Text
             </button>
             <button
               type="button"
@@ -69,11 +72,13 @@ export function CreateChannelModal({ isOpen, onClose, serverId }: CreateChannelM
                   ? 'bg-indigo-600 border-indigo-600 text-white'
                   : 'bg-gray-700 border-gray-600 text-gray-300 hover:border-gray-500'
               }`}
+              aria-pressed={formData.type === 'VOICE'}
+              aria-label="Voice channel"
             >
-              🔊 Voice
+              <span aria-hidden="true">🔊</span> Voice
             </button>
           </div>
-        </div>
+        </fieldset>
 
         <Input
           label="Channel Name"
@@ -85,17 +90,34 @@ export function CreateChannelModal({ isOpen, onClose, serverId }: CreateChannelM
           helperText="Use lowercase letters, numbers, and hyphens only"
         />
 
+        <div className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            id="nsfw-toggle"
+            checked={formData.nsfw}
+            onChange={(e) => setFormData({ ...formData, nsfw: e.target.checked })}
+            className="w-4 h-4 text-indigo-600 bg-gray-700 border-gray-600 rounded focus:ring-indigo-500"
+          />
+          <label htmlFor="nsfw-toggle" className="text-sm text-gray-300">
+            Mark as NSFW (Age-restricted)
+          </label>
+        </div>
+
         {error && (
-          <div className="p-3 bg-red-500/10 border border-red-500 rounded-lg text-red-500 text-sm">
+          <div
+            className="p-3 bg-red-500/10 border border-red-500 rounded-lg text-red-500 text-sm"
+            role="alert"
+            aria-live="assertive"
+          >
             {error}
           </div>
         )}
 
         <div className="flex gap-3">
-          <Button type="submit" disabled={isLoading} fullWidth>
+          <Button type="submit" disabled={isLoading} fullWidth aria-label={isLoading ? 'Creating channel' : 'Create channel'}>
             {isLoading ? 'Creating...' : 'Create Channel'}
           </Button>
-          <Button type="button" variant="secondary" onClick={handleClose}>
+          <Button type="button" variant="secondary" onClick={handleClose} aria-label="Cancel channel creation">
             Cancel
           </Button>
         </div>

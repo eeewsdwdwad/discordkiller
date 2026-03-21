@@ -47,27 +47,27 @@ export const ProfileDetailPage: React.FC = () => {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="text-gray-600">Loading profile...</div>
+      <div className="flex items-center justify-center h-screen bg-background-primary">
+        <div className="text-text-secondary">Loading profile...</div>
       </div>
     );
   }
 
   if (!profile) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="text-gray-600">Profile not found</div>
+      <div className="flex items-center justify-center h-screen bg-background-primary">
+        <div className="text-text-secondary">Profile not found</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-background-primary">
       <div className="max-w-7xl mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-6">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">{profile.name}</h1>
-            <p className="text-gray-600 mt-1">{profile.notes}</p>
+            <h1 className="text-3xl font-bold text-text-primary">{profile.name}</h1>
+            <p className="text-text-secondary mt-1">{profile.notes}</p>
           </div>
           <div className="flex gap-2">
             <Button variant="secondary" onClick={() => window.history.back()}>
@@ -79,8 +79,8 @@ export const ProfileDetailPage: React.FC = () => {
           </div>
         </div>
 
-        <div className="bg-white rounded-lg shadow mb-6">
-          <div className="border-b border-gray-200">
+        <div className="bg-background-secondary rounded-lg shadow mb-6">
+          <div className="border-b border-border-primary">
             <nav className="flex">
               {(['overview', 'fingerprint', 'cookies', 'extensions'] as const).map(tab => (
                 <button
@@ -88,8 +88,8 @@ export const ProfileDetailPage: React.FC = () => {
                   onClick={() => setActiveTab(tab)}
                   className={`px-6 py-3 text-sm font-medium capitalize ${
                     activeTab === tab
-                      ? 'border-b-2 border-blue-600 text-blue-600'
-                      : 'text-gray-600 hover:text-gray-900'
+                      ? 'border-b-2 border-primary-500 text-primary-500'
+                      : 'text-text-secondary hover:text-text-primary'
                   }`}
                 >
                   {tab}

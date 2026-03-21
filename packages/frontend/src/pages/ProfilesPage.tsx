@@ -86,17 +86,17 @@ export const ProfilesPage: React.FC = () => {
 
   if (loading && profiles.length === 0) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="text-gray-600">Loading profiles...</div>
+      <div className="flex items-center justify-center h-screen bg-background-primary">
+        <div className="text-text-secondary">Loading profiles...</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <div className="min-h-screen bg-background-primary">
       <div className="max-w-7xl mx-auto px-4 py-8">
         <div className="flex items-center justify-between mb-6">
-          <h1 className="text-3xl font-bold text-gray-900">Browser Profiles</h1>
+          <h1 className="text-3xl font-bold text-text-primary">Browser Profiles</h1>
           <div className="flex gap-2">
             <Button onClick={() => setShowBulkCreateModal(true)} variant="secondary">
               Bulk Create
