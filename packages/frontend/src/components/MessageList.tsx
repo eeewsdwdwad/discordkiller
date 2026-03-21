@@ -3,17 +3,26 @@ import { useMessageStore } from '../stores/messageStore';
 import { useAuthStore } from '../stores/authStore';
 import { UserAvatar } from './UserAvatar';
 import { ContextMenu } from './ContextMenu';
+import { FilePreview } from './FilePreview';
+import { MessageReactions } from './MessageReactions';
+import { ReactionPicker } from './ReactionPicker';
+import { Embed } from './Embed';
+import { getFileDownloadUrl } from '../lib/files-api';
 
 interface MessageListProps {
   channelId: string;
 }
 
 export function MessageList({ channelId }: MessageListProps) {
-  const { messages, fetchMessages, isLoading } = useMessageStore();
+  const { messages, fetchMessages, isLoading, addReaction, removeReaction } = useMessageStore();
   const { user } = useAuthStore();
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editContent, setEditContent] = useState('');
+  const [reactionPicker, setReactionPicker] = useState<{
+    messageId: string;
+    position: { x: number; y: number };
+  } | null>(null);
   const [messageContextMenu, setMessageContextMenu] = useState<{
     x: number;
     y: number;
@@ -103,6 +112,30 @@ export function MessageList({ channelId }: MessageListProps) {
 
   const copyUserId = (userId: string) => {
     navigator.clipboard.writeText(userId);
+  };
+
+  const handleAddReaction = async (messageId: string, emoji: string) => {
+    try {
+      await addReaction(messageId, emoji);
+    } catch (error) {
+      console.error('Failed to add reaction:', error);
+    }
+  };
+
+  const handleRemoveReaction = async (messageId: string, emoji: string) => {
+    try {
+      await removeReaction(messageId, emoji);
+    } catch (error) {
+      console.error('Failed to remove reaction:', error);
+    }
+  };
+
+  const handleShowReactionPicker = (messageId: string, e: React.MouseEvent) => {
+    const rect = (e.target as HTMLElement).getBoundingClientRect();
+    setReactionPicker({
+      messageId,
+      position: { x: rect.left, y: rect.top },
+    });
   };
 
   const formatTime = (date: Date) => {
@@ -210,7 +243,33 @@ export function MessageList({ channelId }: MessageListProps) {
                         </div>
                       </div>
                     ) : (
-                      <p className="text-gray-100 break-words leading-snug">{message.content}</p>
+                      <>
+                        <p className="text-gray-100 break-words leading-snug">{message.content}</p>
+                        {message.files && message.files.length > 0 && (
+                          <div className="mt-2 space-y-2">
+                            {message.files.map((file) => (
+                              <FilePreview
+                                key={file.id}
+                                file={file}
+                                downloadUrl={getFileDownloadUrl(file.id)}
+                              />
+                            ))}
+                          </div>
+                        )}
+                        {(message as any).embeds && (message as any).embeds.length > 0 && (
+                          <div className="space-y-2">
+                            {(message as any).embeds.map((embed: any, idx: number) => (
+                              <Embed key={idx} embed={embed} />
+                            ))}
+                          </div>
+                        )}
+                        <MessageReactions
+                          reactions={(message as any).reactions || []}
+                          onAdd={(emoji) => handleAddReaction(message.id, emoji)}
+                          onRemove={(emoji) => handleRemoveReaction(message.id, emoji)}
+                          onShowPicker={(e) => handleShowReactionPicker(message.id, e)}
+                        />
+                      </>
                     )}
                     {user?.id === message.userId && !editingId && (
                       <div className="absolute top-0 right-4 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-800 border border-gray-700 rounded shadow-lg flex">
@@ -267,12 +326,38 @@ export function MessageList({ channelId }: MessageListProps) {
                         </div>
                       </div>
                     ) : (
-                      <p className="text-gray-100 break-words leading-snug">
-                        {message.content}
-                        {message.editedAt && (
-                          <span className="text-xs text-gray-500 ml-1">(edited)</span>
+                      <>
+                        <p className="text-gray-100 break-words leading-snug">
+                          {message.content}
+                          {message.editedAt && (
+                            <span className="text-xs text-gray-500 ml-1">(edited)</span>
+                          )}
+                        </p>
+                        {message.files && message.files.length > 0 && (
+                          <div className="mt-2 space-y-2">
+                            {message.files.map((file) => (
+                              <FilePreview
+                                key={file.id}
+                                file={file}
+                                downloadUrl={getFileDownloadUrl(file.id)}
+                              />
+                            ))}
+                          </div>
                         )}
-                      </p>
+                        {(message as any).embeds && (message as any).embeds.length > 0 && (
+                          <div className="space-y-2">
+                            {(message as any).embeds.map((embed: any, idx: number) => (
+                              <Embed key={idx} embed={embed} />
+                            ))}
+                          </div>
+                        )}
+                        <MessageReactions
+                          reactions={(message as any).reactions || []}
+                          onAdd={(emoji) => handleAddReaction(message.id, emoji)}
+                          onRemove={(emoji) => handleRemoveReaction(message.id, emoji)}
+                          onShowPicker={(e) => handleShowReactionPicker(message.id, e)}
+                        />
+                      </>
                     )}
                     {user?.id === message.userId && !editingId && (
                       <div className="absolute top-0 right-4 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-800 border border-gray-700 rounded shadow-lg flex">
@@ -300,6 +385,16 @@ export function MessageList({ channelId }: MessageListProps) {
         })}
         <div ref={messagesEndRef} />
       </div>
+      {reactionPicker && (
+        <ReactionPicker
+          position={reactionPicker.position}
+          onSelect={(emoji) => {
+            handleAddReaction(reactionPicker.messageId, emoji);
+            setReactionPicker(null);
+          }}
+          onClose={() => setReactionPicker(null)}
+        />
+      )}
       {messageContextMenu && (
         <ContextMenu
           x={messageContextMenu.x}

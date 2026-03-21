@@ -3,6 +3,7 @@ import { User } from '@nexus/shared';
 import api from '../lib/api';
 import { useUserStore } from './userStore';
 import { socketService } from '../lib/socket';
+import { encryptionService } from '../lib/encryption';
 
 interface AuthState {
   user: User | null;
@@ -28,6 +29,11 @@ export const useAuthStore = create<AuthState>((set) => ({
       if (token) {
         socketService.connect(token);
       }
+
+      // Initialize encryption for the user
+      encryptionService.initialize(user.id).catch((error) => {
+        console.error('Failed to initialize encryption:', error);
+      });
     }
   },
 
@@ -42,6 +48,9 @@ export const useAuthStore = create<AuthState>((set) => ({
 
     // Connect to Socket.IO after login
     socketService.connect(accessToken);
+
+    // Initialize encryption
+    await encryptionService.initialize(user.id);
   },
 
   register: async (email, username, password) => {
@@ -55,6 +64,9 @@ export const useAuthStore = create<AuthState>((set) => ({
 
     // Connect to Socket.IO after registration
     socketService.connect(accessToken);
+
+    // Initialize encryption
+    await encryptionService.initialize(user.id);
   },
 
   logout: () => {
@@ -85,6 +97,9 @@ export const useAuthStore = create<AuthState>((set) => ({
 
       // Connect to Socket.IO if authenticated
       socketService.connect(token);
+
+      // Initialize encryption
+      await encryptionService.initialize(response.data.id);
     } catch (error) {
       console.error('[Auth] Authentication check failed:', error);
       localStorage.removeItem('accessToken');

@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useChannelStore } from '../stores/channelStore';
-import { useAuthStore } from '../stores/authStore';
+import { useVoiceStore } from '../stores/voiceStore';
 import { CreateChannelModal } from './CreateChannelModal';
 import { ContextMenu } from './ContextMenu';
 
@@ -17,7 +17,7 @@ export function ChannelList({ serverId }: ChannelListProps) {
     channelName: string;
   } | null>(null);
   const { channels, currentChannel, setCurrentChannel, fetchChannels, deleteChannel, isLoading } = useChannelStore();
-  const { user } = useAuthStore();
+  const { currentVoiceChannel, joinVoiceChannel } = useVoiceStore();
 
   useEffect(() => {
     if (serverId) {
@@ -50,6 +50,17 @@ export function ChannelList({ serverId }: ChannelListProps) {
       setContextMenu(null);
     } catch (error) {
       console.error('Failed to delete channel:', error);
+    }
+  };
+
+  const handleVoiceChannelClick = async (channel: any) => {
+    setCurrentChannel(channel);
+    if (currentVoiceChannel !== channel.id) {
+      try {
+        await joinVoiceChannel(channel.id);
+      } catch (error) {
+        console.error('Failed to join voice channel:', error);
+      }
     }
   };
 
@@ -117,16 +128,25 @@ export function ChannelList({ serverId }: ChannelListProps) {
               {voiceChannels.map((channel) => (
                 <button
                   key={channel.id}
-                  onClick={() => setCurrentChannel(channel)}
+                  onClick={() => handleVoiceChannelClick(channel)}
                   onContextMenu={(e) => handleContextMenu(e, channel.id, channel.name)}
                   className={`w-full flex items-center gap-2 px-2 py-1.5 rounded transition-colors ${
-                    currentChannel?.id === channel.id
+                    currentVoiceChannel === channel.id
+                      ? 'bg-green-600 text-white'
+                      : currentChannel?.id === channel.id
                       ? 'bg-gray-700 text-white'
                       : 'text-gray-400 hover:bg-gray-700/50 hover:text-gray-300'
                   }`}
                 >
                   <span className="text-xl">🔊</span>
                   <span className="text-sm font-medium truncate">{channel.name}</span>
+                  {currentVoiceChannel === channel.id && (
+                    <span className="ml-auto">
+                      <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 20 20">
+                        <path fillRule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clipRule="evenodd" />
+                      </svg>
+                    </span>
+                  )}
                 </button>
               ))}
             </div>

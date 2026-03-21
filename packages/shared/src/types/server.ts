@@ -8,6 +8,7 @@ export interface Server {
   id: string;
   name: string;
   icon?: string;
+  banner?: string;
   ownerId: string;
   createdAt: Date;
   updatedAt: Date;

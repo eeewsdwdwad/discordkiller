@@ -2,6 +2,7 @@ import { Response } from 'express';
 import { updateUserProfileSchema } from '@nexus/shared';
 import prisma from '../../config/database.js';
 import { AuthRequest } from '../../middleware/auth.js';
+import { logger } from '../../utils/logger.js';
 
 export const getCurrentUser = async (req: AuthRequest, res: Response) => {
   try {
@@ -26,7 +27,11 @@ export const getCurrentUser = async (req: AuthRequest, res: Response) => {
 
     res.json(user);
   } catch (error) {
-    console.error('Get current user error:', error);
+    logger.error('Failed to get current user', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+    });
     res.status(500).json({ error: 'Failed to get user' });
   }
 };
@@ -76,7 +81,11 @@ export const updateCurrentUser = async (req: AuthRequest, res: Response) => {
     if (error.name === 'ZodError') {
       return res.status(400).json({ error: error.errors[0].message });
     }
-    console.error('Update user error:', error);
+    logger.error('Failed to update user', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+    });
     res.status(500).json({ error: 'Failed to update user' });
   }
 };
@@ -104,7 +113,12 @@ export const getUserById = async (req: AuthRequest, res: Response) => {
 
     res.json(user);
   } catch (error) {
-    console.error('Get user by ID error:', error);
+    logger.error('Failed to get user by ID', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      targetUserId: req.params.id,
+    });
     res.status(500).json({ error: 'Failed to get user' });
   }
 };

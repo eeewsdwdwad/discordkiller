@@ -2,6 +2,7 @@ import { Response } from 'express';
 import { createServerSchema, updateServerSchema } from '@nexus/shared';
 import prisma from '../../config/database.js';
 import { AuthRequest } from '../../middleware/auth.js';
+import { logger } from '../../utils/logger.js';
 
 /**
  * Create a new server.
@@ -79,7 +80,12 @@ export const createServer = async (req: AuthRequest, res: Response) => {
     if (error.name === 'ZodError') {
       return res.status(400).json({ error: error.errors[0].message });
     }
-    console.error('Create server error:', error);
+    logger.error('Failed to create server', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      serverName: req.body.name,
+    });
     res.status(500).json({ error: 'Failed to create server' });
   }
 };
@@ -150,7 +156,11 @@ export const getUserServers = async (req: AuthRequest, res: Response) => {
 
     res.json(servers);
   } catch (error) {
-    console.error('Get user servers error:', error);
+    logger.error('Failed to get user servers', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+    });
     res.status(500).json({ error: 'Failed to get servers' });
   }
 };
@@ -204,7 +214,12 @@ export const getServerById = async (req: AuthRequest, res: Response) => {
 
     res.json(server);
   } catch (error) {
-    console.error('Get server by ID error:', error);
+    logger.error('Failed to get server by ID', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      serverId: req.params.id,
+    });
     res.status(500).json({ error: 'Failed to get server' });
   }
 };
@@ -268,7 +283,12 @@ export const updateServer = async (req: AuthRequest, res: Response) => {
     if (error.name === 'ZodError') {
       return res.status(400).json({ error: error.errors[0].message });
     }
-    console.error('Update server error:', error);
+    logger.error('Failed to update server', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      serverId: req.params.id,
+    });
     res.status(500).json({ error: 'Failed to update server' });
   }
 };
@@ -299,7 +319,12 @@ export const deleteServer = async (req: AuthRequest, res: Response) => {
 
     res.json({ message: 'Server deleted successfully' });
   } catch (error) {
-    console.error('Delete server error:', error);
+    logger.error('Failed to delete server', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      serverId: req.params.id,
+    });
     res.status(500).json({ error: 'Failed to delete server' });
   }
 };

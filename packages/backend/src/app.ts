@@ -3,11 +3,29 @@ import cors from 'cors';
 import helmet from 'helmet';
 import { env } from './config/env.js';
 import { authLimiter, apiLimiter } from './middleware/rate-limit.js';
+import { correlationIdMiddleware } from './middleware/correlation.js';
+import { requestLogger } from './middleware/requestLogger.js';
+import { metricsMiddleware } from './middleware/metrics.middleware.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import usersRoutes from './modules/users/users.routes.js';
 import serversRoutes from './modules/servers/servers.routes.js';
 import channelsRoutes from './modules/channels/channels.routes.js';
 import messagesRoutes from './modules/messages/messages.routes.js';
+import notificationsRoutes from './modules/notifications/notifications.routes.js';
+import voiceRoutes from './modules/voice/voice.routes.js';
+import filesRoutes from './modules/files/files.routes.js';
+import reactionsRoutes from './modules/reactions/reactions.routes.js';
+import automodRoutes from './modules/automod/automod.routes.js';
+import encryptionRoutes from './modules/encryption/encryption.routes.js';
+import discoveryRoutes from './modules/discovery/discovery.routes.js';
+import subscriptionsRoutes from './modules/subscriptions/subscriptions.routes.js';
+import twofaRoutes from './modules/2fa/twofa.routes.js';
+import threadsRoutes from './modules/threads/threads.routes.js';
+import friendsRoutes from './modules/friends/friends.routes.js';
+import forumsRoutes from './modules/forums/forums.routes.js';
+import metricsRoutes from './routes/metrics.routes.js';
+import healthRoutes from './routes/health.routes.js';
+import { logger } from './utils/logger.js';
 
 const app = express();
 
@@ -33,14 +51,23 @@ app.use(cors({
   credentials: true,
 }));
 
+// Stripe webhook needs raw body (before JSON parsing)
+app.use('/api/subscriptions/webhooks/stripe', express.raw({ type: 'application/json' }));
+
 // Body parsing with size limits
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
-// Health check
-app.get('/health', (req, res) => {
-  res.json({ status: 'ok', timestamp: new Date().toISOString() });
-});
+// Logging middleware
+app.use(correlationIdMiddleware);
+app.use(requestLogger);
+
+// Metrics middleware (before routes)
+app.use(metricsMiddleware);
+
+// Health and metrics endpoints (no auth required)
+app.use('/', healthRoutes);
+app.use('/', metricsRoutes);
 
 // Rate limiting on auth endpoints
 app.use('/api/auth/login', authLimiter);
@@ -51,10 +78,22 @@ app.use('/api/', apiLimiter);
 
 // API routes
 app.use('/api/auth', authRoutes);
+app.use('/api/2fa', twofaRoutes);
 app.use('/api/users', usersRoutes);
 app.use('/api/servers', serversRoutes);
 app.use('/api/servers', channelsRoutes);
 app.use('/api/messages', messagesRoutes);
+app.use('/api/messages', reactionsRoutes);
+app.use('/api/notifications', notificationsRoutes);
+app.use('/api/voice', voiceRoutes);
+app.use('/api/files', filesRoutes);
+app.use('/api', automodRoutes);
+app.use('/api', encryptionRoutes);
+app.use('/api', threadsRoutes);
+app.use('/api/discovery', discoveryRoutes);
+app.use('/api/subscriptions', subscriptionsRoutes);
+app.use('/api/friends', friendsRoutes);
+app.use('/api/forums', forumsRoutes);
 
 // 404 handler
 app.use((req, res) => {
@@ -63,15 +102,19 @@ app.use((req, res) => {
 
 // Error handler
 app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
-  console.error('Error:', {
+  logger.error('Unhandled error', {
+    error: err,
     message: err.message,
     status: err.status,
+    correlationId: (req as any).correlationId,
+    path: req.path,
+    method: req.method,
     ...(env.NODE_ENV === 'development' && { stack: err.stack })
   });
-  
+
   res.status(err.status || 500).json({
-    error: env.NODE_ENV === 'production' 
-      ? 'Internal server error' 
+    error: env.NODE_ENV === 'production'
+      ? 'Internal server error'
       : err.message
   });
 });

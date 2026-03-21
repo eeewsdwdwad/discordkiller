@@ -6,7 +6,7 @@ This guide will help you set up the NEXUS development environment from scratch.
 
 Before you begin, ensure you have the following installed:
 
-- **Node.js** 20.x or higher ([Download](https://nodejs.org/))
+- **Node.js** 20+ LTS or higher ([Download](https://nodejs.org/))
 - **pnpm** 8.x or higher (`npm install -g pnpm`)
 - **Docker** and **Docker Compose** ([Download](https://www.docker.com/))
 - **Git** ([Download](https://git-scm.com/))

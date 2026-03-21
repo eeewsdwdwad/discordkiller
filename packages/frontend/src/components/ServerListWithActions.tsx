@@ -1,19 +1,24 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useServerStore } from '../stores/serverStore';
 import { useAuthStore } from '../stores/authStore';
-import { CreateServerModal } from '../components';
+import { CreateServerModal, ServerSubmissionModal } from '../components';
 import { ContextMenu } from './ContextMenu';
 
 export function ServerListWithActions() {
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [showSubmissionModal, setShowSubmissionModal] = useState(false);
+  const [selectedServerForSubmission, setSelectedServerForSubmission] = useState<{ id: string; name: string } | null>(null);
   const [contextMenu, setContextMenu] = useState<{
     x: number;
     y: number;
     serverId: string;
     serverName: string;
+    isOwner: boolean;
   } | null>(null);
   const { servers, currentServer, setCurrentServer, fetchServers, deleteServer, isLoading } = useServerStore();
   const { user } = useAuthStore();
+  const navigate = useNavigate();
 
   useEffect(() => {
     fetchServers();
@@ -23,13 +28,14 @@ export function ServerListWithActions() {
     setShowCreateModal(true);
   };
 
-  const handleContextMenu = (e: React.MouseEvent, serverId: string, serverName: string) => {
+  const handleContextMenu = (e: React.MouseEvent, serverId: string, serverName: string, isOwner: boolean) => {
     e.preventDefault();
     setContextMenu({
       x: e.clientX,
       y: e.clientY,
       serverId,
       serverName,
+      isOwner,
     });
   };
 
@@ -79,7 +85,7 @@ export function ServerListWithActions() {
           <button
             key={server.id}
             onClick={() => setCurrentServer(server)}
-            onContextMenu={(e) => handleContextMenu(e, server.id, server.name)}
+            onContextMenu={(e) => handleContextMenu(e, server.id, server.name, server.ownerId === user?.id)}
             className={`w-12 h-12 rounded-full flex items-center justify-center transition-all hover:rounded-2xl ${
               currentServer?.id === server.id
                 ? 'bg-indigo-600 rounded-2xl'
@@ -109,12 +115,35 @@ export function ServerListWithActions() {
         >
           <span className="text-white text-2xl">+</span>
         </button>
+
+        <div className="w-8 h-0.5 bg-gray-700 rounded-full" />
+
+        {/* Discover Servers Button */}
+        <button
+          onClick={() => navigate('/discovery')}
+          className="w-12 h-12 rounded-full bg-gray-700 hover:bg-purple-600 hover:rounded-2xl flex items-center justify-center transition-all"
+          title="Discover Servers"
+        >
+          <span className="text-xl">🔍</span>
+        </button>
       </div>
 
       <CreateServerModal
         isOpen={showCreateModal}
         onClose={() => setShowCreateModal(false)}
       />
+
+      {selectedServerForSubmission && (
+        <ServerSubmissionModal
+          isOpen={showSubmissionModal}
+          onClose={() => {
+            setShowSubmissionModal(false);
+            setSelectedServerForSubmission(null);
+          }}
+          serverId={selectedServerForSubmission.id}
+          serverName={selectedServerForSubmission.name}
+        />
+      )}
 
       {contextMenu && (
         <ContextMenu
@@ -123,47 +152,41 @@ export function ServerListWithActions() {
           onClose={() => setContextMenu(null)}
           items={[
             {
-              label: 'Invite People',
-              icon: '👥',
-              onClick: () => setContextMenu(null),
-            },
-            {
-              label: 'Server Settings',
-              icon: '⚙️',
-              onClick: () => setContextMenu(null),
-            },
-            {
-              label: 'Create Channel',
-              icon: '➕',
-              onClick: () => {
-                setContextMenu(null);
-                setShowCreateModal(true);
-              },
-            },
-            { separator: true } as any,
-            {
-              label: 'Notification Settings',
-              icon: '🔔',
-              onClick: () => setContextMenu(null),
-            },
-            {
-              label: 'Privacy Settings',
-              icon: '🔒',
-              onClick: () => setContextMenu(null),
-            },
-            { separator: true } as any,
-            {
               label: 'Copy Server ID',
               icon: '🆔',
-              onClick: () => copyServerId(contextMenu.serverId),
+              onClick: () => {
+                copyServerId(contextMenu.serverId);
+                setContextMenu(null);
+              },
             },
+            ...(contextMenu.isOwner ? [
+              { separator: true } as any,
+              {
+                label: 'Submit to Discovery',
+                icon: '🌐',
+                onClick: () => {
+                  setSelectedServerForSubmission({ id: contextMenu.serverId, name: contextMenu.serverName });
+                  setShowSubmissionModal(true);
+                  setContextMenu(null);
+                },
+              },
+            ] : []),
             { separator: true } as any,
-            {
-              label: 'Leave Server',
-              icon: '🚪',
-              danger: true,
-              onClick: () => handleDeleteServer(contextMenu.serverId),
-            },
+            ...(contextMenu.isOwner ? [
+              {
+                label: 'Delete Server',
+                icon: '🗑️',
+                danger: true,
+                onClick: () => handleDeleteServer(contextMenu.serverId),
+              },
+            ] : [
+              {
+                label: 'Leave Server',
+                icon: '🚪',
+                danger: true,
+                onClick: () => handleDeleteServer(contextMenu.serverId),
+              },
+            ]),
           ]}
         />
       )}

@@ -1,14 +1,22 @@
 import { useEffect } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuthStore } from './stores/authStore';
+import { useNotifications } from './hooks/useNotifications';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import { ChatPage } from './pages/ChatPage';
 import { ProfilesPage } from './pages/ProfilesPage';
 import { ProfileDetailPage } from './pages/ProfileDetailPage';
+import { ServerDiscoveryPage } from './pages/ServerDiscoveryPage';
+import FriendsPage from './pages/FriendsPage';
+import { EventsPage } from './pages/EventsPage';
+import { EventDetailPage } from './pages/EventDetailPage';
 
 function App() {
   const { user, isLoading, checkAuth } = useAuthStore();
+
+  // Initialize notifications for authenticated users
+  useNotifications();
 
   useEffect(() => {
     checkAuth();
@@ -39,6 +47,22 @@ function App() {
       <Route
         path="/profiles/:id"
         element={user ? <ProfileDetailPage /> : <Navigate to="/login" replace />}
+      />
+      <Route
+        path="/discovery"
+        element={user ? <ServerDiscoveryPage /> : <Navigate to="/login" replace />}
+      />
+      <Route
+        path="/friends"
+        element={user ? <FriendsPage /> : <Navigate to="/login" replace />}
+      />
+      <Route
+        path="/servers/:serverId/events"
+        element={user ? <EventsPage /> : <Navigate to="/login" replace />}
+      />
+      <Route
+        path="/events/:eventId"
+        element={user ? <EventDetailPage /> : <Navigate to="/login" replace />}
       />
       <Route
         path="/*"

@@ -1,43 +1,16 @@
 import { Response } from 'express';
-import { createMessageSchema, updateMessageSchema } from '@nexus/shared';
+import { createMessageSchema, updateMessageSchema, forwardMessageSchema } from '@nexus/shared';
 import prisma from '../../config/database.js';
 import { AuthRequest } from '../../middleware/auth.js';
+import { NotificationService } from '../notifications/notifications.service.js';
+import { indexMessage, updateMessage as updateSearchIndex, deleteMessage as deleteFromSearchIndex } from '../search/search.service.js';
+import { messagesTotal } from '../../utils/metrics.js';
 
-/**
- * Create a new message in a channel.
- * Broadcasts the message to all channel members via WebSocket.
- *
- * @route POST /api/channels/:channelId/messages
- * @param req - Authenticated request with message data
- * @param res - Express response object
- * @returns Created message object with user information
- * @requires Authentication and channel access
- *
- * @example
- * Request body:
- * {
- *   "channelId": "uuid",
- *   "content": "Hello world!"
- * }
- *
- * Response (201):
- * {
- *   "id": "uuid",
- *   "channelId": "uuid",
- *   "userId": "uuid",
- *   "content": "Hello world!",
- *   "createdAt": "2026-03-21T10:00:00Z",
- *   "user": {
- *     "id": "uuid",
- *     "username": "johndoe",
- *     "avatar": "url"
- *   }
- * }
- */
 export const createMessage = async (req: AuthRequest, res: Response) => {
   try {
     const data = createMessageSchema.parse(req.body);
     const io = req.app.get('io');
+    const notificationService = new NotificationService(io);
 
     // Verify user has access to channel
     const channel = await prisma.channel.findUnique({
@@ -67,6 +40,8 @@ export const createMessage = async (req: AuthRequest, res: Response) => {
         content: data.content,
         channelId: data.channelId,
         userId: req.user!.userId,
+        encrypted: (data as any).encrypted || false,
+        senderKeyId: (data as any).senderKeyId || null,
       },
       include: {
         user: {
@@ -83,6 +58,19 @@ export const createMessage = async (req: AuthRequest, res: Response) => {
     // Emit message to channel room
     io.to(`channel:${data.channelId}`).emit('message:new', message);
 
+    // Track message metric
+    messagesTotal.inc({ channel_type: channel.type });
+
+    // Process notifications asynchronously
+    notificationService
+      .processMessageNotification(message, channel, channel.server.id)
+      .catch((error) => console.error('Notification processing error:', error));
+
+    // Index message in search (async)
+    indexMessage(message.id).catch((error) => {
+      console.error('Failed to index message in search:', error);
+    });
+
     res.status(201).json(message);
   } catch (error: any) {
     if (error.name === 'ZodError') {
@@ -93,34 +81,6 @@ export const createMessage = async (req: AuthRequest, res: Response) => {
   }
 };
 
-/**
- * Get message history for a channel with pagination.
- * Returns messages in reverse chronological order (newest first).
- *
- * @route GET /api/channels/:channelId/messages
- * @param req - Authenticated request with channelId param and query params
- * @param res - Express response object
- * @returns Paginated message array with user information
- * @requires Authentication and channel access
- *
- * @example
- * Query params:
- * - limit: Number of messages (1-100, default: 50)
- * - before: Message ID for pagination (optional)
- *
- * Response (200):
- * {
- *   "messages": [
- *     {
- *       "id": "uuid",
- *       "content": "Hello!",
- *       "createdAt": "2026-03-21T10:00:00Z",
- *       "user": { "id": "uuid", "username": "johndoe" }
- *     }
- *   ],
- *   "hasMore": true
- * }
- */
 export const getChannelMessages = async (req: AuthRequest, res: Response) => {
   try {
     const { channelId } = req.params;
@@ -166,6 +126,15 @@ export const getChannelMessages = async (req: AuthRequest, res: Response) => {
             username: true,
             avatar: true,
             status: true,
+          },
+        },
+        files: {
+          select: {
+            id: true,
+            filename: true,
+            originalName: true,
+            mimetype: true,
+            size: true,
           },
         },
       },
@@ -221,18 +190,37 @@ export const updateMessage = async (req: AuthRequest, res: Response) => {
             status: true,
           },
         },
+        files: {
+          select: {
+            id: true,
+            filename: true,
+            originalName: true,
+            mimetype: true,
+            size: true,
+          },
+        },
       },
     });
 
     // Emit update to channel room
     io.to(`channel:${message.channelId}`).emit('message:update', updatedMessage);
 
+    // Update message in search index (async)
+    updateSearchIndex(id).catch((error) => {
+      console.error('Failed to update message in search:', error);
+    });
+
     res.json(updatedMessage);
   } catch (error: any) {
     if (error.name === 'ZodError') {
       return res.status(400).json({ error: error.errors[0].message });
     }
-    console.error('Update message error:', error);
+    logger.error('Failed to update message', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      messageId: req.params.id,
+    });
     res.status(500).json({ error: 'Failed to update message' });
   }
 };
@@ -282,9 +270,143 @@ export const deleteMessage = async (req: AuthRequest, res: Response) => {
     // Emit delete to channel room
     io.to(`channel:${message.channelId}`).emit('message:delete', { id });
 
+    // Delete message from search index (async)
+    deleteFromSearchIndex(id).catch((error) => {
+      console.error('Failed to delete message from search:', error);
+    });
+
     res.json({ message: 'Message deleted successfully' });
   } catch (error) {
-    console.error('Delete message error:', error);
+    logger.error('Failed to delete message', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      messageId: req.params.id,
+    });
     res.status(500).json({ error: 'Failed to delete message' });
+  }
+};
+
+export const forwardMessage = async (req: AuthRequest, res: Response) => {
+  try {
+    const { id } = req.params;
+    const data = forwardMessageSchema.parse(req.body);
+    const io = req.app.get('io');
+    const notificationService = new NotificationService(io);
+
+    // Find original message
+    const originalMessage = await prisma.message.findUnique({
+      where: { id },
+      include: {
+        user: {
+          select: {
+            id: true,
+            username: true,
+            avatar: true,
+          },
+        },
+        channel: {
+          include: {
+            server: {
+              include: {
+                members: {
+                  where: { userId: req.user!.userId },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!originalMessage) {
+      return res.status(404).json({ error: 'Message not found' });
+    }
+
+    // Verify user has access to original message's channel
+    if (originalMessage.channel.server.members.length === 0) {
+      return res.status(403).json({ error: 'Access denied to original message' });
+    }
+
+    // Verify user has access to target channel
+    const targetChannel = await prisma.channel.findUnique({
+      where: { id: data.targetChannelId },
+      include: {
+        server: {
+          include: {
+            members: {
+              where: { userId: req.user!.userId },
+            },
+          },
+        },
+      },
+    });
+
+    if (!targetChannel) {
+      return res.status(404).json({ error: 'Target channel not found' });
+    }
+
+    if (targetChannel.server.members.length === 0) {
+      return res.status(403).json({ error: 'Access denied to target channel' });
+    }
+
+    // Create forwarded message with metadata
+    const forwardedContent = data.comment
+      ? `${data.comment}\n\n${originalMessage.content}`
+      : originalMessage.content;
+
+    const forwardedMessage = await prisma.message.create({
+      data: {
+        content: forwardedContent,
+        channelId: data.targetChannelId,
+        userId: req.user!.userId,
+        embeds: {
+          type: 'forwarded',
+          originalMessageId: originalMessage.id,
+          originalAuthor: {
+            id: originalMessage.user.id,
+            username: originalMessage.user.username,
+            avatar: originalMessage.user.avatar,
+          },
+          originalChannelId: originalMessage.channelId,
+          originalTimestamp: originalMessage.createdAt.toISOString(),
+          forwardedBy: req.user!.userId,
+        },
+      },
+      include: {
+        user: {
+          select: {
+            id: true,
+            username: true,
+            avatar: true,
+            status: true,
+          },
+        },
+      },
+    });
+
+    // Emit message to target channel room
+    io.to(`channel:${data.targetChannelId}`).emit('message:new', forwardedMessage);
+
+    // Track message metric
+    messagesTotal.inc({ channel_type: targetChannel.type });
+
+    // Process notifications asynchronously
+    notificationService
+      .processMessageNotification(forwardedMessage, targetChannel, targetChannel.server.id)
+      .catch((error) => console.error('Notification processing error:', error));
+
+    // Index message in search (async)
+    indexMessage(forwardedMessage.id).catch((error) => {
+      console.error('Failed to index message in search:', error);
+    });
+
+    res.status(201).json(forwardedMessage);
+  } catch (error: any) {
+    if (error.name === 'ZodError') {
+      return res.status(400).json({ error: error.errors[0].message });
+    }
+    console.error('Forward message error:', error);
+    res.status(500).json({ error: 'Failed to forward message' });
   }
 };

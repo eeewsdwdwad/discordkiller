@@ -100,7 +100,7 @@ The NEXUS Phase 1 MVP has been **successfully implemented** using the Kiro Auton
 - React Router 7 (routing)
 
 **Backend:**
-- Node.js 18+ / Express.js
+- Node.js 20+ LTS / Express.js
 - TypeScript 5.3
 - Prisma 6.2 (ORM)
 - PostgreSQL 16 (database)

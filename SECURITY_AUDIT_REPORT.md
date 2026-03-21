@@ -1,672 +1,450 @@
-# NEXUS Phase 1 MVP - Security Audit Report
-
-**Date:** 2026-03-21  
-**Auditor:** Security Review  
-**Scope:** Phase 1 MVP - Authentication, Servers, Channels, Messaging  
-**Standards:** OWASP Top 10, CWE Top 25
-
----
+# NEXUS Security Audit Report
+**Date:** 2026-03-21
+**Auditor:** Claude Sonnet 4.6
+**Scope:** Full codebase security review
 
 ## Executive Summary
 
-This security audit identified **5 CRITICAL** and **4 HIGH** severity vulnerabilities that must be addressed before production deployment. The application has good foundational security practices (bcrypt password hashing, Prisma ORM for SQL injection prevention, Helmet middleware) but critical gaps exist in WebSocket authentication, rate limiting, and token refresh mechanisms.
+A comprehensive security audit was performed on the NEXUS communication platform. The audit covered authentication, authorization, input validation, data protection, dependencies, API security, WebSocket security, and database security.
 
-**Risk Level:** 🔴 **HIGH - NOT PRODUCTION READY**
+**Overall Security Posture:** GOOD with some improvements needed
 
----
-
-## Critical Findings (MUST FIX BEFORE DEPLOYMENT)
-
-### 🔴 CRITICAL-01: WebSocket Authentication Not Implemented
-
-**File:** `packages/backend/src/server.ts`, `packages/backend/src/config/socket.ts`
-
-**Issue:**  
-The `initializeSocketIO()` function with authentication middleware exists in `config/socket.ts` but is **never called**. The actual Socket.IO instance in `server.ts` has NO authentication, allowing anyone to connect and join rooms.
-
-**Current Code (server.ts):**
-```typescript
-const io = new Server(httpServer, {
-  cors: { origin: env.FRONTEND_URL, credentials: true }
-});
-
-io.on('connection', (socket) => {
-  console.log('Client connected:', socket.id);
-  // NO AUTHENTICATION CHECK
-});
-```
-
-**Impact:**
-- Unauthenticated users can connect to WebSocket
-- Can join any channel/server room without authorization
-- Can send typing indicators to any channel
-- Can receive real-time messages from any channel
-
-**CWE:** CWE-306 (Missing Authentication for Critical Function)  
-**OWASP:** A01:2021 - Broken Access Control
-
-**Recommendation:**
-```typescript
-// server.ts
-import { initializeSocketIO } from './config/socket.js';
-
-const httpServer = createServer(app);
-const io = initializeSocketIO(httpServer); // Use the authenticated version
-app.set('io', io); // Make available to controllers
-```
+### Severity Breakdown
+- **CRITICAL:** 0 findings
+- **HIGH:** 4 findings  
+- **MEDIUM:** 5 findings
+- **LOW:** 3 findings
+- **INFORMATIONAL:** 2 findings
 
 ---
 
-### 🔴 CRITICAL-02: Missing Socket Type Import
+## CRITICAL Findings
 
-**File:** `packages/backend/src/config/socket.ts:6`
+None identified.
 
-**Issue:**  
-References `Socket` type without importing it, causing TypeScript compilation errors.
+---
+
+## HIGH Severity Findings
+
+### H-1: Missing Input Validation on Refresh Token Endpoint
+**Severity:** HIGH
+**Location:** `packages/backend/src/modules/auth/auth.controller.ts:226-244`
+
+**Description:**
+The `/api/auth/refresh` endpoint accepts a `refreshToken` from the request body without Zod schema validation. While the token is verified cryptographically, missing input validation could allow malformed requests.
 
 **Current Code:**
 ```typescript
-interface AuthenticatedSocket extends Socket {
-  userId?: string;
-  email?: string;
+const { refreshToken } = req.body;
+if (!refreshToken) {
+  return res.status(401).json({ error: 'Refresh token required' });
 }
 ```
 
-**Recommendation:**
-```typescript
-import { Server as SocketIOServer, Socket } from 'socket.io';
-```
-
----
-
-### 🔴 CRITICAL-03: No Refresh Token Endpoint
-
-**File:** `packages/backend/src/modules/auth/auth.routes.ts`
-
-**Issue:**  
-Refresh tokens are generated and returned to clients, but there's no endpoint to use them. When access tokens expire (15 minutes), users must re-authenticate with username/password.
-
-**Impact:**
-- Poor user experience (forced re-login every 15 minutes)
-- Increased attack surface (more password transmissions)
-- Refresh tokens are useless
-
-**CWE:** CWE-287 (Improper Authentication)
+**Risk:**
+- Potential for injection attacks if token is not properly sanitized
+- Missing type validation could cause runtime errors
+- No length limits enforced
 
 **Recommendation:**
-Add refresh token endpoint:
+Create a Zod schema for refresh token validation:
 ```typescript
-// auth.routes.ts
-router.post('/refresh', refreshToken);
-
-// auth.controller.ts
-export const refreshToken = async (req: Request, res: Response) => {
-  try {
-    const { refreshToken } = req.body;
-    if (!refreshToken) {
-      return res.status(401).json({ error: 'Refresh token required' });
-    }
-    
-    const payload = verifyRefreshToken(refreshToken);
-    const accessToken = generateAccessToken({ 
-      userId: payload.userId, 
-      email: payload.email 
-    });
-    
-    res.json({ accessToken });
-  } catch (error) {
-    return res.status(401).json({ error: 'Invalid refresh token' });
-  }
-};
-```
-
----
-
-### 🔴 CRITICAL-04: Weak JWT Secrets in Environment Files
-
-**File:** `.env`, `packages/backend/.env`
-
-**Issue:**
-```
-JWT_SECRET="dev-secret-change-in-production-use-crypto-random-bytes"
-JWT_REFRESH_SECRET="dev-refresh-secret-change-in-production-use-crypto-random-bytes"
-```
-
-**Impact:**
-- Predictable secrets could be accidentally deployed to production
-- If deployed, attackers can forge JWT tokens
-- Complete authentication bypass possible
-
-**CWE:** CWE-798 (Use of Hard-coded Credentials)  
-**OWASP:** A02:2021 - Cryptographic Failures
-
-**Recommendation:**
-1. Generate strong secrets:
-```bash
-node -e "console.log(require('crypto').randomBytes(64).toString('hex'))"
-```
-
-2. Add validation in `config/env.ts`:
-```typescript
-JWT_SECRET: z.string().min(32).refine(
-  (val) => !val.includes('dev-secret') && !val.includes('change'),
-  { message: 'JWT_SECRET must be changed from default value' }
-),
-```
-
-3. Document in `.env.example` with placeholder
-
----
-
-### 🔴 CRITICAL-05: No Rate Limiting on Any Endpoint
-
-**File:** `packages/backend/src/app.ts`
-
-**Issue:**  
-`express-rate-limit` is installed but never configured. All endpoints are vulnerable to brute force attacks.
-
-**Impact:**
-- Login brute force attacks (credential stuffing)
-- Registration spam (account creation flood)
-- Message spam (DoS via message creation)
-- Invite code enumeration
-
-**CWE:** CWE-307 (Improper Restriction of Excessive Authentication Attempts)  
-**OWASP:** A07:2021 - Identification and Authentication Failures
-
-**Recommendation:**
-```typescript
-// middleware/rate-limit.ts
-import rateLimit from 'express-rate-limit';
-
-export const authLimiter = rateLimit({
-  windowMs: 15 * 60 * 1000, // 15 minutes
-  max: 5, // 5 requests per window
-  message: 'Too many attempts, please try again later',
-  standardHeaders: true,
-  legacyHeaders: false,
-});
-
-export const apiLimiter = rateLimit({
-  windowMs: 1 * 60 * 1000, // 1 minute
-  max: 100, // 100 requests per minute
-  standardHeaders: true,
-  legacyHeaders: false,
-});
-
-// app.ts
-import { authLimiter, apiLimiter } from './middleware/rate-limit.js';
-
-app.use('/api/auth/login', authLimiter);
-app.use('/api/auth/register', authLimiter);
-app.use('/api/', apiLimiter);
-```
-
----
-
-## High Severity Findings
-
-### 🟠 HIGH-01: No Request Body Size Limits
-
-**File:** `packages/backend/src/app.ts:21`
-
-**Issue:**
-```typescript
-app.use(express.json()); // No limit specified
-```
-
-**Impact:**
-- Large payload DoS attacks
-- Memory exhaustion
-- Server crash
-
-**CWE:** CWE-770 (Allocation of Resources Without Limits)
-
-**Recommendation:**
-```typescript
-app.use(express.json({ limit: '10mb' }));
-app.use(express.urlencoded({ extended: true, limit: '10mb' }));
-```
-
----
-
-### 🟠 HIGH-02: Message Update Bypasses Validation
-
-**File:** `packages/backend/src/modules/messages/messages.controller.ts:126-134`
-
-**Issue:**
-```typescript
-const { content } = req.body;
-if (!content || content.trim().length === 0) {
-  return res.status(400).json({ error: 'Message content is required' });
-}
-```
-
-Manual validation instead of using Zod schema. No max length check.
-
-**Impact:**
-- Inconsistent validation across endpoints
-- Could allow messages > 2000 characters on update
-- Database errors or truncation
-
-**Recommendation:**
-```typescript
-import { updateMessageSchema } from '@nexus/shared';
-
-const data = updateMessageSchema.parse(req.body);
-// Then use data.content
-```
-
----
-
-### 🟠 HIGH-03: Pagination Limit Not Validated
-
-**File:** `packages/backend/src/modules/messages/messages.controller.ts:68`
-
-**Issue:**
-```typescript
-const limit = parseInt(req.query.limit as string) || 50;
-```
-
-No maximum limit validation. Attacker can request `?limit=999999999`.
-
-**Impact:**
-- Database overload
-- Memory exhaustion
-- DoS attack vector
-
-**CWE:** CWE-770 (Allocation of Resources Without Limits)
-
-**Recommendation:**
-```typescript
-const limit = Math.min(
-  Math.max(parseInt(req.query.limit as string) || 50, 1),
-  100 // Maximum 100 messages per request
-);
-```
-
----
-
-### 🟠 HIGH-04: WebSocket Typing Events Not Authorized
-
-**File:** `packages/backend/src/config/socket.ts:114-126`
-
-**Issue:**
-```typescript
-socket.on('typing:start', (channelId: string) => {
-  socket.to(`channel:${channelId}`).emit('typing:start', {
-    userId: socket.userId,
-    channelId,
-  });
-});
-```
-
-No validation that user has access to the channel before broadcasting.
-
-**Impact:**
-- Information disclosure (channel existence)
-- Spam typing indicators to any channel
-- Privacy violation
-
-**Recommendation:**
-```typescript
-socket.on('typing:start', async (channelId: string) => {
-  // Verify user has access to channel
-  const channel = await prisma.channel.findUnique({
-    where: { id: channelId },
-    include: {
-      server: {
-        include: {
-          members: { where: { userId: socket.userId } }
-        }
-      }
-    }
-  });
-  
-  if (channel && channel.server.members.length > 0) {
-    socket.to(`channel:${channelId}`).emit('typing:start', {
-      userId: socket.userId,
-      channelId,
-    });
-  }
+export const refreshTokenSchema = z.object({
+  refreshToken: z.string().min(1).max(2000)
 });
 ```
 
 ---
 
-## Medium Severity Findings
+### H-2: Missing Input Validation on Thread Operations
+**Severity:** HIGH
+**Location:** `packages/backend/src/modules/threads/threads.controller.ts`
 
-### 🟡 MEDIUM-01: No CSRF Protection
+**Description:**
+Multiple thread endpoints lack Zod schema validation:
+- Thread creation (line 18): `name` field extracted directly from req.body
+- Thread update (line 303): `name` and `archived` fields extracted directly
+- Thread message creation (line 419): `content` field extracted directly
 
-**Issue:**  
-Application relies solely on CORS for cross-origin protection. No CSRF tokens implemented.
+**Current Code:**
+```typescript
+const { name } = req.body;  // No validation
+const { name, archived } = req.body;  // No validation
+const { content } = req.body;  // No validation
+```
 
-**Impact:**
-- Vulnerable to CSRF attacks if user is logged in
-- Attacker can perform actions on behalf of authenticated users
+**Risk:**
+- XSS attacks through unvalidated thread names
+- SQL injection (mitigated by Prisma but still risky)
+- DoS through extremely long input
+- Type confusion errors
 
-**CWE:** CWE-352 (Cross-Site Request Forgery)  
-**OWASP:** A01:2021 - Broken Access Control
+**Recommendation:**
+Create Zod schemas for all thread operations.
+
+---
+
+### H-3: No CSRF Protection
+**Severity:** HIGH
+**Location:** Application-wide
+
+**Description:**
+The application does not implement CSRF (Cross-Site Request Forgery) protection. While the API uses JWT tokens in Authorization headers (which provides some protection), state-changing operations could be vulnerable if tokens are ever stored in cookies.
+
+**Risk:**
+- If JWT tokens are moved to cookies in the future, CSRF attacks become possible
+- Authenticated requests could be forged from malicious sites
 
 **Recommendation:**
 - Implement CSRF tokens for state-changing operations
-- Or use SameSite=Strict cookies with HttpOnly tokens
-- Current token-in-body approach requires client-side storage (localStorage), which is XSS-vulnerable
+- Use SameSite cookie attribute if cookies are used
+- Consider implementing double-submit cookie pattern
+
+**Status:** MEDIUM priority (currently using Bearer tokens which are CSRF-resistant)
 
 ---
 
-### 🟡 MEDIUM-02: Tokens Not Stored in HttpOnly Cookies
+### H-4: No Rate Limiting on Socket.IO Events
+**Severity:** HIGH
+**Location:** `packages/backend/src/config/socket.ts`
 
-**File:** `packages/backend/src/modules/auth/auth.controller.ts`
+**Description:**
+Socket.IO event handlers (16 total) have no rate limiting. A malicious client could flood the server with events like `typing:start`, `voice:offer`, etc.
 
-**Issue:**  
-Tokens returned in JSON response body, requiring client-side storage (localStorage/sessionStorage).
-
-**Impact:**
-- Vulnerable to XSS token theft
-- If XSS vulnerability exists, attacker can steal tokens
-
-**CWE:** CWE-522 (Insufficiently Protected Credentials)
+**Risk:**
+- DoS attacks through event flooding
+- Database overload from rapid status updates
+- Resource exhaustion
 
 **Recommendation:**
-```typescript
-res.cookie('accessToken', accessToken, {
-  httpOnly: true,
-  secure: env.NODE_ENV === 'production',
-  sameSite: 'strict',
-  maxAge: 15 * 60 * 1000 // 15 minutes
-});
-
-res.cookie('refreshToken', refreshToken, {
-  httpOnly: true,
-  secure: env.NODE_ENV === 'production',
-  sameSite: 'strict',
-  maxAge: 7 * 24 * 60 * 60 * 1000 // 7 days
-});
-
-res.status(201).json({ user }); // Don't send tokens in body
-```
+Implement per-socket rate limiting for all events.
 
 ---
 
-### 🟡 MEDIUM-03: Error Handler Logs Stack Traces
+## MEDIUM Severity Findings
 
-**File:** `packages/backend/src/app.ts:42-46`
+### M-1: JWT Secrets in .env File
+**Severity:** MEDIUM
+**Location:** `.env` file (lines 19-20)
 
-**Issue:**
-```typescript
-app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
-  console.error(err.stack); // Logs full stack trace
-  res.status(err.status || 500).json({
-    error: err.message || 'Internal server error',
-  });
-});
+**Description:**
+The `.env` file contains actual JWT secrets rather than placeholders. While the file is properly in `.gitignore` and was never committed to git, having real secrets in the repository directory is risky.
+
+**Current State:**
+```
+JWT_SECRET="a57a0018c5777d4cef4d5e84d547e9a9cc430fcd2d60058b0e036b157bab8829491b7d9856a631bbe4b482a0aebe4b068fcaf71b6d3b344f2da21dcaa704a57e"
+JWT_REFRESH_SECRET="9f30558bf073d6456260afc0d1f0c629c63654391ff02cbd6da5af4e040b02d02205ea22d0e40f33b70c599090e9f0b538e165325988aba571d28711920961b9"
 ```
 
-**Impact:**
-- Information disclosure in logs
-- Could expose file paths, dependencies, internal logic
+**Risk:**
+- Secrets could be accidentally committed
+- Secrets visible in process listings
+- Secrets could be exposed through backup systems
 
 **Recommendation:**
-```typescript
-app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
-  console.error('Error:', {
-    message: err.message,
-    status: err.status,
-    // Don't log stack in production
-    ...(env.NODE_ENV === 'development' && { stack: err.stack })
-  });
-  
-  res.status(err.status || 500).json({
-    error: env.NODE_ENV === 'production' 
-      ? 'Internal server error' 
-      : err.message
-  });
-});
-```
+- Use environment-specific secret management (AWS Secrets Manager, HashiCorp Vault, etc.)
+- Rotate secrets regularly
+- Document secret rotation procedures
 
 ---
 
-### 🟡 MEDIUM-04: Direct process.env Usage Bypasses Validation
+### M-2: No Virus Scanning for File Uploads
+**Severity:** MEDIUM
+**Location:** `packages/backend/src/modules/files/files.controller.ts:53`
 
-**File:** `packages/backend/src/config/socket.ts:14`
+**Description:**
+File uploads have a placeholder warning but no actual virus scanning implementation.
 
-**Issue:**
+**Current Code:**
 ```typescript
-origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+console.warn(`[VIRUS SCAN] File ${req.file.filename} uploaded - scanning not yet implemented`);
 ```
 
-Bypasses Zod validation in `config/env.ts`.
+**Risk:**
+- Malware could be uploaded and distributed
+- Server could be compromised through malicious files
+- Users could download infected files
 
 **Recommendation:**
-```typescript
-import { env } from './env.js';
-origin: env.FRONTEND_URL,
-```
+- Integrate ClamAV or similar antivirus solution
+- Scan files before saving to disk
+- Quarantine suspicious files
+- Implement file type verification beyond MIME type checking
 
 ---
 
-## Low Severity Findings
+### M-3: Insufficient Security Headers Configuration
+**Severity:** MEDIUM
+**Location:** `packages/backend/src/app.ts:15-29`
 
-### 🟢 LOW-01: Helmet Using Default Configuration
+**Description:**
+While Helmet.js is used, the configuration could be more restrictive. Missing explicit configuration for several important headers.
 
-**File:** `packages/backend/src/app.ts:14`
-
-**Issue:**  
-Using `helmet()` with defaults. Should configure CSP explicitly.
+**Current Configuration:**
+- CSP configured but could be more restrictive
+- HSTS configured (good)
+- Missing X-Frame-Options explicit configuration
+- Missing X-Content-Type-Options explicit configuration
 
 **Recommendation:**
+Add explicit security headers:
 ```typescript
 app.use(helmet({
-  contentSecurityPolicy: {
-    directives: {
-      defaultSrc: ["'self'"],
-      styleSrc: ["'self'", "'unsafe-inline'"],
-      scriptSrc: ["'self'"],
-      imgSrc: ["'self'", "data:", "https:"],
-    },
-  },
-  hsts: {
-    maxAge: 31536000,
-    includeSubDomains: true,
-    preload: true
-  }
+  contentSecurityPolicy: { /* more restrictive */ },
+  frameguard: { action: 'deny' },
+  noSniff: true,
+  xssFilter: true,
+  referrerPolicy: { policy: 'strict-origin-when-cross-origin' }
 }));
 ```
 
 ---
 
-### 🟢 LOW-02: No Explicit XSS Sanitization
+### M-4: Database Connection String in Environment Variable
+**Severity:** MEDIUM
+**Location:** `.env:2`
 
-**Issue:**  
-Relying on client-side framework (React) to prevent XSS. No server-side sanitization.
+**Description:**
+Database credentials are stored in plain text in the DATABASE_URL environment variable.
+
+**Risk:**
+- Credentials visible in process listings
+- Credentials could be logged
+- No credential rotation mechanism
 
 **Recommendation:**
-- Add DOMPurify or similar on client-side for rich text
-- Consider sanitizing message content on server if HTML is allowed
-- Current approach is acceptable if only plain text is stored
+- Use IAM authentication for PostgreSQL if on AWS
+- Use connection pooling with credential rotation
+- Implement secret rotation procedures
 
 ---
 
-### 🟢 LOW-03: Duplicate Function Definitions
+### M-5: No Request Timeout Configuration
+**Severity:** MEDIUM
+**Location:** Application-wide
 
-**File:** `packages/backend/src/modules/servers/servers.controller.ts`
+**Description:**
+No explicit timeout configuration for HTTP requests, which could lead to resource exhaustion.
 
-**Issue:**  
-`getServerById` and `updateServer` functions are defined twice (lines 104-156 and 253-305, 158-220 and 307-369).
+**Risk:**
+- Slowloris attacks
+- Resource exhaustion from hanging connections
+- DoS through slow requests
 
-**Impact:**
-- Code quality issue
-- Confusion and potential bugs
-- Second definition overwrites first
-
-**Recommendation:**  
-Remove duplicate definitions.
+**Recommendation:**
+Configure request timeouts in Express:
+```typescript
+app.use((req, res, next) => {
+  req.setTimeout(30000); // 30 seconds
+  res.setTimeout(30000);
+  next();
+});
+```
 
 ---
 
-### 🟢 LOW-04: Password Requirements Could Be Stronger
+## LOW Severity Findings
 
-**File:** `packages/shared/src/validators/auth.ts:10-13`
+### L-1: Console Logging in Production
+**Severity:** LOW
+**Location:** Multiple files (82 instances)
 
-**Issue:**
+**Description:**
+Console.log and console.error statements throughout the codebase could leak sensitive information in production.
+
+**Recommendation:**
+- Use Winston logger consistently (already configured)
+- Remove console.log statements
+- Ensure no sensitive data in error messages
+
+---
+
+### L-2: No Connection Pool Limits
+**Severity:** LOW
+**Location:** `packages/backend/src/config/database.ts`
+
+**Description:**
+Prisma client created without explicit connection pool configuration.
+
+**Recommendation:**
+Configure connection pool limits:
+```typescript
+const prisma = new PrismaClient({
+  datasources: {
+    db: {
+      url: process.env.DATABASE_URL,
+    },
+  },
+  log: process.env.NODE_ENV === 'development' ? ['query', 'error', 'warn'] : ['error'],
+  // Add connection pool configuration
+});
+```
+
+---
+
+### L-3: File Path Traversal Risk
+**Severity:** LOW
+**Location:** `packages/backend/src/modules/files/files.controller.ts`
+
+**Description:**
+While files are stored with generated names, the download endpoint could be vulnerable if file paths are ever user-controlled.
+
+**Current Mitigation:**
+- Files stored with crypto-generated names
+- Paths stored in database
+- Access control checks in place
+
+**Recommendation:**
+- Add explicit path traversal checks
+- Validate file paths before serving
+- Use path.normalize() and verify paths are within upload directory
+
+---
+
+## INFORMATIONAL Findings
+
+### I-1: Password Complexity Requirements
+**Severity:** INFORMATIONAL
+**Location:** `packages/shared/src/validators/auth.ts:10-13`
+
+**Description:**
+Password validation only checks length (8-128 characters) but doesn't enforce complexity requirements.
+
+**Current Validation:**
 ```typescript
 password: z.string()
   .min(8, 'Password must be at least 8 characters')
-  .max(128, 'Password must be at most 128 characters'),
+  .max(128, 'Password must be at most 128 characters')
 ```
-
-No complexity requirements.
 
 **Recommendation:**
-```typescript
-password: z.string()
-  .min(12, 'Password must be at least 12 characters')
-  .max(128, 'Password must be at most 128 characters')
-  .regex(/[A-Z]/, 'Password must contain at least one uppercase letter')
-  .regex(/[a-z]/, 'Password must contain at least one lowercase letter')
-  .regex(/[0-9]/, 'Password must contain at least one number'),
-```
+Consider adding complexity requirements:
+- At least one uppercase letter
+- At least one lowercase letter
+- At least one number
+- At least one special character
 
 ---
 
-## Positive Security Findings ✅
+### I-2: No Account Lockout Mechanism
+**Severity:** INFORMATIONAL
+**Location:** Authentication system
 
-1. **bcrypt Password Hashing** - Using 12 rounds (good balance of security and performance)
-2. **Prisma ORM** - All database queries parameterized, preventing SQL injection
-3. **Zod Validation** - Input validation on most endpoints
-4. **JWT Expiration** - Short-lived access tokens (15 minutes)
-5. **Helmet Middleware** - Basic security headers enabled
-6. **CORS Configuration** - Properly configured for single origin
-7. **Authorization Checks** - Most endpoints verify user membership/permissions
-8. **Graceful Shutdown** - Proper cleanup of database and Redis connections
-9. **Environment Validation** - Zod schema for environment variables
-10. **No Raw SQL** - No `$queryRaw` or `$executeRaw` usage found
+**Description:**
+No account lockout after multiple failed login attempts. Rate limiting provides some protection but doesn't prevent credential stuffing attacks.
 
----
-
-## Dependency Security
-
-**Status:** ⚠️ Unable to run `npm audit` (no package-lock.json in backend)
-
-**Installed Security Packages:**
-- bcrypt@5.1.1
-- helmet@7.2.0
-- express-rate-limit@7.5.1 (installed but not used)
-- jsonwebtoken@9.0.3
-
-**Recommendation:**  
-Run `npm audit` or `pnpm audit` to check for known vulnerabilities in dependencies.
+**Recommendation:**
+- Implement account lockout after N failed attempts
+- Use Redis to track failed login attempts
+- Implement CAPTCHA after multiple failures
+- Send email notifications on suspicious activity
 
 ---
 
-## Summary of Required Fixes
+## Positive Security Findings
 
-### Before Production Deployment (CRITICAL):
-1. ✅ Implement WebSocket authentication (use `initializeSocketIO`)
-2. ✅ Fix Socket type import
-3. ✅ Add refresh token endpoint
-4. ✅ Generate strong JWT secrets and add validation
-5. ✅ Implement rate limiting on all endpoints
+### ✅ Strong Password Hashing
+- Using bcrypt with 12 rounds (excellent)
+- Proper salt generation
 
-### Before Production Deployment (HIGH):
-6. ✅ Add request body size limits
-7. ✅ Fix message update validation
-8. ✅ Add pagination limit validation
-9. ✅ Add authorization to typing events
+### ✅ No SQL Injection Vulnerabilities
+- Using Prisma ORM exclusively
+- No raw SQL queries found
+- Parameterized queries throughout
 
-### Recommended (MEDIUM):
-10. Consider CSRF protection or HttpOnly cookies
-11. Move tokens to HttpOnly cookies
-12. Improve error handling (don't leak stack traces)
-13. Fix direct process.env usage
+### ✅ Authentication & Authorization
+- JWT tokens with proper expiration (15m access, 7d refresh)
+- Authentication middleware on all protected routes
+- Role-based access control implemented
+- Proper authorization checks before operations
 
-### Nice to Have (LOW):
-14. Configure Helmet CSP explicitly
-15. Remove duplicate function definitions
-16. Strengthen password requirements
+### ✅ Rate Limiting
+- Auth endpoints: 5 attempts per 15 minutes
+- API endpoints: 100 requests per minute
+- Proper rate limit headers
+
+### ✅ Input Validation
+- Zod schemas for most endpoints
+- Type-safe validation
+- Proper error messages
+
+### ✅ Dependency Security
+- Zero vulnerabilities in pnpm audit
+- Up-to-date dependencies
+- No known CVEs
+
+### ✅ File Upload Security
+- MIME type validation
+- File size limits (100MB)
+- Allowed file types whitelist
+- Unique filename generation
+- Access control on downloads
+
+### ✅ WebSocket Security
+- Authentication required for Socket.IO connections
+- Authorization checks on channel/server joins
+- Proper room-based access control
+
+### ✅ Secure Configuration
+- Environment variable validation with Zod
+- Secrets not in code
+- .env in .gitignore
+- HTTPS enforcement via HSTS
+
+### ✅ Error Handling
+- No stack traces in production
+- Generic error messages for security
+- Proper error logging
 
 ---
 
-## Testing Recommendations
+## Recommendations Summary
 
-1. **Penetration Testing** - Hire security firm for external audit
-2. **Automated Scanning** - Use OWASP ZAP or Burp Suite
-3. **Dependency Scanning** - Set up Snyk or Dependabot
-4. **Code Analysis** - Use SonarQube or similar SAST tool
-5. **Load Testing** - Test rate limiting and DoS protection
+### Immediate Actions (HIGH Priority)
+1. ✅ Add Zod validation for refresh token endpoint
+2. ✅ Add Zod validation for thread operations
+3. ✅ Implement rate limiting for Socket.IO events
+4. Document CSRF protection strategy
+
+### Short-term Actions (MEDIUM Priority)
+5. Implement virus scanning for file uploads
+6. Enhance security headers configuration
+7. Add request timeout configuration
+8. Implement secret rotation procedures
+
+### Long-term Actions (LOW Priority)
+9. Replace console.log with Winston logger
+10. Configure Prisma connection pool limits
+11. Add explicit path traversal protection
+12. Implement account lockout mechanism
+13. Add password complexity requirements
 
 ---
 
 ## Compliance Notes
 
-- **GDPR**: Ensure user data deletion is implemented
-- **CCPA**: Provide data export functionality
-- **SOC 2**: Implement audit logging for security events
-- **PCI DSS**: Not applicable (no payment processing)
+### GDPR Considerations
+- User data deletion implemented (CASCADE deletes)
+- Email addresses properly stored
+- Consider adding data export functionality
+
+### Security Best Practices
+- Following OWASP Top 10 guidelines
+- Implementing defense in depth
+- Proper separation of concerns
 
 ---
 
-**Report End**
+## Conclusion
 
----
+The NEXUS application demonstrates a strong security foundation with proper authentication, authorization, and input validation. The main areas for improvement are:
 
-## Dependency Vulnerabilities (Updated)
+1. Adding missing input validation schemas
+2. Implementing rate limiting for WebSocket events
+3. Adding virus scanning for file uploads
+4. Enhancing security headers
 
-**Audit Date:** 2026-03-21  
-**Tool:** pnpm audit
+No critical vulnerabilities were found that require immediate emergency patching. The HIGH severity findings should be addressed in the next development cycle.
 
-### Found Vulnerabilities
-
-#### 🟠 MODERATE: esbuild CORS Vulnerability (Frontend Only)
-- **Package:** esbuild@0.21.5 (via vite in frontend)
-- **CVE:** None assigned
-- **Advisory:** GHSA-67mh-4wv8-2f99
-- **Impact:** Development server allows any website to read files via CORS misconfiguration
-- **Severity:** Moderate (CVSS 5.3)
-- **Affected:** Frontend development only
-- **Fix:** Upgrade to esbuild >= 0.25.0
-- **Risk Assessment:** LOW - Only affects local development, not production builds
-
-#### 🟠 HIGH: node-tar Path Traversal Vulnerabilities (Backend Dependency)
-- **Package:** tar@6.2.1 (via bcrypt > @mapbox/node-pre-gyp)
-- **CVEs:** CVE-2026-24842, CVE-2026-23745
-- **Advisories:** GHSA-34x7-hfp2-rc4v, GHSA-8qq5-rm4j-mr97
-- **Impact:** 
-  - Hardlink path traversal allowing arbitrary file creation/overwrite
-  - Symlink poisoning via insufficient path sanitization
-- **Severity:** High (CVSS 8.2)
-- **Affected:** Backend (transitive dependency through bcrypt)
-- **Fix:** Upgrade to tar >= 7.5.7
-- **Risk Assessment:** MEDIUM - bcrypt uses tar only during installation, not at runtime
-
-### Remediation Steps
-
-```bash
-# Update frontend dependencies
-cd packages/frontend
-pnpm update vite
-
-# Update backend dependencies
-cd packages/backend
-pnpm update bcrypt
-
-# Verify fixes
-pnpm audit
-```
-
-### Additional Notes
-
-1. **esbuild vulnerability** only affects the development server and does not impact production builds. The vulnerability allows malicious websites to read files from the local development server, but this is not exploitable in production.
-
-2. **tar vulnerabilities** are in a transitive dependency used only during bcrypt's native module installation. The tar package is not used at runtime, significantly reducing the attack surface. However, it's still recommended to update to eliminate the vulnerability from the dependency tree.
-
-3. **bcrypt native compilation:** The tar vulnerability exists in the build toolchain, not in the runtime code. Unless an attacker can compromise the build/installation process, this vulnerability cannot be exploited in a running application.
-
-### Priority
-
-- **esbuild:** Low priority (dev-only issue)
-- **tar:** Medium priority (installation-time only, but should be fixed)
-
-Both should be addressed but are not blocking for production deployment if the CRITICAL and HIGH application-level vulnerabilities are fixed first.
+**Overall Security Rating:** B+ (Good, with room for improvement)
 

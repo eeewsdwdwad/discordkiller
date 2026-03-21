@@ -89,7 +89,7 @@ See [QUICKSTART.md](QUICKSTART.md) for detailed instructions.
 - **Real-time**: Socket.IO Client
 
 ### Backend
-- **Runtime**: Node.js 20.x
+- **Runtime**: Node.js 20+ LTS
 - **Framework**: Express.js with TypeScript
 - **Database**: PostgreSQL 16 with Prisma ORM
 - **Cache**: Redis 7.x
@@ -141,7 +141,7 @@ nexus/
 ## 🔧 Development
 
 ### Prerequisites
-- Node.js 20.x or higher
+- Node.js 20+ LTS or higher
 - pnpm 8.x or higher
 - Docker and Docker Compose
 - Git

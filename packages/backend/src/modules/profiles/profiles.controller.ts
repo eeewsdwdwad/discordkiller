@@ -10,6 +10,7 @@ import {
 } from '@nexus/shared';
 import prisma from '../../config/database.js';
 import { AuthRequest } from '../../middleware/auth.js';
+import { logger } from '../../utils/logger.js';
 import { generateFingerprint } from '../../utils/fingerprint-generator.js';
 
 export const listProfiles = async (req: AuthRequest, res: Response) => {
@@ -68,7 +69,11 @@ export const listProfiles = async (req: AuthRequest, res: Response) => {
     if (error.name === 'ZodError') {
       return res.status(400).json({ error: error.errors[0].message });
     }
-    console.error('List profiles error:', error);
+    logger.error('Failed to list profiles', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+    });
     res.status(500).json({ error: 'Failed to list profiles' });
   }
 };
@@ -95,7 +100,12 @@ export const getProfile = async (req: AuthRequest, res: Response) => {
 
     res.json(profile);
   } catch (error) {
-    console.error('Get profile error:', error);
+    logger.error('Failed to get profile', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      profileId: req.params.id,
+    });
     res.status(500).json({ error: 'Failed to get profile' });
   }
 };
@@ -150,7 +160,12 @@ export const createProfile = async (req: AuthRequest, res: Response) => {
     if (error.name === 'ZodError') {
       return res.status(400).json({ error: error.errors[0].message });
     }
-    console.error('Create profile error:', error);
+    logger.error('Failed to create profile', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      profileName: req.body.name,
+    });
     res.status(500).json({ error: 'Failed to create profile' });
   }
 };
@@ -184,7 +199,12 @@ export const updateProfile = async (req: AuthRequest, res: Response) => {
     if (error.name === 'ZodError') {
       return res.status(400).json({ error: error.errors[0].message });
     }
-    console.error('Update profile error:', error);
+    logger.error('Failed to update profile', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      profileId: req.params.id,
+    });
     res.status(500).json({ error: 'Failed to update profile' });
   }
 };
@@ -206,7 +226,12 @@ export const deleteProfile = async (req: AuthRequest, res: Response) => {
 
     res.json({ message: 'Profile deleted successfully' });
   } catch (error) {
-    console.error('Delete profile error:', error);
+    logger.error('Failed to delete profile', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      profileId: req.params.id,
+    });
     res.status(500).json({ error: 'Failed to delete profile' });
   }
 };
@@ -251,7 +276,12 @@ export const cloneProfile = async (req: AuthRequest, res: Response) => {
 
     res.status(201).json(cloned);
   } catch (error) {
-    console.error('Clone profile error:', error);
+    logger.error('Failed to clone profile', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      profileId: req.params.id,
+    });
     res.status(500).json({ error: 'Failed to clone profile' });
   }
 };
@@ -307,7 +337,12 @@ export const bulkCreateProfiles = async (req: AuthRequest, res: Response) => {
     if (error.name === 'ZodError') {
       return res.status(400).json({ error: error.errors[0].message });
     }
-    console.error('Bulk create profiles error:', error);
+    logger.error('Failed to bulk create profiles', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      count: req.body.count,
+    });
     res.status(500).json({ error: 'Failed to bulk create profiles' });
   }
 };
@@ -329,7 +364,12 @@ export const bulkDeleteProfiles = async (req: AuthRequest, res: Response) => {
     if (error.name === 'ZodError') {
       return res.status(400).json({ error: error.errors[0].message });
     }
-    console.error('Bulk delete profiles error:', error);
+    logger.error('Failed to bulk delete profiles', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      profileIds: req.body.profileIds,
+    });
     res.status(500).json({ error: 'Failed to bulk delete profiles' });
   }
 };
