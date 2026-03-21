@@ -17,6 +17,17 @@ interface Server {
   updatedAt: Date;
 }
 
+interface Invite {
+  id: string;
+  code: string;
+  serverId: string;
+  creatorId: string;
+  expiresAt?: Date;
+  maxUses?: number;
+  uses: number;
+  createdAt: Date;
+}
+
 interface ServerState {
   servers: Server[];
   currentServer: Server | null;
@@ -27,6 +38,12 @@ interface ServerState {
   deleteServer: (id: string) => Promise<void>;
   setCurrentServer: (server: Server | null) => void;
   getServerById: (id: string) => Promise<Server>;
+  createInvite: (serverId: string, data: { expiresAt?: string; maxUses?: number }) => Promise<Invite>;
+  joinServer: (inviteCode: string) => Promise<Server>;
+  getServerMembers: (serverId: string) => Promise<any[]>;
+  removeMember: (serverId: string, userId: string) => Promise<void>;
+  leaveServer: (serverId: string) => Promise<void>;
+  updateMemberRole: (serverId: string, userId: string, role: 'ADMIN' | 'MEMBER') => Promise<void>;
 }
 
 export const useServerStore = create<ServerState>((set, get) => ({
@@ -77,5 +94,40 @@ export const useServerStore = create<ServerState>((set, get) => ({
   getServerById: async (id) => {
     const response = await api.get(`/servers/${id}`);
     return response.data;
+  },
+
+  createInvite: async (serverId, data) => {
+    const response = await api.post(`/servers/${serverId}/invites`, data);
+    return response.data;
+  },
+
+  joinServer: async (inviteCode) => {
+    const response = await api.post('/servers/join', { inviteCode });
+    const server = response.data;
+    set((state) => ({
+      servers: [...state.servers, server],
+    }));
+    return server;
+  },
+
+  getServerMembers: async (serverId) => {
+    const response = await api.get(`/servers/${serverId}/members`);
+    return response.data;
+  },
+
+  removeMember: async (serverId, userId) => {
+    await api.delete(`/servers/${serverId}/members/${userId}`);
+  },
+
+  leaveServer: async (serverId) => {
+    await api.post(`/servers/${serverId}/leave`);
+    set((state) => ({
+      servers: state.servers.filter((s) => s.id !== serverId),
+      currentServer: state.currentServer?.id === serverId ? null : state.currentServer,
+    }));
+  },
+
+  updateMemberRole: async (serverId, userId, role) => {
+    await api.patch(`/servers/${serverId}/members/${userId}`, { role });
   },
 }));
