@@ -2,6 +2,21 @@ import axios from 'axios';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
+// Create separate axios instance for file uploads without default Content-Type
+const fileApi = axios.create({
+  baseURL: API_URL,
+});
+
+// Add auth token to requests
+fileApi.interceptors.request.use((config) => {
+  const token = localStorage.getItem('accessToken');
+  if (token) {
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+// Regular API instance for non-file requests
 const api = axios.create({
   baseURL: API_URL,
   headers: {
@@ -27,12 +42,8 @@ export const uploadFile = async (channelId: string, file: File, messageId?: stri
     formData.append('messageId', messageId);
   }
 
-  // Don't set Content-Type - let browser set it with correct boundary
-  const response = await api.post('/files/upload', formData, {
-    headers: {
-      'Content-Type': undefined, // Remove default Content-Type to let browser set multipart boundary
-    },
-  });
+  // Use fileApi instance which doesn't have default Content-Type
+  const response = await fileApi.post('/files/upload', formData);
   return response.data;
 };
 
