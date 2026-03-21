@@ -5,8 +5,6 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import './index.css';
-import { performanceMonitor } from './lib/performance';
-import { errorTracker } from './lib/error-tracking';
 
 console.log('[NEXUS] Imports loaded, mounting React app...');
 
@@ -38,6 +36,7 @@ if (!rootElement) {
     console.log('[NEXUS] React app mounted successfully!');
   } catch (error) {
     console.error('[NEXUS] ERROR mounting React app:', error);
-    document.body.innerHTML = `<div style="color: red; padding: 20px; font-size: 24px;">ERROR: ${error.message}</div>`;
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    document.body.innerHTML = `<div style="color: red; padding: 20px; font-size: 24px;">ERROR: ${errorMessage}</div>`;
   }
 }

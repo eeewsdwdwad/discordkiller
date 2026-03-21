@@ -24,7 +24,7 @@ class EncryptionService {
     // Check if keys exist
     const identityKey = await encryptionStorage.getIdentityKey(this.deviceId);
     if (!identityKey) {
-      await this.generateAndUploadKeys(userId);
+      await this.generateAndUploadKeys();
     } else {
       this.registrationId = identityKey.registrationId;
     }
@@ -34,7 +34,7 @@ class EncryptionService {
     return `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
   }
 
-  async generateAndUploadKeys(userId: string): Promise<void> {
+  async generateAndUploadKeys(): Promise<void> {
     if (!this.deviceId) throw new Error('Device ID not initialized');
 
     // Generate identity key pair
@@ -114,13 +114,13 @@ class EncryptionService {
     return btoa(binary);
   }
 
-  private base64ToArrayBuffer(base64: string): ArrayBuffer {
-    const binary = atob(base64);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) {
-      bytes[i] = binary.charCodeAt(i);
+  private arrayBufferToBase64(buffer: ArrayBuffer): string {
+    const bytes = new Uint8Array(buffer);
+    let binary = '';
+    for (let i = 0; i < bytes.byteLength; i++) {
+      binary += String.fromCharCode(bytes[i]);
     }
-    return bytes.buffer;
+    return btoa(binary);
   }
 
   getDeviceId(): string | null {

@@ -70,7 +70,7 @@ export class SessionManager {
     );
 
     const ciphertext = await sessionCipher.encrypt(
-      new TextEncoder().encode(message)
+      new TextEncoder().encode(message).buffer
     );
 
     return {
@@ -82,7 +82,7 @@ export class SessionManager {
   async decryptMessage(
     senderId: string,
     senderDeviceId: string,
-    type: number,
+    messageType: number,
     body: string
   ): Promise<string> {
     const address = new SignalProtocolAddress(senderId, parseInt(senderDeviceId));
@@ -116,11 +116,6 @@ export class SessionManager {
       bytes[i] = binary.charCodeAt(i);
     }
     return bytes.buffer;
-  }
-
-  private stringToArrayBuffer(str: string): ArrayBuffer {
-    const encoder = new TextEncoder();
-    return encoder.encode(str).buffer;
   }
 
   private arrayBufferToString(buffer: ArrayBuffer): string {

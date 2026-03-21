@@ -20,7 +20,6 @@ export interface CustomMetric {
 class PerformanceMonitor {
   private metrics: PerformanceMetric[] = [];
   private customMetrics: CustomMetric[] = [];
-  private endpoint = '/api/metrics/frontend';
   private batchSize = 10;
   private flushInterval = 30000; // 30 seconds
   private flushTimer: NodeJS.Timeout | null = null;
