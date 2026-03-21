@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Save, X, StickyNote } from 'lucide-react';
+import { Save, StickyNote } from 'lucide-react';
 import { notesApi } from '../lib/notes-api';
 
 interface UserNoteEditorProps {

@@ -23,7 +23,7 @@ export function AgeVerificationModal({ isOpen, onClose, onVerify }: AgeVerificat
 
     const dob = new Date(dateOfBirth);
     const today = new Date();
-    const age = today.getFullYear() - dob.getFullYear();
+    let age = today.getFullYear() - dob.getFullYear();
     const monthDiff = today.getMonth() - dob.getMonth();
 
     if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < dob.getDate())) {

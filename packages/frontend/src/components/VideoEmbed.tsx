@@ -18,7 +18,6 @@ interface VideoEmbedProps {
 
 export const VideoEmbed: React.FC<VideoEmbedProps> = ({ metadata }) => {
   const [isPlaying, setIsPlaying] = useState(false);
-  const [isLoaded, setIsLoaded] = useState(false);
 
   const handlePlay = () => {
     setIsPlaying(true);
@@ -75,7 +74,6 @@ export const VideoEmbed: React.FC<VideoEmbedProps> = ({ metadata }) => {
                 src={metadata.thumbnail}
                 alt={metadata.title || 'Video thumbnail'}
                 className="w-full h-full object-cover"
-                onLoad={() => setIsLoaded(true)}
               />
             )}
 

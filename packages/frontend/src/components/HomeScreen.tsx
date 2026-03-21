@@ -9,8 +9,7 @@ import {
   Sparkles,
   Users,
   Clock,
-  ArrowRight,
-  Circle
+  ArrowRight
 } from 'lucide-react';
 import { dmsApi, DMConversation } from '../lib/dmsApi';
 import { friendsApi, Friend as FriendType } from '../lib/api/friends';

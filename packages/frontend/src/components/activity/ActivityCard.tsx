@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Music, Gamepad2, Tv, Trophy, X } from 'lucide-react';
+import { Music, Gamepad2, Tv, Trophy } from 'lucide-react';
 
 interface Activity {
   id: string;

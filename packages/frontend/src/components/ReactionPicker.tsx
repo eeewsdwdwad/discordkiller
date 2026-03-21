@@ -1,4 +1,4 @@
-import { useState, useRef, useEffect } from 'react';
+import { useRef, useEffect } from 'react';
 
 interface ReactionPickerProps {
   onSelect: (emoji: string) => void;
@@ -13,7 +13,6 @@ const COMMON_EMOJIS = [
 ];
 
 export function ReactionPicker({ onSelect, onClose, position }: ReactionPickerProps) {
-  const [search, setSearch] = useState('');
   const pickerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -38,10 +37,6 @@ export function ReactionPicker({ onSelect, onClose, position }: ReactionPickerPr
     };
   }, [onClose]);
 
-  const filteredEmojis = search
-    ? COMMON_EMOJIS.filter((emoji) => emoji.includes(search))
-    : COMMON_EMOJIS;
-
   return (
     <div
       ref={pickerRef}
@@ -53,7 +48,7 @@ export function ReactionPicker({ onSelect, onClose, position }: ReactionPickerPr
       }}
     >
       <div className="grid grid-cols-8 gap-1 max-w-xs">
-        {filteredEmojis.map((emoji) => (
+        {COMMON_EMOJIS.map((emoji) => (
           <button
             key={emoji}
             onClick={() => {

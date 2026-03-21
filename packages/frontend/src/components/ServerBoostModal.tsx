@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { subscriptionsApi, ServerBoost, Subscription } from '../lib/subscriptions-api';
-import { Zap, Crown, X } from 'lucide-react';
+import { Zap, Crown } from 'lucide-react';
 import Modal from './Modal';
 
 interface ServerBoostModalProps {

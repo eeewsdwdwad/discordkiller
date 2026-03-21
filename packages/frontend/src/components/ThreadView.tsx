@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { X, Hash, Archive, MoreVertical } from 'lucide-react';
+import { X, Hash, MoreVertical } from 'lucide-react';
 import axios from 'axios';
 
 interface Message {

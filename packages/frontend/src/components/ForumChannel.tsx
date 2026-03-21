@@ -28,7 +28,6 @@ const ForumChannel: React.FC = () => {
   const [posts, setPosts] = useState<ForumPost[]>([]);
   const [sortBy, setSortBy] = useState<'new' | 'top' | 'hot'>('hot');
   const [loading, setLoading] = useState(true);
-  const [showCreatePost, setShowCreatePost] = useState(false);
 
   useEffect(() => {
     fetchPosts();

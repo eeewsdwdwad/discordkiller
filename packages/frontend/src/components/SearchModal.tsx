@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { X, Clock, ExternalLink, FileText } from 'lucide-react';
+import { ExternalLink, FileText } from 'lucide-react';
 import Modal from './Modal';
 import { SearchBar } from './SearchBar';
 import { searchApi, SearchResult } from '../lib/api/search';
@@ -26,7 +26,6 @@ export const SearchModal = ({
   const [isLoading, setIsLoading] = useState(false);
   const [total, setTotal] = useState(0);
   const [processingTime, setProcessingTime] = useState(0);
-  const { user } = useAuthStore();
 
   useEffect(() => {
     if (!isOpen) {

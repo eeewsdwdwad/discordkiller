@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Bell, Volume2, VolumeX, Monitor, MonitorOff, X } from 'lucide-react';
+import { Volume2, VolumeX, Monitor, MonitorOff, X } from 'lucide-react';
 import { useNotificationStore } from '../stores/notificationStore';
 import Modal from './Modal';
 import Button from './Button';

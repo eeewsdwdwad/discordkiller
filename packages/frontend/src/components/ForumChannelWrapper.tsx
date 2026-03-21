@@ -1,5 +1,4 @@
-import React, { useState } from 'react';
-import CreatePostModal from './CreatePostModal';
+import React from 'react';
 import ForumChannel from './ForumChannel';
 
 const ForumChannelWrapper: React.FC = () => {

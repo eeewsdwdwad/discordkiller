@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
-import { BotCommand, CommandOption } from '@nexus/shared';
-import { getChannelCommands, executeCommand } from '../lib/api/commands';
+import { useState } from 'react';
+import { BotCommand } from '@nexus/shared';
+import { executeCommand } from '../lib/api/commands';
 import { CommandParameterInput } from './CommandParameterInput';
 
 interface CommandExecutionModalProps {

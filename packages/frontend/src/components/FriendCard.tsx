@@ -82,7 +82,7 @@ const FriendCard: React.FC<FriendCardProps> = ({
           <div className="flex items-center gap-2">
             <h3 className="text-white font-medium">{user.username}</h3>
             {hasNote && (
-              <StickyNote className="w-4 h-4 text-yellow-500" title="Has note" />
+              <StickyNote className="w-4 h-4 text-yellow-500" />
             )}
           </div>
           {user.customStatus && (

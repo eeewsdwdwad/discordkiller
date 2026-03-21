@@ -1,6 +1,5 @@
-import { useState, useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import { Search, X, Loader2 } from 'lucide-react';
-import { Input } from './Input';
 
 interface SearchBarProps {
   value: string;

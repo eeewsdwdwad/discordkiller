@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ChevronDown, ChevronRight, FolderOpen, MoreVertical, Trash2, Edit2 } from 'lucide-react';
+import { ChevronDown, ChevronRight, FolderOpen, MoreVertical, Trash2 } from 'lucide-react';
 import { useFolderStore } from '../stores/folderStore';
 import { useServerStore } from '../stores/serverStore';
 

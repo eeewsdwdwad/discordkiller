@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { MessageSquare, Archive, Trash2, Edit2 } from 'lucide-react';
+import { MessageSquare, Archive, Trash2 } from 'lucide-react';
 
 interface Thread {
   id: string;
@@ -33,7 +33,6 @@ interface ThreadListProps {
 }
 
 export const ThreadList: React.FC<ThreadListProps> = ({
-  channelId,
   threads,
   onThreadClick,
   onArchiveThread,

@@ -1,4 +1,3 @@
-import { useState } from 'react';
 import { CommandOption, CommandOptionType } from '@nexus/shared';
 
 interface CommandParameterInputProps {

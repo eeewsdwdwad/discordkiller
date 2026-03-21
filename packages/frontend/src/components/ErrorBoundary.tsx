@@ -24,14 +24,14 @@ export class ErrorBoundary extends Component<Props, State> {
   componentDidCatch(error: Error, errorInfo: ErrorInfo) {
     errorTracker.captureError({
       message: error.message,
-      stack: error.stack,
-      componentStack: errorInfo.componentStack,
+      stack: error.stack || undefined,
+      componentStack: errorInfo.componentStack || undefined,
       url: window.location.href,
       userAgent: navigator.userAgent,
       timestamp: Date.now(),
       severity: 'error',
       context: {
-        componentStack: errorInfo.componentStack,
+        componentStack: errorInfo.componentStack || undefined,
       },
     });
   }

@@ -6,7 +6,7 @@ interface SlowmodeIndicatorProps {
   onCountdownComplete?: () => void;
 }
 
-export function SlowmodeIndicator({ slowmode, remainingSeconds: initialRemaining, onCountdownComplete }: SlowmodeIndicatorProps) {
+export function SlowmodeIndicator({ remainingSeconds: initialRemaining, onCountdownComplete }: SlowmodeIndicatorProps) {
   const [remaining, setRemaining] = useState(initialRemaining);
   const intervalRef = useRef<NodeJS.Timeout>();
 

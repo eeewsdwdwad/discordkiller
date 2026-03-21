@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { BotCommand, CommandOption, CommandOptionType } from '@nexus/shared';
+import { BotCommand } from '@nexus/shared';
 
 interface SlashCommandPickerProps {
   commands: BotCommand[];

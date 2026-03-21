@@ -13,7 +13,6 @@ interface MessageActionsProps {
 }
 
 export default function MessageActions({
-  messageId,
   isOwnMessage,
   isPinned,
   canManagePins,
