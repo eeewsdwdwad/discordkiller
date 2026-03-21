@@ -34,35 +34,36 @@ export const FilePreview: React.FC<FilePreviewProps> = ({ file, onRemove, downlo
   };
 
   return (
-    <div className="flex items-center gap-3 p-3 bg-gray-100 rounded-lg">
+    <div className="flex items-center gap-3 p-3 bg-background-secondary rounded-lg border border-border-primary hover:bg-background-hover transition-colors">
       {isImage && isFile ? (
         <img
           src={URL.createObjectURL(file as File)}
           alt={fileName}
-          className="w-16 h-16 object-cover rounded"
+          className="w-16 h-16 object-cover rounded border border-border-primary"
         />
       ) : isImage && downloadUrl ? (
         <img
           src={downloadUrl}
           alt={fileName}
-          className="w-16 h-16 object-cover rounded"
+          className="w-16 h-16 object-cover rounded border border-border-primary cursor-pointer hover:opacity-80 transition-opacity"
+          onClick={() => window.open(downloadUrl, '_blank')}
         />
       ) : (
-        <div className="w-16 h-16 flex items-center justify-center text-3xl bg-white rounded">
+        <div className="w-16 h-16 flex items-center justify-center text-3xl bg-background-tertiary rounded border border-border-primary">
           {getFileIcon()}
         </div>
       )}
 
       <div className="flex-1 min-w-0">
-        <p className="text-sm font-medium text-gray-900 truncate">{fileName}</p>
-        <p className="text-xs text-gray-500">{formatFileSize(fileSize)}</p>
+        <p className="text-sm font-medium text-text-primary truncate">{fileName}</p>
+        <p className="text-xs text-text-secondary">{formatFileSize(fileSize)}</p>
       </div>
 
       {downloadUrl && (
         <a
           href={downloadUrl}
           download={fileName}
-          className="p-2 text-blue-600 hover:text-blue-800 transition-colors"
+          className="p-2 text-primary-500 hover:text-primary-400 transition-colors"
           title="Download"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -74,7 +75,7 @@ export const FilePreview: React.FC<FilePreviewProps> = ({ file, onRemove, downlo
       {onRemove && (
         <button
           onClick={onRemove}
-          className="p-2 text-red-600 hover:text-red-800 transition-colors"
+          className="p-2 text-error-500 hover:text-error-400 transition-colors"
           title="Remove"
         >
           <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
