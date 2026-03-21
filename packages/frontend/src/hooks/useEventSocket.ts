@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 import { useAuthStore } from '../stores/authStore';
 import { useEventStore } from '../stores/eventStore';
-import socketService from '../lib/socket';
+import { socketService } from '../lib/socket';
 
 export const useEventSocket = () => {
   const token = useAuthStore((state) => state.token);
