@@ -7,12 +7,11 @@ import { getChannelCommands } from '../lib/api/commands';
 import { FilePreview } from './FilePreview';
 import { SlashCommandPicker } from './SlashCommandPicker';
 import { CommandExecutionModal } from './CommandExecutionModal';
-import { SlowmodeIndicator } from './SlowmodeIndicator';
 import { encryptionService } from '../lib/encryption';
 import { Shield } from 'lucide-react';
-import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
 import { BotCommand } from '@nexus/shared';
 import api from '../lib/api';
+import { MarkdownEditor } from './MarkdownEditor';
 
 interface MessageInputProps {
   channelId: string;
@@ -27,37 +26,13 @@ export function MessageInput({ channelId }: MessageInputProps) {
   const [commandQuery, setCommandQuery] = useState('');
   const [availableCommands, setAvailableCommands] = useState<BotCommand[]>([]);
   const [selectedCommand, setSelectedCommand] = useState<BotCommand | null>(null);
-  const [pickerPosition, setPickerPosition] = useState({ top: 0, left: 0 });
   const [slowmodeRemaining, setSlowmodeRemaining] = useState(0);
   const { sendMessage } = useMessageStore();
   const { currentChannel } = useChannelStore();
   const typingTimeoutRef = useRef<NodeJS.Timeout>();
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const textInputRef = useRef<HTMLInputElement>(null);
 
-  const isE2EEnabled = currentChannel?.e2eEnabled || false;
-
-  const applyFormatting = (prefix: string, suffix: string) => {
-    const input = textInputRef.current;
-    if (!input) return;
-
-    const start = input.selectionStart || 0;
-    const end = input.selectionEnd || 0;
-    const selectedText = content.substring(start, end);
-
-    const newContent =
-      content.substring(0, start) +
-      prefix + selectedText + suffix +
-      content.substring(end);
-
-    setContent(newContent);
-
-    setTimeout(() => {
-      const newPosition = start + prefix.length + selectedText.length;
-      input.setSelectionRange(newPosition, newPosition);
-      input.focus();
-    }, 0);
-  };
+  const isE2EEnabled = (currentChannel as any)?.e2eEnabled || false;
 
   useEffect(() => {
     return () => {
@@ -68,7 +43,6 @@ export function MessageInput({ channelId }: MessageInputProps) {
     };
   }, [channelId]);
 
-  // Load available commands when channel changes
   useEffect(() => {
     const loadCommands = async () => {
       try {
@@ -81,10 +55,9 @@ export function MessageInput({ channelId }: MessageInputProps) {
     loadCommands();
   }, [channelId]);
 
-  // Check slowmode status
   useEffect(() => {
     const checkSlowmode = async () => {
-      if (currentChannel?.slowmode) {
+      if ((currentChannel as any)?.slowmode) {
         try {
           const response = await api.get(`/servers/channels/${channelId}/slowmode`);
           setSlowmodeRemaining(response.data.remainingSeconds || 0);
@@ -94,33 +67,7 @@ export function MessageInput({ channelId }: MessageInputProps) {
       }
     };
     checkSlowmode();
-  }, [channelId, currentChannel?.slowmode]);
-
-  // Check slowmode status
-  useEffect(() => {
-    const checkSlowmode = async () => {
-      if (currentChannel?.slowmode) {
-        try {
-          const response = await api.get(`/servers/channels/${channelId}/slowmode`);
-          setSlowmodeRemaining(response.data.remainingSeconds || 0);
-        } catch (error) {
-          console.error('Failed to check slowmode:', error);
-        }
-      }
-    };
-    checkSlowmode();
-  }, [channelId, currentChannel?.slowmode]);
-
-  useKeyboardShortcuts({
-    'format-bold': () => applyFormatting('**', '**'),
-    'format-italic': () => applyFormatting('*', '*'),
-    'format-underline': () => applyFormatting('__', '__'),
-    'send-message': (e) => {
-      if (textInputRef.current === document.activeElement && !showCommandPicker) {
-        handleSubmit(e as any);
-      }
-    },
-  }, { context: 'message-input' });
+  }, [channelId, (currentChannel as any)?.slowmode]);
 
   const handleTyping = () => {
     if (!isTyping) {
@@ -142,20 +89,10 @@ export function MessageInput({ channelId }: MessageInputProps) {
     setContent(value);
     handleTyping();
 
-    // Detect slash command
     if (value.startsWith('/') && !value.includes(' ')) {
       const query = value.slice(1);
       setCommandQuery(query);
       setShowCommandPicker(true);
-
-      // Calculate picker position
-      if (textInputRef.current) {
-        const rect = textInputRef.current.getBoundingClientRect();
-        setPickerPosition({
-          top: window.innerHeight - rect.top + 10,
-          left: rect.left,
-        });
-      }
     } else {
       setShowCommandPicker(false);
     }
@@ -208,9 +145,8 @@ export function MessageInput({ channelId }: MessageInputProps) {
         clearTimeout(typingTimeoutRef.current);
       }
 
-      // Set slowmode countdown after successful send
-      if (currentChannel?.slowmode) {
-        setSlowmodeRemaining(currentChannel.slowmode);
+      if ((currentChannel as any)?.slowmode) {
+        setSlowmodeRemaining((currentChannel as any).slowmode);
       }
     } catch (error: any) {
       if (error.response?.status === 429) {
@@ -238,15 +174,6 @@ export function MessageInput({ channelId }: MessageInputProps) {
     }
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.shiftKey && !showCommandPicker) {
-      e.preventDefault();
-      handleSubmit(e);
-    } else if (e.key === 'Escape' && showCommandPicker) {
-      setShowCommandPicker(false);
-    }
-  };
-
   return (
     <div className="p-4 bg-gray-800 border-t border-gray-700">
       {isE2EEnabled && (
@@ -267,7 +194,7 @@ export function MessageInput({ channelId }: MessageInputProps) {
           query={commandQuery}
           onSelect={handleCommandSelect}
           onClose={() => setShowCommandPicker(false)}
-          position={pickerPosition}
+          position={{ top: 0, left: 0 }}
         />
       )}
 
@@ -282,43 +209,48 @@ export function MessageInput({ channelId }: MessageInputProps) {
         />
       )}
 
-      <form onSubmit={handleSubmit} className="flex items-end gap-2">
-        <input
-          ref={fileInputRef}
-          type="file"
-          onChange={handleFileSelect}
-          className="hidden"
-          disabled={isUploading}
-        />
-        <button
-          type="button"
-          onClick={() => fileInputRef.current?.click()}
-          disabled={isUploading}
-          className="p-3 text-gray-400 hover:text-white transition-colors disabled:opacity-50"
-          title="Attach file"
-        >
-          <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
-          </svg>
-        </button>
-        <input
-          ref={textInputRef}
-          type="text"
-          value={content}
-          onChange={(e) => handleContentChange(e.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder="Type a message or / for commands..."
-          disabled={isUploading}
-          className="flex-1 px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent disabled:opacity-50"
-          maxLength={2000}
-        />
-        <button
-          type="submit"
-          disabled={isUploading || (!content.trim() && !selectedFile)}
-          className="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-        >
-          {isUploading ? 'Sending...' : 'Send'}
-        </button>
+      <form onSubmit={handleSubmit} className="flex flex-col gap-2">
+        <div className="flex items-start gap-2">
+          <input
+            ref={fileInputRef}
+            type="file"
+            onChange={handleFileSelect}
+            className="hidden"
+            disabled={isUploading}
+          />
+          <button
+            type="button"
+            onClick={() => fileInputRef.current?.click()}
+            disabled={isUploading}
+            className="p-3 text-gray-400 hover:text-white transition-colors disabled:opacity-50 mt-1"
+            title="Attach file"
+          >
+            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+            </svg>
+          </button>
+
+          <div className="flex-1">
+            <MarkdownEditor
+              value={content}
+              onChange={handleContentChange}
+              onSubmit={() => !showCommandPicker && handleSubmit(new Event('submit') as any)}
+              placeholder="Type a message or / for commands..."
+              maxLength={2000}
+              disabled={isUploading || slowmodeRemaining > 0}
+            />
+          </div>
+        </div>
+
+        <div className="flex justify-end">
+          <button
+            type="submit"
+            disabled={isUploading || (!content.trim() && !selectedFile) || slowmodeRemaining > 0}
+            className="px-6 py-3 bg-indigo-600 text-white rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {isUploading ? 'Sending...' : slowmodeRemaining > 0 ? `Wait ${slowmodeRemaining}s` : 'Send'}
+          </button>
+        </div>
       </form>
     </div>
   );
