@@ -11,7 +11,7 @@ class EncryptionService {
   private deviceId: string | null = null;
   private registrationId: number | null = null;
 
-  async initialize(userId: string): Promise<void> {
+  async initialize(): Promise<void> {
     await encryptionStorage.init();
 
     // Generate device ID if not exists

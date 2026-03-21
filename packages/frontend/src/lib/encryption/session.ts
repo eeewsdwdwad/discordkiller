@@ -92,8 +92,9 @@ export class SessionManager {
       address
     );
 
+    const bodyBuffer = this.base64ToArrayBuffer(body);
     const plaintext = await sessionCipher.decryptPreKeyWhisperMessage(
-      this.base64ToArrayBuffer(body),
+      bodyBuffer,
       'binary'
     );
 

@@ -1,8 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useAuthStore } from '../stores/authStore';
 import FriendCard from '../components/FriendCard';
-import Input from '../components/Input';
-import Button from '../components/Button';
 import {
   getFriends,
   getOnlineFriends,
@@ -25,7 +23,6 @@ import { socket } from '../lib/socket';
 type Tab = 'all' | 'online' | 'pending' | 'suggestions' | 'blocked';
 
 const FriendsPage: React.FC = () => {
-  const user = useAuthStore((state) => state.user);
   const [activeTab, setActiveTab] = useState<Tab>('all');
   const [friends, setFriends] = useState<Friend[]>([]);
   const [onlineFriends, setOnlineFriends] = useState<Friend[]>([]);
@@ -33,7 +30,6 @@ const FriendsPage: React.FC = () => {
   const [blockedUsers, setBlockedUsers] = useState<BlockedUser[]>([]);
   const [suggestions, setSuggestions] = useState<FriendSuggestion[]>([]);
   const [loading, setLoading] = useState(true);
-  const [addFriendInput, setAddFriendInput] = useState('');
 
   useEffect(() => {
     loadData();

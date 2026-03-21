@@ -30,7 +30,7 @@ export function ChatPage() {
   const { currentServer } = useServerStore();
   const { currentChannel, setCurrentChannel, channels } = useChannelStore();
   const { messages, addMessage, updateMessageInStore, removeMessage } = useMessageStore();
-  const { currentVoiceChannel, leaveVoiceChannel, isMuted, isDeafened, toggleMute, toggleDeafen } = useVoiceStore();
+  const { currentVoiceChannel, leaveVoiceChannel, toggleMute, toggleDeafen } = useVoiceStore();
   const { markAllAsRead } = useNotificationStore();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isQuickSwitcherOpen, setIsQuickSwitcherOpen] = useState(false);
