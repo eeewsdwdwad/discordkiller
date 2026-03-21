@@ -80,8 +80,8 @@ describe('CommandExecutionModal', () => {
 
   it('executes command with parameters', async () => {
     vi.mocked(commandsApi.executeCommand).mockResolvedValue({
-      interactionId: 'int1',
-      message: 'Command executed',
+      content: 'Command executed',
+      ephemeral: false,
     });
 
     render(
