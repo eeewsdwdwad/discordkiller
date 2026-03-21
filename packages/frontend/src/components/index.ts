@@ -37,7 +37,7 @@ export { ContextMenu } from './ContextMenu';
 export { NotificationCenter } from './NotificationCenter';
 export { NotificationSettings } from './NotificationSettings';
 export { SearchBar } from './SearchBar';
-export { default as SearchModal } from './SearchModal';
+export { SearchModal } from './SearchModal';
 export { ServerPreview } from './ServerPreview';
 export { ServerSubmissionModal } from './ServerSubmissionModal';
 export { default as VoiceChannel } from './VoiceChannel';
