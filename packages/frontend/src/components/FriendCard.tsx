@@ -1,5 +1,7 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { User } from '../lib/friends-api';
+import { StickyNote } from 'lucide-react';
+import { notesApi } from '../lib/notes-api';
 import Button from './Button';
 
 interface FriendCardProps {
@@ -25,6 +27,21 @@ const FriendCard: React.FC<FriendCardProps> = ({
   onUnblock,
   onAddFriend,
 }) => {
+  const [hasNote, setHasNote] = useState(false);
+
+  useEffect(() => {
+    checkForNote();
+  }, [user.id]);
+
+  const checkForNote = async () => {
+    try {
+      const note = await notesApi.getUserNote(user.id);
+      setHasNote(!!note);
+    } catch (err) {
+      // Ignore errors
+    }
+  };
+
   const getStatusColor = (status?: string) => {
     switch (status) {
       case 'ONLINE':
@@ -61,8 +78,13 @@ const FriendCard: React.FC<FriendCardProps> = ({
             />
           )}
         </div>
-        <div>
-          <h3 className="text-white font-medium">{user.username}</h3>
+        <div className="flex-1">
+          <div className="flex items-center gap-2">
+            <h3 className="text-white font-medium">{user.username}</h3>
+            {hasNote && (
+              <StickyNote className="w-4 h-4 text-yellow-500" title="Has note" />
+            )}
+          </div>
           {user.customStatus && (
             <p className="text-sm text-gray-400">{user.customStatus}</p>
           )}

@@ -1,6 +1,7 @@
 import { Request, Response } from 'express';
 import { PrismaClient } from '@prisma/client';
 import { startOfDay, subDays, endOfDay } from 'date-fns';
+import { logger } from '../../utils/logger.js';
 
 const prisma = new PrismaClient();
 
@@ -80,7 +81,7 @@ export class InsightsController {
         metrics,
       });
     } catch (error) {
-      console.error('Error fetching server insights:', error);
+      logger.error('Failed to fetch server insights', { error, serverId: req.params.id });
       res.status(500).json({ error: 'Failed to fetch insights' });
     }
   }

@@ -34,3 +34,6 @@ export {
 // Constants
 export * from './constants';
 export * from './constants/presets';
+
+// Performance
+export * from './performance-budgets';

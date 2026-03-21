@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Shield, Smartphone, Trash2 } from 'lucide-react';
 import axios from 'axios';
-import { useAuthStore } from '../store/authStore';
+import { useAuthStore } from '../stores/authStore';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 

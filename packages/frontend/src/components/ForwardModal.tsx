@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Forward, X, Hash } from 'lucide-react';
+import { Forward, X } from 'lucide-react';
 import axios from 'axios';
 
 interface Channel {

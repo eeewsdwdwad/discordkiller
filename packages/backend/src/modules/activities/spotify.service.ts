@@ -2,6 +2,7 @@ import axios from 'axios';
 import prisma from '../../config/database.js';
 import { ActivityType } from '@prisma/client';
 import { Server as SocketServer } from 'socket.io';
+import { logger } from '../../utils/logger.js';
 
 export class SpotifyService {
   private io: SocketServer;
@@ -21,7 +22,7 @@ export class SpotifyService {
       await this.pollAllUsers();
     }, intervalMs);
 
-    console.log(`Spotify polling started (interval: ${intervalMs}ms)`);
+    logger.info('Spotify polling started', { intervalMs });
   }
 
   // Stop polling
@@ -29,7 +30,7 @@ export class SpotifyService {
     if (this.pollInterval) {
       clearInterval(this.pollInterval);
       this.pollInterval = null;
-      console.log('Spotify polling stopped');
+      logger.info('Spotify polling stopped');
     }
   }
 

@@ -5,7 +5,6 @@ import { AuthRequest } from '../../middleware/auth.js';
 import fs from 'fs/promises';
 import path from 'path';
 import { logger } from '../../utils/logger.js';
-import { processImage, isProcessableImage, cleanupProcessedImages } from '../../utils/image-processor.js';
 
 /**
  * Upload a file to a channel.

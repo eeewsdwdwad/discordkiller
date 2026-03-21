@@ -1,5 +1,4 @@
 import axios from 'axios';
-import { getAuthToken } from '../stores/authStore';
 
 const API_URL = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 
@@ -12,7 +11,7 @@ const api = axios.create({
 
 // Add auth token to requests
 api.interceptors.request.use((config) => {
-  const token = getAuthToken();
+  const token = localStorage.getItem('accessToken');
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -66,7 +65,7 @@ export const getChannelFiles = async (channelId: string, limit = 50, offset = 0)
 
 // Get file download URL
 export const getFileDownloadUrl = (fileId: string) => {
-  const token = getAuthToken();
+  const token = localStorage.getItem('accessToken');
   return `${API_URL}/files/${fileId}?token=${token}`;
 };
 

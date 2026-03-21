@@ -17,6 +17,8 @@ import {
   TypingIndicator,
   MemberList,
   SearchModal,
+  QuickSwitcher,
+  ShortcutsHelpModal,
 } from '../components';
 import { SearchResult } from '../lib/api/search';
 import { Search } from 'lucide-react';

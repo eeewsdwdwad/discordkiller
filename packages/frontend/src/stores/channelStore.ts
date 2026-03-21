@@ -9,6 +9,7 @@ interface Channel {
   type: 'TEXT' | 'VOICE';
   position: number;
   categoryId?: string;
+  e2eEnabled?: boolean;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -20,6 +21,7 @@ interface ChannelState {
   fetchChannels: (serverId: string) => Promise<void>;
   createChannel: (serverId: string, data: { name: string; type: 'TEXT' | 'VOICE'; categoryId?: string }) => Promise<Channel>;
   updateChannel: (id: string, data: { name?: string; position?: number; categoryId?: string | null }) => Promise<void>;
+  updateChannelE2E: (channelId: string, enabled: boolean) => Promise<void>;
   deleteChannel: (id: string) => Promise<void>;
   setCurrentChannel: (channel: Channel | null) => void;
 }
@@ -71,6 +73,18 @@ export const useChannelStore = create<ChannelState>((set, _get) => ({
     set((state) => ({
       channels: state.channels.map((c) => (c.id === id ? updatedChannel : c)),
       currentChannel: state.currentChannel?.id === id ? updatedChannel : state.currentChannel,
+    }));
+  },
+
+  updateChannelE2E: async (channelId, enabled) => {
+    const response = await api.patch(`/channels/${channelId}`, { e2eEnabled: enabled });
+    const updatedChannel = response.data;
+
+    await cacheService.cacheChannel(updatedChannel);
+
+    set((state) => ({
+      channels: state.channels.map((c) => (c.id === channelId ? updatedChannel : c)),
+      currentChannel: state.currentChannel?.id === channelId ? updatedChannel : state.currentChannel,
     }));
   },
 

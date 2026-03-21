@@ -2,6 +2,7 @@ import { Request, Response } from 'express';
 import prisma from '../../config/database.js';
 import { ActivityType } from '@prisma/client';
 import axios from 'axios';
+import { logger } from '../../utils/logger.js';
 
 // Set current activity
 export const setActivity = async (req: Request, res: Response) => {
@@ -66,7 +67,7 @@ export const setActivity = async (req: Request, res: Response) => {
 
     res.json(activity);
   } catch (error) {
-    console.error('Error setting activity:', error);
+    logger.error('Failed to set activity', { error, userId: (req as any).user?.id });
     res.status(500).json({ error: 'Failed to set activity' });
   }
 };

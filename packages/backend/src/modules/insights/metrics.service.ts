@@ -1,5 +1,6 @@
 import { PrismaClient } from '@prisma/client';
 import { startOfDay, subDays } from 'date-fns';
+import { logger } from '../../utils/logger.js';
 
 const prisma = new PrismaClient();
 
@@ -10,7 +11,7 @@ export class MetricsService {
       const yesterday = startOfDay(subDays(new Date(), 1));
       const today = startOfDay(new Date());
 
-      console.log(`Collecting metrics for ${yesterday.toISOString()}`);
+      logger.info('Collecting daily metrics', { date: yesterday.toISOString() });
 
       const servers = await prisma.server.findMany({
         select: { id: true },
@@ -20,9 +21,9 @@ export class MetricsService {
         await this.collectServerMetrics(server.id, yesterday, today);
       }
 
-      console.log(`Metrics collection completed for ${servers.length} servers`);
+      logger.info('Metrics collection completed', { serverCount: servers.length });
     } catch (error) {
-      console.error('Error collecting daily metrics:', error);
+      logger.error('Failed to collect daily metrics', { error });
       throw error;
     }
   }

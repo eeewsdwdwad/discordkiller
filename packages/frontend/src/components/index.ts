@@ -44,3 +44,5 @@ export { default as VoiceControls } from './VoiceControls';
 export { default as VoiceUserList } from './VoiceUserList';
 export { BadgeShowcase } from './BadgeShowcase';
 export { BadgeDisplay } from './BadgeDisplay';
+export { EmojiPicker } from './EmojiPicker';
+export { EmojiManagement } from './EmojiManagement';

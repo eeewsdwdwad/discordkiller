@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
 import { Button, Input, Card } from '../components';
+import { OAuthButtons } from '../components/OAuthButtons';
+import { OAuthButtons } from '../components/OAuthButtons';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
@@ -75,6 +77,8 @@ export default function LoginPage() {
             >
               {isLoading ? 'Logging in...' : 'Log In'}
             </Button>
+
+            <OAuthButtons mode="login" />
 
             <div className="text-sm text-text-secondary text-center">
               Need an account?{' '}
