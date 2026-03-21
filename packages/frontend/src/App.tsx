@@ -24,8 +24,8 @@ import TemplateDetailPage from './pages/templates/TemplateDetailPage';
 function App() {
   const { user, isLoading, checkAuth } = useAuthStore();
 
-  // Initialize notifications for authenticated users
   useNotifications();
+  useOffline();
 
   useEffect(() => {
     checkAuth();
@@ -113,6 +113,9 @@ function App() {
 
       {/* Global Quick Switcher - Available when authenticated */}
       {user && <QuickSwitcher />}
+
+      {/* Offline Indicator - Shows connection status */}
+      {user && <OfflineIndicator />}
     </>
   );
 }

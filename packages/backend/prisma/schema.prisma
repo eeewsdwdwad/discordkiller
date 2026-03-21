@@ -609,12 +609,7 @@ model UserBadge {
   user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
   badge Badge @relation(fields: [badgeId], references: [id], onDelete: Cascade)
 
-  @@unique([userId, badgeId])
-  @@map("user_badges")
-}
+// Direct Messages System
 
-enum BadgeType {
-  PLATFORM
-  ACHIEVEMENT
-  SERVER
-}
+model DirectMessage {
+  id         String    @id @default(uuid())

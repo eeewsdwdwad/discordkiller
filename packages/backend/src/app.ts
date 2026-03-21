@@ -4,7 +4,7 @@ import helmet from 'helmet';
 import swaggerJsdoc from 'swagger-jsdoc';
 import swaggerUi from 'swagger-ui-express';
 import { env } from './config/env.js';
-import { authLimiter, apiLimiter } from './middleware/rate-limit.js';
+import { authLimiter, apiLimiter, botApiLimiter, webhookLimiter } from './middleware/rate-limit.js';
 import { correlationIdMiddleware } from './middleware/correlation.js';
 import { requestLogger } from './middleware/requestLogger.js';
 import { metricsMiddleware } from './middleware/metrics.middleware.js';
