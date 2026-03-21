@@ -27,11 +27,7 @@ export const uploadFile = async (channelId: string, file: File, messageId?: stri
     formData.append('messageId', messageId);
   }
 
-  const response = await api.post('/files/upload', formData, {
-    headers: {
-      'Content-Type': 'multipart/form-data',
-    },
-  });
+  const response = await api.post('/files/upload', formData);
   return response.data;
 };
 
