@@ -6,6 +6,7 @@ import authRoutes from './modules/auth/auth.routes.js';
 import usersRoutes from './modules/users/users.routes.js';
 import serversRoutes from './modules/servers/servers.routes.js';
 import channelsRoutes from './modules/channels/channels.routes.js';
+import messagesRoutes from './modules/messages/messages.routes.js';
 
 const app = express();
 
@@ -30,6 +31,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/users', usersRoutes);
 app.use('/api/servers', serversRoutes);
 app.use('/api/channels', channelsRoutes);
+app.use('/api/messages', messagesRoutes);
 
 // 404 handler
 app.use((req, res) => {
