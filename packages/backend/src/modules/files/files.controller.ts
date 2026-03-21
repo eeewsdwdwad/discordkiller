@@ -303,10 +303,20 @@ export const deleteFile = async (req: AuthRequest, res: Response) => {
     }
 
     // Delete file from disk
-    try {
-      await fs.unlink(file.path);
-    } catch (error) {
-      logger.error('Failed to delete file from disk', { error, path: file.path });
+    if ((file as any).isImage) {
+      // Clean up all processed image versions
+      try {
+        await cleanupProcessedImages(file.path);
+      } catch (error) {
+        logger.error('Failed to delete processed images from disk', { error, path: file.path });
+      }
+    } else {
+      // Delete single file
+      try {
+        await fs.unlink(file.path);
+      } catch (error) {
+        logger.error('Failed to delete file from disk', { error, path: file.path });
+      }
     }
 
     // Delete file record

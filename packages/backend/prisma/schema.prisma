@@ -26,11 +26,16 @@ model User {
   createdAt    DateTime   @default(now()) @map("created_at")
   updatedAt    DateTime   @updatedAt @map("updated_at")
 
-  serverMembers ServerMember[]
-  ownedServers  Server[]       @relation("ServerOwner")
-  messages      Message[]
-  voiceSessions VoiceSession[]
-  TwoFactorAuth TwoFactorAuth?
+  serverMembers  ServerMember[]
+  ownedServers   Server[]         @relation("ServerOwner")
+  messages       Message[]
+  voiceSessions  VoiceSession[]
+  TwoFactorAuth  TwoFactorAuth?
+  Emoji          Emoji[]
+  ServerTemplate ServerTemplate[]
+  TemplateReview TemplateReview[]
+  ServerFolder   ServerFolder[]
+  AuditLog       AuditLog[]
 
   @@map("users")
 }
@@ -49,6 +54,9 @@ model Server {
   invites      Invite[]
   roles        Role[]
   ServerMetric ServerMetric[]
+  Emoji        Emoji[]
+  Sticker      Sticker[]
+  AuditLog     AuditLog[]
 
   @@map("servers")
 }
@@ -364,4 +372,127 @@ model TwoFactorAuth {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("two_factor_auth")
+}
+
+// Custom Emojis and Stickers
+
+model Emoji {
+  id        String   @id @default(uuid())
+  serverId  String?  @map("server_id")
+  userId    String?  @map("user_id")
+  name      String
+  imageUrl  String   @map("image_url")
+  animated  Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  server Server? @relation(fields: [serverId], references: [id], onDelete: Cascade)
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([serverId, name])
+  @@index([serverId])
+  @@index([userId])
+  @@map("emojis")
+}
+
+enum StickerFormat {
+  PNG
+  APNG
+  LOTTIE
+}
+
+model Sticker {
+  id          String        @id @default(uuid())
+  serverId    String?       @map("server_id")
+  name        String
+  description String?
+  imageUrl    String        @map("image_url")
+  format      StickerFormat
+  createdAt   DateTime      @default(now()) @map("created_at")
+
+  server Server? @relation(fields: [serverId], references: [id], onDelete: Cascade)
+
+  @@index([serverId])
+  @@map("stickers")
+}
+
+// Server Templates System
+
+model ServerTemplate {
+  id          String   @id @default(uuid())
+  name        String
+  description String   @db.Text
+  category    String
+  icon        String?
+  banner      String?
+  creatorId   String   @map("creator_id")
+  public      Boolean  @default(false)
+  uses        Int      @default(0)
+  rating      Float    @default(0)
+  data        Json
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  creator User             @relation(fields: [creatorId], references: [id])
+  reviews TemplateReview[]
+
+  @@index([category])
+  @@index([public])
+  @@map("server_templates")
+}
+
+model TemplateReview {
+  id         String   @id @default(uuid())
+  templateId String   @map("template_id")
+  userId     String   @map("user_id")
+  rating     Int
+  comment    String?  @db.Text
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  template ServerTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  user     User           @relation(fields: [userId], references: [id])
+
+  @@unique([templateId, userId])
+  @@map("template_reviews")
+}
+
+// Server Folders System
+
+model ServerFolder {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  name      String
+  color     String   @default("#5865F2")
+  position  Int
+  collapsed Boolean  @default(false)
+  serverIds String[] @map("server_ids")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("server_folders")
+}
+
+// Audit Log System
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  serverId   String   @map("server_id")
+  userId     String?  @map("user_id")
+  action     String
+  targetType String?  @map("target_type")
+  targetId   String?  @map("target_id")
+  changes    Json?
+  reason     String?
+  metadata   Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  server Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
+  user   User?  @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([serverId, createdAt])
+  @@index([userId])
+  @@index([action])
+  @@index([targetType])
+  @@map("audit_logs")
 }

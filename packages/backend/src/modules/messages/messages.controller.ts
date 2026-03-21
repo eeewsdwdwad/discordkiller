@@ -59,6 +59,9 @@ export const createMessage = async (req: AuthRequest, res: Response) => {
       },
     });
 
+    // Record message for slowmode tracking
+    await slowmodeService.recordMessage(data.channelId, req.user!.userId);
+
     // Emit message to channel room
     io.to(`channel:${data.channelId}`).emit('message:new', message);
 
@@ -68,11 +71,11 @@ export const createMessage = async (req: AuthRequest, res: Response) => {
     // Process notifications asynchronously
     notificationService
       .processMessageNotification(message, channel, channel.server.id)
-      .catch((error) => console.error('Notification processing error:', error));
+      .catch((error) => logger.error('Failed to process notification', { error, messageId: message.id }));
 
     // Index message in search (async)
     indexMessage(message.id).catch((error) => {
-      console.error('Failed to index message in search:', error);
+      logger.error('Failed to index message in search', { error, messageId: message.id });
     });
 
     res.status(201).json(message);
@@ -286,7 +289,7 @@ export const deleteMessage = async (req: AuthRequest, res: Response) => {
 
     // Delete message from search index (async)
     deleteFromSearchIndex(id).catch((error) => {
-      console.error('Failed to delete message from search:', error);
+      logger.error('Failed to delete message from search', { error, messageId: id });
     });
 
     res.json({ message: 'Message deleted successfully' });
@@ -408,11 +411,11 @@ export const forwardMessage = async (req: AuthRequest, res: Response) => {
     // Process notifications asynchronously
     notificationService
       .processMessageNotification(forwardedMessage, targetChannel, targetChannel.server.id)
-      .catch((error) => console.error('Notification processing error:', error));
+      .catch((error) => logger.error('Failed to process notification', { error, messageId: forwardedMessage.id }));
 
     // Index message in search (async)
     indexMessage(forwardedMessage.id).catch((error) => {
-      console.error('Failed to index message in search:', error);
+      logger.error('Failed to index message in search', { error, messageId: forwardedMessage.id });
     });
 
     res.status(201).json(forwardedMessage);
@@ -420,7 +423,12 @@ export const forwardMessage = async (req: AuthRequest, res: Response) => {
     if (error.name === 'ZodError') {
       return res.status(400).json({ error: error.errors[0].message });
     }
-    console.error('Forward message error:', error);
+    logger.error('Failed to forward message', {
+      error,
+      correlationId: req.correlationId,
+      userId: req.user?.userId,
+      messageId: req.params.id,
+    });
     res.status(500).json({ error: 'Failed to forward message' });
   }
 };

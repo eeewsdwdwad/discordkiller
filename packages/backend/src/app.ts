@@ -28,6 +28,7 @@ import foldersRoutes from './modules/folders/folders.routes.js';
 import searchRoutes from './modules/search/search.routes.js';
 import activitiesRoutes from './modules/activities/activities.routes.js';
 import badgesRoutes from './modules/badges/badges.routes.js';
+import dmsRoutes from './modules/dms/dms.routes.js';
 import metricsRoutes from './routes/metrics.routes.js';
 import healthRoutes from './routes/health.routes.js';
 import { logger } from './utils/logger.js';

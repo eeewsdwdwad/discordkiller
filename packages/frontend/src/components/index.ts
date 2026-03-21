@@ -42,3 +42,5 @@ export { ServerSubmissionModal } from './ServerSubmissionModal';
 export { default as VoiceChannel } from './VoiceChannel';
 export { default as VoiceControls } from './VoiceControls';
 export { default as VoiceUserList } from './VoiceUserList';
+export { BadgeShowcase } from './BadgeShowcase';
+export { BadgeDisplay } from './BadgeDisplay';

@@ -3,9 +3,10 @@ import { renderHook, act } from '@testing-library/react';
 import { useKeyboardShortcuts, formatShortcut } from '../hooks/useKeyboardShortcuts';
 import { useShortcutsStore } from '../stores/shortcutsStore';
 import { KeyboardShortcut } from '../types/shortcuts';
+import type { Mock } from 'vitest';
 
 describe('useKeyboardShortcuts', () => {
-  let handlers: Record<string, vi.Mock>;
+  let handlers: Record<string, Mock>;
 
   beforeEach(() => {
     handlers = {
