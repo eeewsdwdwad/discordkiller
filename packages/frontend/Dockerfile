@@ -1,5 +1,5 @@
 # Stage 1: Dependencies and build
-FROM node:20-alpine AS builder
+FROM node:25-alpine AS builder
 
 # Install pnpm
 RUN npm install -g pnpm@9
