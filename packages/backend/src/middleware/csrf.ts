@@ -1,0 +1,82 @@
+import { Request, Response, NextFunction } from 'express';
+import csrf from 'csurf';
+import { logger } from '../utils/logger.js';
+
+/**
+ * CSRF Protection Middleware
+ *
+ * Note: This API primarily uses JWT tokens in Authorization headers,
+ * which are not vulnerable to CSRF attacks (browsers don't automatically
+ * send Authorization headers in cross-site requests).
+ *
+ * However, we implement CSRF protection as a defense-in-depth measure
+ * for any endpoints that might use cookies in the future.
+ */
+
+// Create CSRF protection middleware
+const csrfProtection = csrf({
+  cookie: {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === 'production',
+    sameSite: 'strict',
+  }
+});
+
+/**
+ * CSRF middleware that exempts certain routes
+ */
+export const csrfMiddleware = (req: Request, res: Response, next: NextFunction) => {
+  // Exempt health checks, metrics, and webhooks from CSRF
+  const exemptPaths = [
+    '/health',
+    '/api/health',
+    '/api/metrics',
+    '/api/subscriptions/webhooks',
+    '/api/webhooks',
+    '/api-docs',
+  ];
+
+  // Exempt GET, HEAD, OPTIONS (safe methods)
+  if (['GET', 'HEAD', 'OPTIONS'].includes(req.method)) {
+    return next();
+  }
+
+  // Check if path is exempt
+  if (exemptPaths.some(path => req.path.startsWith(path))) {
+    return next();
+  }
+
+  // Apply CSRF protection
+  csrfProtection(req, res, (err) => {
+    if (err) {
+      logger.warn('CSRF validation failed', {
+        path: req.path,
+        method: req.method,
+        ip: req.ip,
+      });
+      return res.status(403).json({
+        error: 'Invalid CSRF token',
+        code: 'CSRF_VALIDATION_FAILED'
+      });
+    }
+    next();
+  });
+};
+
+/**
+ * Endpoint to get CSRF token
+ */
+export const getCsrfToken = (req: Request, res: Response) => {
+  // Generate CSRF token
+  csrfProtection(req, res, (err) => {
+    if (err) {
+      logger.error('Failed to generate CSRF token', { error: err });
+      return res.status(500).json({ error: 'Failed to generate CSRF token' });
+    }
+
+    res.json({
+      csrfToken: req.csrfToken(),
+      message: 'CSRF token generated successfully'
+    });
+  });
+};

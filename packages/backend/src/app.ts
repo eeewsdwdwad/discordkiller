@@ -1,6 +1,8 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import cookieParser from 'cookie-parser';
+import csrf from 'csurf';
 import swaggerJsdoc from 'swagger-jsdoc';
 import swaggerUi from 'swagger-ui-express';
 import { env } from './config/env.js';
@@ -45,6 +47,8 @@ import feedRoutes from './modules/feed/feed.routes.js';
 import queryMetricsRoutes from './routes/metrics.routes.js';
 import healthRoutes from './routes/health.routes.js';
 import rateLimitRoutes from './routes/rate-limit.routes.js';
+import csrfRoutes from './routes/csrf.routes.js';
+import { csrfMiddleware } from './middleware/csrf.js';
 import { logger } from './utils/logger.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 
@@ -83,6 +87,9 @@ app.use('/api/subscriptions/webhooks/stripe', express.raw({ type: 'application/j
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true, limit: '10mb' }));
 
+// Cookie parser (required for CSRF)
+app.use(cookieParser());
+
 // Logging middleware
 app.use(correlationIdMiddleware);
 app.use(requestLogger);
@@ -113,6 +120,13 @@ app.use('/api/', rateLimitHeaders);
 
 // Tier-based rate limiting (after authentication)
 app.use('/api/', createTierRateLimiter('api'));
+
+// CSRF protection (applied to state-changing operations)
+// Note: JWT-based APIs are not vulnerable to CSRF, but we add this as defense-in-depth
+app.use('/api/', csrfMiddleware);
+
+// CSRF token endpoint
+app.use('/api', csrfRoutes);
 
 // API routes
 app.use('/api/auth', authRoutes);
