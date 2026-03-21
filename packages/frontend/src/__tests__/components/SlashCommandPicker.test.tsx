@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { SlashCommandPicker } from '../SlashCommandPicker';
+import { render, screen, fireEvent } from '@testing-library/react';
+import { SlashCommandPicker } from '../../components/SlashCommandPicker';
 import { BotCommand, CommandOptionType } from '@nexus/shared';
 
 describe('SlashCommandPicker', () => {

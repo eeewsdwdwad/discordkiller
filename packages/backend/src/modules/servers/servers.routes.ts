@@ -15,11 +15,12 @@ import {
   updateMemberRole,
 } from './members.controller.js';
 import { authenticate } from '../../middleware/auth.js';
+import { createEndpointRateLimiter } from '../../middleware/advanced-rate-limit.js';
 
 const router = Router();
 
 // Server routes
-router.post('/', authenticate, createServer);
+router.post('/', authenticate, createEndpointRateLimiter('serverCreate'), createServer);
 router.get('/', authenticate, getUserServers);
 router.get('/:id', authenticate, getServerById);
 router.patch('/:id', authenticate, updateServer);

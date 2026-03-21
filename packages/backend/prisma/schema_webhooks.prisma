@@ -1,0 +1,32 @@
+// Webhooks - Add to end of schema.prisma
+
+model Webhook {
+  id        String   @id @default(uuid())
+  serverId  String   @map("server_id")
+  channelId String   @map("channel_id")
+  name      String
+  token     String   @unique
+  avatar    String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  server  Server       @relation(fields: [serverId], references: [id], onDelete: Cascade)
+  channel Channel      @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  logs    WebhookLog[]
+
+  @@map("webhooks")
+}
+
+model WebhookLog {
+  id         String   @id @default(uuid())
+  webhookId  String   @map("webhook_id")
+  statusCode Int      @map("status_code")
+  content    String?  @db.Text
+  error      String?  @db.Text
+  retries    Int      @default(0)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  webhook Webhook @relation(fields: [webhookId], references: [id], onDelete: Cascade)
+
+  @@index([webhookId, createdAt])
+  @@map("webhook_logs")
+}

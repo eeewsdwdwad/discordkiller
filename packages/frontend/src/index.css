@@ -3,6 +3,7 @@
 @tailwind utilities;
 
 @import './styles/markdown.css';
+@import './styles/accessibility.css';
 
 @layer base {
   :root {

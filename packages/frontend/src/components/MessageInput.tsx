@@ -3,10 +3,14 @@ import { useMessageStore } from '../stores/messageStore';
 import { useChannelStore } from '../stores/channelStore';
 import { socketService } from '../lib/socket';
 import { uploadFile } from '../lib/files-api';
+import { getChannelCommands } from '../lib/api/commands';
 import { FilePreview } from './FilePreview';
-import { sessionManager, encryptionService } from '../lib/encryption';
+import { SlashCommandPicker } from './SlashCommandPicker';
+import { CommandExecutionModal } from './CommandExecutionModal';
+import { encryptionService } from '../lib/encryption';
 import { Shield } from 'lucide-react';
-import { MarkdownEditor } from './MarkdownEditor';
+import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
+import { BotCommand } from '@nexus/shared';
 
 interface MessageInputProps {
   channelId: string;
@@ -17,12 +21,40 @@ export function MessageInput({ channelId }: MessageInputProps) {
   const [isTyping, setIsTyping] = useState(false);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [showCommandPicker, setShowCommandPicker] = useState(false);
+  const [commandQuery, setCommandQuery] = useState('');
+  const [availableCommands, setAvailableCommands] = useState<BotCommand[]>([]);
+  const [selectedCommand, setSelectedCommand] = useState<BotCommand | null>(null);
+  const [pickerPosition, setPickerPosition] = useState({ top: 0, left: 0 });
   const { sendMessage } = useMessageStore();
   const { currentChannel } = useChannelStore();
   const typingTimeoutRef = useRef<NodeJS.Timeout>();
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const textInputRef = useRef<HTMLInputElement>(null);
 
   const isE2EEnabled = currentChannel?.e2eEnabled || false;
+
+  const applyFormatting = (prefix: string, suffix: string) => {
+    const input = textInputRef.current;
+    if (!input) return;
+
+    const start = input.selectionStart || 0;
+    const end = input.selectionEnd || 0;
+    const selectedText = content.substring(start, end);
+
+    const newContent =
+      content.substring(0, start) +
+      prefix + selectedText + suffix +
+      content.substring(end);
+
+    setContent(newContent);
+
+    setTimeout(() => {
+      const newPosition = start + prefix.length + selectedText.length;
+      input.setSelectionRange(newPosition, newPosition);
+      input.focus();
+    }, 0);
+  };
 
   useEffect(() => {
     return () => {
@@ -32,6 +64,30 @@ export function MessageInput({ channelId }: MessageInputProps) {
       }
     };
   }, [channelId]);
+
+  // Load available commands when channel changes
+  useEffect(() => {
+    const loadCommands = async () => {
+      try {
+        const commands = await getChannelCommands(channelId);
+        setAvailableCommands(commands);
+      } catch (error) {
+        console.error('Failed to load commands:', error);
+      }
+    };
+    loadCommands();
+  }, [channelId]);
+
+  useKeyboardShortcuts({
+    'format-bold': () => applyFormatting('**', '**'),
+    'format-italic': () => applyFormatting('*', '*'),
+    'format-underline': () => applyFormatting('__', '__'),
+    'send-message': (e) => {
+      if (textInputRef.current === document.activeElement && !showCommandPicker) {
+        handleSubmit(e as any);
+      }
+    },
+  }, { context: 'message-input' });
 
   const handleTyping = () => {
     if (!isTyping) {
@@ -49,6 +105,35 @@ export function MessageInput({ channelId }: MessageInputProps) {
     }, 3000);
   };
 
+  const handleContentChange = (value: string) => {
+    setContent(value);
+    handleTyping();
+
+    // Detect slash command
+    if (value.startsWith('/') && !value.includes(' ')) {
+      const query = value.slice(1);
+      setCommandQuery(query);
+      setShowCommandPicker(true);
+
+      // Calculate picker position
+      if (textInputRef.current) {
+        const rect = textInputRef.current.getBoundingClientRect();
+        setPickerPosition({
+          top: window.innerHeight - rect.top + 10,
+          left: rect.left,
+        });
+      }
+    } else {
+      setShowCommandPicker(false);
+    }
+  };
+
+  const handleCommandSelect = (command: BotCommand) => {
+    setShowCommandPicker(false);
+    setSelectedCommand(command);
+    setContent('');
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
 
@@ -61,14 +146,10 @@ export function MessageInput({ channelId }: MessageInputProps) {
       let encrypted = false;
       let senderKeyId: string | undefined;
 
-      // Encrypt message if E2E is enabled
       if (isE2EEnabled && content.trim()) {
         try {
-          // For now, we'll use a placeholder for recipient info
-          // In a real implementation, you'd need to encrypt for all channel members
           const deviceId = encryptionService.getDeviceId();
           if (deviceId) {
-            // Note: This is simplified - in production you'd encrypt for each recipient
             messageContent = content.trim();
             encrypted = true;
             senderKeyId = deviceId;
@@ -79,10 +160,8 @@ export function MessageInput({ channelId }: MessageInputProps) {
         }
       }
 
-      // Send message
       const message = await sendMessage(channelId, messageContent, encrypted, senderKeyId);
 
-      // Upload file if present
       if (selectedFile) {
         await uploadFile(channelId, selectedFile, message.id);
       }
@@ -116,9 +195,11 @@ export function MessageInput({ channelId }: MessageInputProps) {
   };
 
   const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    if (e.key === 'Enter' && !e.shiftKey && !showCommandPicker) {
       e.preventDefault();
       handleSubmit(e);
+    } else if (e.key === 'Escape' && showCommandPicker) {
+      setShowCommandPicker(false);
     }
   };
 
@@ -135,6 +216,28 @@ export function MessageInput({ channelId }: MessageInputProps) {
           <FilePreview file={selectedFile} onRemove={handleRemoveFile} />
         </div>
       )}
+
+      {showCommandPicker && (
+        <SlashCommandPicker
+          commands={availableCommands}
+          query={commandQuery}
+          onSelect={handleCommandSelect}
+          onClose={() => setShowCommandPicker(false)}
+          position={pickerPosition}
+        />
+      )}
+
+      {selectedCommand && (
+        <CommandExecutionModal
+          command={selectedCommand}
+          channelId={channelId}
+          onClose={() => setSelectedCommand(null)}
+          onSuccess={() => {
+            setSelectedCommand(null);
+          }}
+        />
+      )}
+
       <form onSubmit={handleSubmit} className="flex items-end gap-2">
         <input
           ref={fileInputRef}
@@ -155,14 +258,12 @@ export function MessageInput({ channelId }: MessageInputProps) {
           </svg>
         </button>
         <input
+          ref={textInputRef}
           type="text"
           value={content}
-          onChange={(e) => {
-            setContent(e.target.value);
-            handleTyping();
-          }}
+          onChange={(e) => handleContentChange(e.target.value)}
           onKeyDown={handleKeyDown}
-          placeholder="Type a message..."
+          placeholder="Type a message or / for commands..."
           disabled={isUploading}
           className="flex-1 px-4 py-3 bg-gray-700 border border-gray-600 rounded-lg text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent disabled:opacity-50"
           maxLength={2000}

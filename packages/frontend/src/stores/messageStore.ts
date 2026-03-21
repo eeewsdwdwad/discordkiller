@@ -1,5 +1,8 @@
 import { create } from 'zustand';
 import api from '../lib/api';
+import { cacheService } from '../lib/cacheService';
+import { messageQueue } from '../lib/messageQueue';
+import { useOfflineStore } from './offlineStore';
 
 interface Reaction {
   emoji: string;
@@ -60,36 +63,86 @@ export const useMessageStore = create<MessageState>((set) => ({
     set({ isLoading: true });
     try {
       const response = await api.get(`/messages/channels/${channelId}`);
+      const messages = response.data;
+
+      await cacheService.cacheMessages(channelId, messages);
+
       set((state) => ({
         messages: {
           ...state.messages,
-          [channelId]: response.data,
+          [channelId]: messages,
         },
         isLoading: false,
       }));
     } catch (error) {
-      set({ isLoading: false });
-      throw error;
+      console.log('[Messages] Failed to fetch from server, loading from cache');
+      try {
+        const cachedMessages = await cacheService.getCachedMessages(channelId);
+        set((state) => ({
+          messages: {
+            ...state.messages,
+            [channelId]: cachedMessages,
+          },
+          isLoading: false,
+        }));
+      } catch (cacheError) {
+        set({ isLoading: false });
+        throw error;
+      }
     }
   },
 
   sendMessage: async (channelId, content, encrypted = false, senderKeyId) => {
+    const isOnline = useOfflineStore.getState().isOnline;
+
+    if (!isOnline) {
+      const queuedMessage = await messageQueue.queueMessage(
+        channelId,
+        content,
+        encrypted,
+        senderKeyId
+      );
+
+      return {
+        id: queuedMessage.id,
+        content,
+        channelId,
+        userId: 'pending',
+        createdAt: new Date(),
+        encrypted,
+        senderKeyId,
+        user: {
+          id: 'pending',
+          username: 'Sending...',
+          status: 'OFFLINE',
+        },
+      } as Message;
+    }
+
     const response = await api.post('/messages', {
       channelId,
       content,
       encrypted,
       senderKeyId,
     });
+
+    await cacheService.cacheMessage(response.data);
+
     return response.data;
   },
 
   updateMessage: async (messageId, content) => {
     const response = await api.patch(`/messages/${messageId}`, { content });
+
+    await cacheService.updateCachedMessage(response.data);
+
     return response.data;
   },
 
   deleteMessage: async (messageId) => {
     await api.delete(`/messages/${messageId}`);
+
+    await cacheService.deleteCachedMessage(messageId);
   },
 
   addMessage: (message) => {
@@ -102,6 +155,8 @@ export const useMessageStore = create<MessageState>((set) => ({
         },
       };
     });
+
+    cacheService.cacheMessage(message).catch(console.error);
   },
 
   updateMessageInStore: (message) => {
@@ -116,6 +171,8 @@ export const useMessageStore = create<MessageState>((set) => ({
         },
       };
     });
+
+    cacheService.updateCachedMessage(message).catch(console.error);
   },
 
   removeMessage: (messageId, channelId) => {
@@ -128,6 +185,8 @@ export const useMessageStore = create<MessageState>((set) => ({
         },
       };
     });
+
+    cacheService.deleteCachedMessage(messageId).catch(console.error);
   },
 
   addReaction: async (messageId, emoji) => {

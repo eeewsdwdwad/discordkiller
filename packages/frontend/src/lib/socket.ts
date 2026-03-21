@@ -1,11 +1,18 @@
 import { io, Socket } from 'socket.io-client';
+import { syncService } from './syncService';
+import { useOfflineStore } from '../stores/offlineStore';
 
 class SocketService {
   private socket: Socket | null = null;
+  private userId: string | null = null;
 
-  connect(token: string) {
+  connect(token: string, userId?: string) {
     if (this.socket?.connected) {
       return this.socket;
+    }
+
+    if (userId) {
+      this.userId = userId;
     }
 
     // Socket.IO connects to base URL, not /api endpoint
@@ -19,6 +26,14 @@ class SocketService {
 
     this.socket.on('connect', () => {
       console.log('Socket connected');
+      useOfflineStore.getState().setOnline(true);
+
+      // Sync queued messages when reconnecting
+      if (this.userId) {
+        syncService.fullSync(this.userId).catch((error) => {
+          console.error('Failed to sync on reconnect:', error);
+        });
+      }
     });
 
     this.socket.on('disconnect', () => {

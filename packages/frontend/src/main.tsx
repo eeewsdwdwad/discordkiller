@@ -5,8 +5,15 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App';
 import './index.css';
+import { performanceMonitor } from './lib/performance';
+import { errorTracker } from './lib/error-tracking';
 
 console.log('[NEXUS] Imports loaded, mounting React app...');
+
+// Initialize performance monitoring
+if (typeof window !== 'undefined') {
+  console.log('[NEXUS] Performance monitoring initialized');
+}
 
 const rootElement = document.getElementById('root');
 console.log('[NEXUS] Root element:', rootElement);

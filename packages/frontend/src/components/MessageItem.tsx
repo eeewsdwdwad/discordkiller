@@ -5,6 +5,7 @@ import { CreateThreadModal } from './CreateThreadModal';
 import { ForwardModal } from './ForwardModal';
 import { EncryptionBadge } from './EncryptionBadge';
 import { VideoEmbed } from './VideoEmbed';
+import { MarkdownRenderer } from './MarkdownRenderer';
 
 interface MessageItemProps {
   message: {
@@ -104,9 +105,9 @@ export const MessageItem: React.FC<MessageItemProps> = ({
             </div>
           )}
 
-          <p className="text-gray-800 dark:text-gray-200 mt-1 break-words">
-            {message.content}
-          </p>
+          <div className="mt-1 break-words">
+            <MarkdownRenderer content={message.content} />
+          </div>
 
           {/* Video Embeds */}
           {message.embeds?.videos && message.embeds.videos.length > 0 && (

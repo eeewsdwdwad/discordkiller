@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useServerStore } from '../stores/serverStore';
 import { useChannelStore } from '../stores/channelStore';
-import { useAuthStore } from '../stores/authStore';
 
 export interface QuickSwitcherItem {
   id: string;
@@ -31,7 +30,6 @@ export const useQuickSwitcher = () => {
   const navigate = useNavigate();
   const { servers, currentServer, setCurrentServer } = useServerStore();
   const { channels, setCurrentChannel } = useChannelStore();
-  const { user } = useAuthStore();
 
   // Load recent items from localStorage
   useEffect(() => {

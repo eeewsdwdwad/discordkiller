@@ -5,6 +5,7 @@ import { AuthRequest } from '../../middleware/auth.js';
 import fs from 'fs/promises';
 import path from 'path';
 import { logger } from '../../utils/logger.js';
+import { processImage, isProcessableImage, cleanupProcessedImages } from '../../utils/image-processor.js';
 
 /**
  * Upload a file to a channel.
@@ -56,17 +57,46 @@ export const uploadFile = async (req: AuthRequest, res: Response) => {
       userId: req.user?.userId,
     });
 
+    // Process image if applicable
+    let imageProcessingResult;
+    let finalPath = req.file.path;
+    let finalSize = req.file.size;
+
+    if (isProcessableImage(req.file.mimetype)) {
+      try {
+        imageProcessingResult = await processImage(req.file.path, req.file.mimetype);
+
+        if (imageProcessingResult.isImage && imageProcessingResult.sizes?.original) {
+          // Use the processed original as the main file
+          finalPath = imageProcessingResult.sizes.original.path;
+          finalSize = imageProcessingResult.sizes.original.size;
+        }
+      } catch (error) {
+        logger.error('Failed to process image, using original', {
+          error,
+          filename: req.file.filename,
+        });
+        // Continue with original file if processing fails
+      }
+    }
+
     // Create file record
     const file = await prisma.file.create({
       data: {
         filename: req.file.filename,
         originalName: req.file.originalname,
         mimetype: req.file.mimetype,
-        size: req.file.size,
-        path: req.file.path,
+        size: finalSize,
+        path: finalPath,
         uploaderId: req.user!.userId,
         channelId: data.channelId,
         messageId: data.messageId || null,
+        isImage: imageProcessingResult?.isImage || false,
+        imageData: imageProcessingResult?.isImage ? {
+          metadata: imageProcessingResult.metadata,
+          sizes: imageProcessingResult.sizes,
+          webp: imageProcessingResult.webp,
+        } : null,
       },
       include: {
         uploader: {
@@ -84,7 +114,7 @@ export const uploadFile = async (req: AuthRequest, res: Response) => {
     // Clean up file if it was uploaded
     if (req.file) {
       try {
-        await fs.unlink(req.file.path);
+        await cleanupProcessedImages(req.file.path);
       } catch (unlinkError) {
         logger.error('Failed to clean up uploaded file', { error: unlinkError, path: req.file.path });
       }

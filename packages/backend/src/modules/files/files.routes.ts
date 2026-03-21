@@ -8,11 +8,12 @@ import {
 } from './files.controller.js';
 import { authenticate } from '../../middleware/auth.js';
 import { upload, handleMulterError } from '../../middleware/upload.js';
+import { createEndpointRateLimiter } from '../../middleware/advanced-rate-limit.js';
 
 const router = Router();
 
 // Upload file
-router.post('/upload', authenticate, upload.single('file'), handleMulterError, uploadFile);
+router.post('/upload', authenticate, createEndpointRateLimiter('fileUpload'), upload.single('file'), handleMulterError, uploadFile);
 
 // Download file
 router.get('/:id', authenticate, downloadFile);

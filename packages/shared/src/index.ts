@@ -18,8 +18,18 @@ export * from './validators/subscription';
 export * from './validators/bot';
 
 // File and Emoji validators (excluding constants to avoid duplicates)
-export { uploadFileSchema, type UploadFileInput } from './validators/file';
-export { uploadEmojiSchema, uploadStickerSchema, type UploadEmojiInput, type UploadStickerInput } from './validators/emoji';
+export { uploadFileSchema, type UploadFileInput, FILE_SIZE_LIMITS, ALLOWED_MIME_TYPES } from './validators/file';
+export {
+  uploadEmojiSchema,
+  uploadStickerSchema,
+  type UploadEmojiInput,
+  type UploadStickerInput,
+  EMOJI_SIZE_LIMITS,
+  EMOJI_MIME_TYPES,
+  STICKER_SIZE_LIMITS,
+  STICKER_MIME_TYPES,
+  EMOJI_LIMITS
+} from './validators/emoji';
 
 // Constants
 export * from './constants';

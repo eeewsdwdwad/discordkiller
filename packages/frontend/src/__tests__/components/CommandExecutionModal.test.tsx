@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { CommandExecutionModal } from '../CommandExecutionModal';
+import { CommandExecutionModal } from '../../components/CommandExecutionModal';
 import { BotCommand, CommandOptionType } from '@nexus/shared';
 import * as commandsApi from '../../lib/api/commands';
 
@@ -81,6 +81,7 @@ describe('CommandExecutionModal', () => {
   it('executes command with parameters', async () => {
     vi.mocked(commandsApi.executeCommand).mockResolvedValue({
       success: true,
+      interactionId: 'int1',
       message: 'Command executed',
     });
 

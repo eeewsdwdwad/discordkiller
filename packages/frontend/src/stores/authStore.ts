@@ -27,7 +27,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     if (user) {
       const token = localStorage.getItem('accessToken');
       if (token) {
-        socketService.connect(token);
+        socketService.connect(token, user.id);
       }
 
       // Initialize encryption for the user
@@ -47,7 +47,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     useUserStore.getState().setCurrentUser(user);
 
     // Connect to Socket.IO after login
-    socketService.connect(accessToken);
+    socketService.connect(accessToken, user.id);
 
     // Initialize encryption
     await encryptionService.initialize(user.id);
@@ -63,7 +63,7 @@ export const useAuthStore = create<AuthState>((set) => ({
     useUserStore.getState().setCurrentUser(user);
 
     // Connect to Socket.IO after registration
-    socketService.connect(accessToken);
+    socketService.connect(accessToken, user.id);
 
     // Initialize encryption
     await encryptionService.initialize(user.id);
@@ -96,7 +96,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       useUserStore.getState().setCurrentUser(response.data);
 
       // Connect to Socket.IO if authenticated
-      socketService.connect(token);
+      socketService.connect(token, response.data.id);
 
       // Initialize encryption
       await encryptionService.initialize(response.data.id);

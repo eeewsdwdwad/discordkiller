@@ -248,7 +248,7 @@ export const initializeSocketIO = (httpServer: HTTPServer) => {
         userId: socket.userId,
         channelId,
       });
-      console.log(`User ${socket.userId} left voice channel ${channelId}`);
+      logger.debug('User left voice channel', { userId: socket.userId, channelId });
     });
 
     // WebRTC Signaling with rate limiting
@@ -354,7 +354,7 @@ export const initializeSocketIO = (httpServer: HTTPServer) => {
 
     // Handle disconnect
     socket.on('disconnect', async () => {
-      console.log(`User disconnected: ${socket.userId}`);
+      logger.info('WebSocket user disconnected', { userId: socket.userId });
 
       // Track WebSocket disconnection
       websocketConnectionsActive.dec();

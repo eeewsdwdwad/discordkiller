@@ -1,5 +1,6 @@
 import { create } from 'zustand';
 import api from '../lib/api';
+import { cacheService } from '../lib/cacheService';
 
 interface Channel {
   id: string;
@@ -32,16 +33,29 @@ export const useChannelStore = create<ChannelState>((set, _get) => ({
     set({ isLoading: true });
     try {
       const response = await api.get(`/servers/${serverId}/channels`);
-      set({ channels: response.data, isLoading: false });
+      const channels = response.data;
+
+      await cacheService.cacheChannels(serverId, channels);
+
+      set({ channels, isLoading: false });
     } catch (error) {
-      set({ isLoading: false });
-      throw error;
+      console.log('[Channels] Failed to fetch from server, loading from cache');
+      try {
+        const cachedChannels = await cacheService.getCachedChannels(serverId);
+        set({ channels: cachedChannels, isLoading: false });
+      } catch (cacheError) {
+        set({ isLoading: false });
+        throw error;
+      }
     }
   },
 
   createChannel: async (serverId, data) => {
     const response = await api.post(`/servers/${serverId}/channels`, data);
     const newChannel = response.data;
+
+    await cacheService.cacheChannel(newChannel);
+
     set((state) => ({
       channels: [...state.channels, newChannel],
     }));
@@ -51,6 +65,9 @@ export const useChannelStore = create<ChannelState>((set, _get) => ({
   updateChannel: async (id, data) => {
     const response = await api.patch(`/channels/${id}`, data);
     const updatedChannel = response.data;
+
+    await cacheService.cacheChannel(updatedChannel);
+
     set((state) => ({
       channels: state.channels.map((c) => (c.id === id ? updatedChannel : c)),
       currentChannel: state.currentChannel?.id === id ? updatedChannel : state.currentChannel,
@@ -59,6 +76,9 @@ export const useChannelStore = create<ChannelState>((set, _get) => ({
 
   deleteChannel: async (id) => {
     await api.delete(`/channels/${id}`);
+
+    await cacheService.deleteCachedChannel(id);
+
     set((state) => ({
       channels: state.channels.filter((c) => c.id !== id),
       currentChannel: state.currentChannel?.id === id ? null : state.currentChannel,

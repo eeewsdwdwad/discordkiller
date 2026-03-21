@@ -25,6 +25,9 @@ import friendsRoutes from './modules/friends/friends.routes.js';
 import forumsRoutes from './modules/forums/forums.routes.js';
 import eventsRoutes from './modules/events/events.routes.js';
 import foldersRoutes from './modules/folders/folders.routes.js';
+import searchRoutes from './modules/search/search.routes.js';
+import activitiesRoutes from './modules/activities/activities.routes.js';
+import badgesRoutes from './modules/badges/badges.routes.js';
 import metricsRoutes from './routes/metrics.routes.js';
 import healthRoutes from './routes/health.routes.js';
 import { logger } from './utils/logger.js';
@@ -80,6 +83,7 @@ app.use('/api/', apiLimiter);
 
 // API routes
 app.use('/api/auth', authRoutes);
+app.use('/api/auth', oauthRoutes);
 app.use('/api/2fa', twofaRoutes);
 app.use('/api/users', usersRoutes);
 app.use('/api/servers', serversRoutes);
@@ -98,6 +102,9 @@ app.use('/api/friends', friendsRoutes);
 app.use('/api/forums', forumsRoutes);
 app.use('/api', eventsRoutes);
 app.use('/api/folders', foldersRoutes);
+app.use('/api/search', searchRoutes);
+app.use('/api/badges', badgesRoutes);
+app.use('/api', activitiesRoutes);
 
 // 404 handler
 app.use((req, res) => {

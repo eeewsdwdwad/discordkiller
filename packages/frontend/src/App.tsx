@@ -11,6 +11,8 @@ import { ServerDiscoveryPage } from './pages/ServerDiscoveryPage';
 import FriendsPage from './pages/FriendsPage';
 import { EventsPage } from './pages/EventsPage';
 import { EventDetailPage } from './pages/EventDetailPage';
+import SubscriptionPage from './pages/SubscriptionPage';
+import SubscriptionSuccessPage from './pages/SubscriptionSuccessPage';
 
 function App() {
   const { user, isLoading, checkAuth } = useAuthStore();
@@ -39,6 +41,14 @@ function App() {
       <Route
         path="/register"
         element={user ? <Navigate to="/" replace /> : <RegisterPage />}
+      />
+      <Route
+        path="/subscription"
+        element={user ? <SubscriptionPage /> : <Navigate to="/login" replace />}
+      />
+      <Route
+        path="/subscription/success"
+        element={user ? <SubscriptionSuccessPage /> : <Navigate to="/login" replace />}
       />
       <Route
         path="/profiles"

@@ -30,6 +30,7 @@ model User {
   ownedServers  Server[]       @relation("ServerOwner")
   messages      Message[]
   voiceSessions VoiceSession[]
+  TwoFactorAuth TwoFactorAuth?
 
   @@map("users")
 }
@@ -42,11 +43,12 @@ model Server {
   createdAt DateTime @default(now()) @map("created_at")
   updatedAt DateTime @updatedAt @map("updated_at")
 
-  owner   User           @relation("ServerOwner", fields: [ownerId], references: [id], onDelete: Cascade)
-  members ServerMember[]
-  channels Channel[]
-  invites  Invite[]
-  roles    Role[]
+  owner        User           @relation("ServerOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  members      ServerMember[]
+  channels     Channel[]
+  invites      Invite[]
+  roles        Role[]
+  ServerMetric ServerMetric[]
 
   @@map("servers")
 }
@@ -165,12 +167,12 @@ enum CanvasNoiseMode {
 }
 
 model ProfileGroup {
-  id        String    @id @default(uuid())
+  id        String   @id @default(uuid())
   name      String
-  color     String    @default("#3B82F6")
-  userId    String    @map("user_id")
-  createdAt DateTime  @default(now()) @map("created_at")
-  updatedAt DateTime  @updatedAt @map("updated_at")
+  color     String   @default("#3B82F6")
+  userId    String   @map("user_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
   profiles Profile[]
 
@@ -178,19 +180,19 @@ model ProfileGroup {
 }
 
 model Profile {
-  id            String        @id @default(uuid())
-  name          String
-  notes         String?       @db.Text
-  status        ProfileStatus @default(ACTIVE)
-  groupId       String?       @map("group_id")
-  userId        String        @map("user_id")
-  platformPreset String?      @map("platform_preset")
-  proxyId       String?       @map("proxy_id")
-  startupUrls   String[]      @default([]) @map("startup_urls")
-  lastUsed      DateTime?     @map("last_used")
-  useCount      Int           @default(0) @map("use_count")
-  createdAt     DateTime      @default(now()) @map("created_at")
-  updatedAt     DateTime      @updatedAt @map("updated_at")
+  id             String        @id @default(uuid())
+  name           String
+  notes          String?       @db.Text
+  status         ProfileStatus @default(ACTIVE)
+  groupId        String?       @map("group_id")
+  userId         String        @map("user_id")
+  platformPreset String?       @map("platform_preset")
+  proxyId        String?       @map("proxy_id")
+  startupUrls    String[]      @default([]) @map("startup_urls")
+  lastUsed       DateTime?     @map("last_used")
+  useCount       Int           @default(0) @map("use_count")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
 
   group       ProfileGroup? @relation(fields: [groupId], references: [id], onDelete: SetNull)
   fingerprint Fingerprint?
@@ -204,78 +206,78 @@ model Profile {
 }
 
 model Fingerprint {
-  id        String   @id @default(uuid())
-  profileId String   @unique @map("profile_id")
+  id        String @id @default(uuid())
+  profileId String @unique @map("profile_id")
 
   // Navigator properties
-  userAgent           String  @map("user_agent")
+  userAgent           String   @map("user_agent")
   platform            String
   language            String
   languages           String[]
-  hardwareConcurrency Int     @map("hardware_concurrency")
-  deviceMemory        Int     @map("device_memory")
-  maxTouchPoints      Int     @default(0) @map("max_touch_points")
-  vendor              String  @default("Google Inc.")
+  hardwareConcurrency Int      @map("hardware_concurrency")
+  deviceMemory        Int      @map("device_memory")
+  maxTouchPoints      Int      @default(0) @map("max_touch_points")
+  vendor              String   @default("Google Inc.")
 
   // Screen properties
-  screenWidth       Int    @map("screen_width")
-  screenHeight      Int    @map("screen_height")
-  availWidth        Int    @map("avail_width")
-  availHeight       Int    @map("avail_height")
-  colorDepth        Int    @map("color_depth")
-  pixelDepth        Int    @map("pixel_depth")
-  pixelRatio        Float  @map("pixel_ratio")
+  screenWidth  Int   @map("screen_width")
+  screenHeight Int   @map("screen_height")
+  availWidth   Int   @map("avail_width")
+  availHeight  Int   @map("avail_height")
+  colorDepth   Int   @map("color_depth")
+  pixelDepth   Int   @map("pixel_depth")
+  pixelRatio   Float @map("pixel_ratio")
 
   // WebGL
-  webglVendor       String @map("webgl_vendor")
-  webglRenderer     String @map("webgl_renderer")
-  webglUnmasked     Boolean @default(true) @map("webgl_unmasked")
+  webglVendor   String  @map("webgl_vendor")
+  webglRenderer String  @map("webgl_renderer")
+  webglUnmasked Boolean @default(true) @map("webgl_unmasked")
 
   // Canvas
-  canvasNoise       CanvasNoiseMode @default(MEDIUM) @map("canvas_noise")
+  canvasNoise CanvasNoiseMode @default(MEDIUM) @map("canvas_noise")
 
   // Audio
-  audioNoise        Boolean @default(true) @map("audio_noise")
+  audioNoise Boolean @default(true) @map("audio_noise")
 
   // Fonts
-  fonts             String[] @default([])
+  fonts String[] @default([])
 
   // Timezone & Geolocation
-  timezone          String
-  timezoneOffset    Int    @map("timezone_offset")
-  geolocationLat    Float? @map("geolocation_lat")
-  geolocationLon    Float? @map("geolocation_lon")
+  timezone            String
+  timezoneOffset      Int    @map("timezone_offset")
+  geolocationLat      Float? @map("geolocation_lat")
+  geolocationLon      Float? @map("geolocation_lon")
   geolocationAccuracy Float? @default(100) @map("geolocation_accuracy")
 
   // Media devices
-  mediaDevices      Json   @default("{}") @map("media_devices")
+  mediaDevices Json @default("{}") @map("media_devices")
 
   // WebRTC
-  webrtcEnabled     Boolean @default(true) @map("webrtc_enabled")
-  webrtcPublicIp    String? @map("webrtc_public_ip")
-  webrtcLocalIps    String[] @default([]) @map("webrtc_local_ips")
+  webrtcEnabled  Boolean  @default(true) @map("webrtc_enabled")
+  webrtcPublicIp String?  @map("webrtc_public_ip")
+  webrtcLocalIps String[] @default([]) @map("webrtc_local_ips")
 
   // Battery
-  batteryEnabled    Boolean @default(true) @map("battery_enabled")
-  batteryLevel      Float?  @default(0.95) @map("battery_level")
-  batteryCharging   Boolean @default(true) @map("battery_charging")
+  batteryEnabled  Boolean @default(true) @map("battery_enabled")
+  batteryLevel    Float?  @default(0.95) @map("battery_level")
+  batteryCharging Boolean @default(true) @map("battery_charging")
 
   // Connection
-  connectionType    String  @default("4g") @map("connection_type")
+  connectionType     String @default("4g") @map("connection_type")
   connectionDownlink Float  @default(10) @map("connection_downlink")
-  connectionRtt     Int     @default(50) @map("connection_rtt")
+  connectionRtt      Int    @default(50) @map("connection_rtt")
 
   // Plugins
-  plugins           Json    @default("[]") @map("plugins")
+  plugins Json @default("[]") @map("plugins")
 
   // Do Not Track
-  doNotTrack        String? @default("1") @map("do_not_track")
+  doNotTrack String? @default("1") @map("do_not_track")
 
   // Client rects
-  clientRectsNoise  Boolean @default(true) @map("client_rects_noise")
+  clientRectsNoise Boolean @default(true) @map("client_rects_noise")
 
-  createdAt         DateTime @default(now()) @map("created_at")
-  updatedAt         DateTime @updatedAt @map("updated_at")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
 
   profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
 
@@ -296,17 +298,17 @@ model ProfileTag {
 }
 
 model Cookie {
-  id        String   @id @default(uuid())
-  profileId String   @map("profile_id")
+  id        String    @id @default(uuid())
+  profileId String    @map("profile_id")
   name      String
-  value     String   @db.Text
+  value     String    @db.Text
   domain    String
-  path      String   @default("/")
+  path      String    @default("/")
   expires   DateTime?
-  httpOnly  Boolean  @default(false) @map("http_only")
-  secure    Boolean  @default(false)
-  sameSite  String?  @map("same_site")
-  createdAt DateTime @default(now()) @map("created_at")
+  httpOnly  Boolean   @default(false) @map("http_only")
+  secure    Boolean   @default(false)
+  sameSite  String?   @map("same_site")
+  createdAt DateTime  @default(now()) @map("created_at")
 
   profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
 
@@ -346,4 +348,20 @@ model ServerMetric {
   @@unique([serverId, date])
   @@index([serverId])
   @@map("server_metrics")
+}
+
+// Two-Factor Authentication
+
+model TwoFactorAuth {
+  id          String   @id @default(uuid())
+  userId      String   @unique @map("user_id")
+  secret      String // Encrypted TOTP secret
+  enabled     Boolean  @default(false)
+  backupCodes String[] @map("backup_codes") // Hashed backup codes
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("two_factor_auth")
 }

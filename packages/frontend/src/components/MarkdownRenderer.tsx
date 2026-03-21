@@ -37,7 +37,6 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
           ),
           // Custom code block rendering
           code: ({ node, className, children, ...props }: any) => {
-            const match = /language-(\w+)/.exec(className || '');
             const isInline = !className;
             return isInline ? (
               <code
