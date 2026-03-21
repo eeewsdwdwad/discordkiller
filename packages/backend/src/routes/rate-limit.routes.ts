@@ -1,4 +1,4 @@
-import { Router, Request, Response } from 'express';
+import { Router } from 'express';
 import { authenticate } from '../middleware/auth.js';
 import {
   getRateLimitStats,
@@ -14,7 +14,7 @@ const router = Router();
  * GET /api/rate-limits/me
  * Get current user's rate limit status
  */
-router.get('/me', authenticate, async (req: Request, res: Response) => {
+router.get('/me', authenticate, async (req, res) => {
   try {
     const userId = (req as any).user?.userId || (req as any).user?.id;
     const tier = getUserTier(req);
@@ -36,7 +36,7 @@ router.get('/me', authenticate, async (req: Request, res: Response) => {
  * DELETE /api/rate-limits/users/:userId
  * Clear rate limits for a specific user (admin only)
  */
-router.delete('/users/:userId', authenticate, async (req: Request, res: Response) => {
+router.delete('/users/:userId', authenticate, async (req, res) => {
   try {
     const currentUser = (req as any).user;
 
@@ -64,7 +64,7 @@ router.delete('/users/:userId', authenticate, async (req: Request, res: Response
  * GET /api/rate-limits/config
  * Get rate limit configuration
  */
-router.get('/config', (req: Request, res: Response) => {
+router.get('/config', (req, res) => {
   res.json({
     tiers: RATE_LIMIT_CONFIG.tiers,
     endpoints: RATE_LIMIT_CONFIG.endpoints,

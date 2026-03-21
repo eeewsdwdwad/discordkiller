@@ -100,6 +100,7 @@ model Channel {
   server        Server         @relation(fields: [serverId], references: [id], onDelete: Cascade)
   messages      Message[]
   voiceSessions VoiceSession[]
+  webhooks      Webhook[]
 
   @@map("channels")
 }
@@ -613,3 +614,66 @@ model UserBadge {
 
 model DirectMessage {
   id         String    @id @default(uuid())
+
+// Bot API Models
+
+model Bot {
+  id            String   @id @default(uuid())
+  name          String
+  description   String?  @db.Text
+  ownerId       String   @map("owner_id")
+  token         String   @unique
+  publicKey     String   @map("public_key")
+  verified      Boolean  @default(false)
+  avatar        String?
+  createdAt     DateTime @default(now()) @map("created_at")
+  updatedAt     DateTime @updatedAt @map("updated_at")
+
+  owner         User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  commands      BotCommand[]
+  installations BotInstallation[]
+
+  @@map("bots")
+}
+
+model BotCommand {
+  id          String @id @default(uuid())
+  botId       String @map("bot_id")
+  name        String
+  description String
+  options     Json?
+
+  bot Bot @relation(fields: [botId], references: [id], onDelete: Cascade)
+
+  @@unique([botId, name])
+  @@map("bot_commands")
+}
+
+model BotInstallation {
+  id          String   @id @default(uuid())
+  botId       String   @map("bot_id")
+  serverId    String   @map("server_id")
+  permissions Int      @default(0)
+  installedAt DateTime @default(now()) @map("installed_at")
+
+  bot    Bot    @relation(fields: [botId], references: [id], onDelete: Cascade)
+  server Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
+
+  @@unique([botId, serverId])
+  @@map("bot_installations")
+}
+
+model Webhook {
+  id        String   @id @default(uuid())
+  serverId  String   @map("server_id")
+  channelId String   @map("channel_id")
+  name      String
+  token     String   @unique
+  avatar    String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  server  Server  @relation(fields: [serverId], references: [id], onDelete: Cascade)
+  channel Channel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+
+  @@map("webhooks")
+}
