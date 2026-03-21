@@ -1,4 +1,4 @@
-import { api } from './client';
+import api from '../api';
 import { Event, EventRSVP, CreateEventData, UpdateEventData, RSVPStatus } from '../../types/event';
 
 export const eventsApi = {
