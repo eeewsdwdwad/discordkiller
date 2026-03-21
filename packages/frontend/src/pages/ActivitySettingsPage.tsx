@@ -5,7 +5,7 @@ import { SpotifyConnection } from '../components/activity/SpotifyConnection';
 import { ActivityHistory } from '../components/activity/ActivityHistory';
 import { UserActivity } from '../components/activity/UserActivity';
 import { useAuthStore } from '../stores/authStore';
-import { api } from '../lib/api';
+import api from '../lib/api';
 
 export function ActivitySettingsPage() {
   const [showSetActivity, setShowSetActivity] = useState(false);

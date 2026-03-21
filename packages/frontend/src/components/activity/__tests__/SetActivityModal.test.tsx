@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { SetActivityModal } from '../SetActivityModal';
-import { api } from '../../../lib/api';
+import api from '../../../lib/api';
 
 vi.mock('../../../lib/api');
 
