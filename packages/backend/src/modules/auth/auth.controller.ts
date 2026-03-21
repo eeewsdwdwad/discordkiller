@@ -3,8 +3,32 @@ import { registerSchema, loginSchema } from '@nexus/shared';
 import prisma from '../../config/database.js';
 import { hashPassword, comparePassword } from '../../utils/password.js';
 import { generateAccessToken, generateRefreshToken } from '../../utils/jwt.js';
+import { verifyRefreshToken } from '../../utils/jwt.js';
 import { AuthRequest } from '../../middleware/auth.js';
 
+/**
+ * Register a new user account.
+ *
+ * @route POST /api/auth/register
+ * @param req - Express request object containing email, username, and password
+ * @param res - Express response object
+ * @returns User object with access and refresh tokens
+ *
+ * @example
+ * Request body:
+ * {
+ *   "email": "user@example.com",
+ *   "username": "johndoe",
+ *   "password": "securepass123"
+ * }
+ *
+ * Response (201):
+ * {
+ *   "user": { "id": "uuid", "email": "...", "username": "..." },
+ *   "accessToken": "jwt_token",
+ *   "refreshToken": "jwt_token"
+ * }
+ */
 export const register = async (req: Request, res: Response) => {
   try {
     const data = registerSchema.parse(req.body);
@@ -65,6 +89,28 @@ export const register = async (req: Request, res: Response) => {
   }
 };
 
+/**
+ * Authenticate an existing user.
+ *
+ * @route POST /api/auth/login
+ * @param req - Express request object containing email and password
+ * @param res - Express response object
+ * @returns User object with access and refresh tokens
+ *
+ * @example
+ * Request body:
+ * {
+ *   "email": "user@example.com",
+ *   "password": "securepass123"
+ * }
+ *
+ * Response (200):
+ * {
+ *   "user": { "id": "uuid", "email": "...", "username": "..." },
+ *   "accessToken": "jwt_token",
+ *   "refreshToken": "jwt_token"
+ * }
+ */
 export const login = async (req: Request, res: Response) => {
   try {
     const data = loginSchema.parse(req.body);
@@ -111,6 +157,25 @@ export const login = async (req: Request, res: Response) => {
   }
 };
 
+/**
+ * Get current authenticated user's profile.
+ *
+ * @route GET /api/auth/me
+ * @param req - Authenticated request object
+ * @param res - Express response object
+ * @returns Current user's profile information
+ * @requires Authentication via Bearer token
+ *
+ * @example
+ * Response (200):
+ * {
+ *   "id": "uuid",
+ *   "email": "user@example.com",
+ *   "username": "johndoe",
+ *   "avatar": "url",
+ *   "status": "ONLINE"
+ * }
+ */
 export const getMe = async (req: AuthRequest, res: Response) => {
   try {
     const user = await prisma.user.findUnique({
@@ -139,6 +204,25 @@ export const getMe = async (req: AuthRequest, res: Response) => {
   }
 };
 
+/**
+ * Refresh an expired access token using a valid refresh token.
+ *
+ * @route POST /api/auth/refresh
+ * @param req - Express request object containing refresh token
+ * @param res - Express response object
+ * @returns New access token
+ *
+ * @example
+ * Request body:
+ * {
+ *   "refreshToken": "jwt_refresh_token"
+ * }
+ *
+ * Response (200):
+ * {
+ *   "accessToken": "new_jwt_token"
+ * }
+ */
 export const refreshToken = async (req: Request, res: Response) => {
   try {
     const { refreshToken } = req.body;

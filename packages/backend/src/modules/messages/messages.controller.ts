@@ -1,6 +1,5 @@
 import { Response } from 'express';
-import { updateMessageSchema } from '@nexus/shared';
-import { createMessageSchema } from '@nexus/shared';
+import { createMessageSchema, updateMessageSchema } from '@nexus/shared';
 import prisma from '../../config/database.js';
 import { AuthRequest } from '../../middleware/auth.js';
 
@@ -170,12 +169,14 @@ export const updateMessage = async (req: AuthRequest, res: Response) => {
     io.to(`channel:${message.channelId}`).emit('message:update', updatedMessage);
 
     res.json(updatedMessage);
-  } catch (error) {
+  } catch (error: any) {
+    if (error.name === 'ZodError') {
+      return res.status(400).json({ error: error.errors[0].message });
+    }
     console.error('Update message error:', error);
     res.status(500).json({ error: 'Failed to update message' });
   }
 };
-
 
 export const deleteMessage = async (req: AuthRequest, res: Response) => {
   try {

@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
 export const createMessageSchema = z.object({
+  channelId: z.string().uuid('Invalid channel ID'),
   content: z
     .string()
     .min(1, 'Message cannot be empty')

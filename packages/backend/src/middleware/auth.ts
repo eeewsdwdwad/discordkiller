@@ -1,6 +1,9 @@
 import { Request, Response, NextFunction } from 'express';
 import { verifyAccessToken } from '../utils/jwt.js';
 
+/**
+ * Extended Express Request interface with authenticated user information.
+ */
 export interface AuthRequest extends Request {
   user?: {
     userId: string;
@@ -8,6 +11,29 @@ export interface AuthRequest extends Request {
   };
 }
 
+/**
+ * Authentication middleware that verifies JWT access tokens.
+ * Extracts the token from the Authorization header and validates it.
+ *
+ * @param req - Express request object
+ * @param res - Express response object
+ * @param next - Express next function
+ *
+ * @example
+ * // Protect a route with authentication
+ * router.get('/protected', authenticate, (req: AuthRequest, res) => {
+ *   const userId = req.user!.userId;
+ *   // Handle authenticated request
+ * });
+ *
+ * @example
+ * // Client request with token
+ * fetch('/api/protected', {
+ *   headers: {
+ *     'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...'
+ *   }
+ * });
+ */
 export const authenticate = (
   req: AuthRequest,
   res: Response,
