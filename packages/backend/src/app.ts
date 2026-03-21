@@ -35,6 +35,7 @@ import badgesRoutes from './modules/badges/badges.routes.js';
 import dmsRoutes from './modules/dms/dms.routes.js';
 import pinsRoutes from './modules/pins/pins.routes.js';
 import templatesRoutes from './modules/templates/templates.routes.js';
+import videosRoutes from './modules/videos/videos.routes.js';
 import queryMetricsRoutes from './routes/metrics.routes.js';
 import healthRoutes from './routes/health.routes.js';
 import { logger } from './utils/logger.js';
