@@ -7,8 +7,9 @@ import { getChannelCommands } from '../lib/api/commands';
 import { FilePreviewList } from './FilePreviewList';
 import { SlashCommandPicker } from './SlashCommandPicker';
 import { CommandExecutionModal } from './CommandExecutionModal';
+import { GifPicker } from './GifPicker';
 import { encryptionService } from '../lib/encryption';
-import { Shield, AlertCircle } from 'lucide-react';
+import { Shield, AlertCircle, Smile } from 'lucide-react';
 import { BotCommand, FILE_SIZE_LIMITS } from '@nexus/shared';
 import api from '../lib/api';
 import { MarkdownEditor } from './MarkdownEditor';
@@ -38,6 +39,7 @@ export function MessageInput({ channelId, initialFiles = [], onFilesClear }: Mes
   const [selectedCommand, setSelectedCommand] = useState<BotCommand | null>(null);
   const [slowmodeRemaining, setSlowmodeRemaining] = useState(0);
   const [uploadError, setUploadError] = useState<string | null>(null);
+  const [showGifPicker, setShowGifPicker] = useState(false);
   const { sendMessage } = useMessageStore();
   const { currentChannel } = useChannelStore();
   const typingTimeoutRef = useRef<NodeJS.Timeout>();
@@ -292,6 +294,36 @@ export function MessageInput({ channelId, initialFiles = [], onFilesClear }: Mes
     }
   };
 
+  const handleGifSelect = async (gifUrl: string) => {
+    setShowGifPicker(false);
+
+    if (slowmodeRemaining > 0) {
+      setUploadError(`Slowmode active. Please wait ${slowmodeRemaining} seconds.`);
+      return;
+    }
+
+    try {
+      setIsUploading(true);
+      setUploadError(null);
+
+      // Send GIF URL as message content
+      await sendMessage(channelId, gifUrl, false);
+
+      if ((currentChannel as any)?.slowmode) {
+        setSlowmodeRemaining((currentChannel as any).slowmode);
+      }
+    } catch (error: any) {
+      if (error.response?.status === 429) {
+        setSlowmodeRemaining(error.response.data.remainingSeconds || 0);
+        setUploadError(`Slowmode active. Please wait ${error.response.data.remainingSeconds} seconds.`);
+      } else {
+        setUploadError(error.response?.data?.error || 'Failed to send GIF');
+      }
+    } finally {
+      setIsUploading(false);
+    }
+  };
+
   return (
     <div className="p-4 bg-gray-800 border-t border-gray-700">
       {isE2EEnabled && (
@@ -342,6 +374,13 @@ export function MessageInput({ channelId, initialFiles = [], onFilesClear }: Mes
         />
       )}
 
+      {showGifPicker && (
+        <GifPicker
+          onSelect={handleGifSelect}
+          onClose={() => setShowGifPicker(false)}
+        />
+      )}
+
       <form onSubmit={handleSubmit} className="flex flex-col gap-2">
         <div className="flex items-start gap-2">
           <input
@@ -358,10 +397,22 @@ export function MessageInput({ channelId, initialFiles = [], onFilesClear }: Mes
             disabled={isUploading}
             className="p-3 text-gray-400 hover:text-white transition-colors disabled:opacity-50 mt-1"
             title="Attach files (or paste/drag & drop)"
+            aria-label="Attach files"
           >
             <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
             </svg>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowGifPicker(true)}
+            disabled={isUploading}
+            className="p-3 text-gray-400 hover:text-white transition-colors disabled:opacity-50 mt-1"
+            title="Send GIF"
+            aria-label="Send GIF"
+          >
+            <Smile className="w-6 h-6" />
           </button>
 
           <div className="flex-1">
