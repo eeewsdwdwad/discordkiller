@@ -1,4 +1,4 @@
-import { onCLS, onFID, onLCP, onFCP, onTTFB, Metric } from 'web-vitals';
+import { onCLS, onINP, onLCP, onFCP, onTTFB, Metric } from 'web-vitals';
 
 export interface PerformanceMetric {
   name: string;
@@ -34,7 +34,7 @@ class PerformanceMonitor {
   private initWebVitals() {
     // Track Core Web Vitals
     onCLS(this.handleMetric.bind(this));
-    onFID(this.handleMetric.bind(this));
+    onINP(this.handleMetric.bind(this));
     onLCP(this.handleMetric.bind(this));
     onFCP(this.handleMetric.bind(this));
     onTTFB(this.handleMetric.bind(this));
