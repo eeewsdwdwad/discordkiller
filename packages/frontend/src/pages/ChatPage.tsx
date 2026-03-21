@@ -33,7 +33,6 @@ export function ChatPage() {
   const { currentVoiceChannel, leaveVoiceChannel, toggleMute, toggleDeafen } = useVoiceStore();
   const { markAllAsRead } = useNotificationStore();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
-  const [isQuickSwitcherOpen, setIsQuickSwitcherOpen] = useState(false);
   const [isShortcutsHelpOpen, setIsShortcutsHelpOpen] = useState(false);
 
   // Initialize event socket handlers

@@ -73,9 +73,13 @@ export class SessionManager {
       new TextEncoder().encode(message).buffer
     );
 
+    if (!ciphertext.body) {
+      throw new Error('Encryption failed: no ciphertext body');
+    }
+
     return {
       type: ciphertext.type,
-      body: this.arrayBufferToBase64(ciphertext.body as ArrayBuffer),
+      body: this.arrayBufferToBase64(ciphertext.body as unknown as ArrayBuffer),
     };
   }
 
