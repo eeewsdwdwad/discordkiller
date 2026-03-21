@@ -6,14 +6,33 @@ import {
   updateServer,
   deleteServer,
 } from './servers.controller.js';
+import {
+  createInvite,
+  joinServer,
+  getServerMembers,
+  removeMember,
+  leaveServer,
+  updateMemberRole,
+} from './members.controller.js';
 import { authenticate } from '../../middleware/auth.js';
 
 const router = Router();
 
+// Server routes
 router.post('/', authenticate, createServer);
 router.get('/', authenticate, getUserServers);
 router.get('/:id', authenticate, getServerById);
 router.patch('/:id', authenticate, updateServer);
 router.delete('/:id', authenticate, deleteServer);
+
+// Invite routes
+router.post('/:id/invites', authenticate, createInvite);
+router.post('/join', authenticate, joinServer);
+
+// Member routes
+router.get('/:id/members', authenticate, getServerMembers);
+router.delete('/:id/members/:userId', authenticate, removeMember);
+router.post('/:id/leave', authenticate, leaveServer);
+router.patch('/:id/members/:userId', authenticate, updateMemberRole);
 
 export default router;

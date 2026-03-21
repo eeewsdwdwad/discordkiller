@@ -7,6 +7,7 @@ export * from './types/channel';
 export * from './validators/auth';
 export * from './validators/user';
 export * from './validators/server';
+export * from './validators/invite';
 export * from './validators/channel';
 export * from './validators/message';
 
