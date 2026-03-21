@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useMessageStore } from '../stores/messageStore';
 import { useAuthStore } from '../stores/authStore';
 import { UserAvatar } from './UserAvatar';
+import { ContextMenu } from './ContextMenu';
 
 interface MessageListProps {
   channelId: string;
@@ -13,6 +14,13 @@ export function MessageList({ channelId }: MessageListProps) {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editContent, setEditContent] = useState('');
+  const [contextMenu, setContextMenu] = useState<{
+    x: number;
+    y: number;
+    messageId: string;
+    content: string;
+    isOwn: boolean;
+  } | null>(null);
 
   const channelMessages = messages[channelId] || [];
 
@@ -53,6 +61,25 @@ export function MessageList({ channelId }: MessageListProps) {
     } catch (error) {
       console.error('Failed to delete message:', error);
     }
+  };
+
+  const handleContextMenu = (e: React.MouseEvent, messageId: string, content: string, userId: string) => {
+    e.preventDefault();
+    setContextMenu({
+      x: e.clientX,
+      y: e.clientY,
+      messageId,
+      content,
+      isOwn: userId === user?.id,
+    });
+  };
+
+  const copyMessage = (content: string) => {
+    navigator.clipboard.writeText(content);
+  };
+
+  const copyMessageId = (messageId: string) => {
+    navigator.clipboard.writeText(messageId);
   };
 
   const formatTime = (date: Date) => {
@@ -98,15 +125,17 @@ export function MessageList({ channelId }: MessageListProps) {
   }
 
   return (
-    <div className="flex-1 overflow-y-auto p-4">
-      {channelMessages.map((message, index) => {
-        const showHeader = shouldShowHeader(index);
+    <>
+      <div className="flex-1 overflow-y-auto p-4">
+        {channelMessages.map((message, index) => {
+          const showHeader = shouldShowHeader(index);
 
-        return (
-          <div
-            key={message.id}
-            className={`flex gap-3 hover:bg-gray-800/50 px-4 py-0.5 group relative ${showHeader ? 'mt-4' : ''}`}
-          >
+          return (
+            <div
+              key={message.id}
+              className={`flex gap-3 hover:bg-gray-800/50 px-4 py-0.5 group relative ${showHeader ? 'mt-4' : ''}`}
+              onContextMenu={(e) => handleContextMenu(e, message.id, message.content, message.userId)}
+            >
             {showHeader ? (
               <>
                 <UserAvatar
@@ -245,5 +274,49 @@ export function MessageList({ channelId }: MessageListProps) {
       })}
       <div ref={messagesEndRef} />
     </div>
+
+    {contextMenu && (
+      <ContextMenu
+        x={contextMenu.x}
+        y={contextMenu.y}
+        onClose={() => setContextMenu(null)}
+        items={[
+          {
+            label: 'Copy Message',
+            icon: '📋',
+            onClick: () => copyMessage(contextMenu.content),
+          },
+          ...(contextMenu.isOwn
+            ? [
+                {
+                  label: 'Edit Message',
+                  icon: '✏️',
+                  onClick: () => {
+                    setEditingId(contextMenu.messageId);
+                    setEditContent(contextMenu.content);
+                  },
+                },
+              ]
+            : []),
+          {
+            label: 'Copy Message ID',
+            icon: '🆔',
+            onClick: () => copyMessageId(contextMenu.messageId),
+          },
+          { separator: true } as any,
+          ...(contextMenu.isOwn
+            ? [
+                {
+                  label: 'Delete Message',
+                  icon: '🗑️',
+                  danger: true,
+                  onClick: () => handleDelete(contextMenu.messageId),
+                },
+              ]
+            : []),
+        ]}
+      />
+    )}
+  </>
   );
 }
