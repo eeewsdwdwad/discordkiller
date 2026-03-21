@@ -16,7 +16,7 @@ export function useEncryption() {
       setError(null);
 
       try {
-        await encryptionService.initialize(user.id);
+        await encryptionService.initialize();
         setIsInitialized(true);
       } catch (err) {
         console.error('Failed to initialize encryption:', err);

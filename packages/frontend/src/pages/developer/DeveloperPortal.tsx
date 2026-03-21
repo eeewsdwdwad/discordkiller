@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react';
 import { Plus, Bot, Settings, Trash2, Copy } from 'lucide-react';
-import { useAuthStore } from '../../stores/authStore';
 
 interface BotData {
   id: string;

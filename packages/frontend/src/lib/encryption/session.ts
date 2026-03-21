@@ -82,7 +82,7 @@ export class SessionManager {
   async decryptMessage(
     senderId: string,
     senderDeviceId: string,
-    messageType: number,
+    _messageType: number,
     body: string
   ): Promise<string> {
     const address = new SignalProtocolAddress(senderId, parseInt(senderDeviceId));

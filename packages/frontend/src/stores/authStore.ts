@@ -32,7 +32,7 @@ export const useAuthStore = create<AuthState>((set) => ({
       }
 
       // Initialize encryption for the user
-      encryptionService.initialize(user.id).catch((error) => {
+      encryptionService.initialize().catch((error) => {
         console.error('Failed to initialize encryption:', error);
       });
     }
