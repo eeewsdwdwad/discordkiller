@@ -27,10 +27,10 @@ export const uploadFile = async (channelId: string, file: File, messageId?: stri
     formData.append('messageId', messageId);
   }
 
-  // Remove Content-Type header to let browser set it with boundary
+  // Don't set Content-Type - let browser set it with correct boundary
   const response = await api.post('/files/upload', formData, {
     headers: {
-      'Content-Type': 'multipart/form-data',
+      'Content-Type': undefined, // Remove default Content-Type to let browser set multipart boundary
     },
   });
   return response.data;
