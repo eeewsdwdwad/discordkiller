@@ -585,3 +585,36 @@ model OAuthAccount {
   @@index([userId])
   @@map("oauth_accounts")
 }
+
+// Badges System
+
+model Badge {
+  id          String      @id @default(uuid())
+  name        String
+  description String
+  icon        String
+  type        BadgeType
+  createdAt   DateTime    @default(now()) @map("created_at")
+  users       UserBadge[]
+
+  @@map("badges")
+}
+
+model UserBadge {
+  id       String   @id @default(uuid())
+  userId   String   @map("user_id")
+  badgeId  String   @map("badge_id")
+  earnedAt DateTime @default(now()) @map("earned_at")
+
+  user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  badge Badge @relation(fields: [badgeId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, badgeId])
+  @@map("user_badges")
+}
+
+enum BadgeType {
+  PLATFORM
+  ACHIEVEMENT
+  SERVER
+}
