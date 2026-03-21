@@ -593,40 +593,4 @@ model ForumVote {
 
 // Server Analytics and Insights
 
-model ServerMetric {
-  id            String   @id @default(uuid())
-  serverId      String   @map("server_id")
-  date          DateTime
-  memberCount   Int      @map("member_count")
-  activeMembers Int      @map("active_members")
-  messageCount  Int      @map("message_count")
-  voiceMinutes  Int      @map("voice_minutes")
-  newMembers    Int      @map("new_members")
-  leftMembers   Int      @map("left_members")
-
-  server Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
-
-  @@unique([serverId, date])
-  @@index([serverId])
-  @@map("server_metrics")
-}
-
 // Server Analytics and Insights
-
-model ServerMetric {
-  id            String   @id @default(uuid())
-  serverId      String   @map("server_id")
-  date          DateTime
-  memberCount   Int      @map("member_count")
-  activeMembers Int      @map("active_members")
-  messageCount  Int      @map("message_count")
-  voiceMinutes  Int      @map("voice_minutes")
-  newMembers    Int      @map("new_members")
-  leftMembers   Int      @map("left_members")
-
-  server Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
-
-  @@unique([serverId, date])
-  @@index([serverId])
-  @@map("server_metrics")
-}
