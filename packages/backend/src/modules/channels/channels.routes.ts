@@ -9,10 +9,10 @@ import { authenticate } from '../../middleware/auth.js';
 
 const router = Router();
 
-// Channel routes
-router.post('/servers/:serverId/channels', authenticate, createChannel);
-router.get('/servers/:serverId/channels', authenticate, getServerChannels);
-router.patch('/:id', authenticate, updateChannel);
-router.delete('/:id', authenticate, deleteChannel);
+// Channel routes (mounted at /api/servers in app.ts)
+router.post('/:serverId/channels', authenticate, createChannel);
+router.get('/:serverId/channels', authenticate, getServerChannels);
+router.patch('/channels/:id', authenticate, updateChannel);
+router.delete('/channels/:id', authenticate, deleteChannel);
 
 export default router;

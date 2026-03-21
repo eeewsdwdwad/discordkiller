@@ -53,7 +53,7 @@ app.use('/api/', apiLimiter);
 app.use('/api/auth', authRoutes);
 app.use('/api/users', usersRoutes);
 app.use('/api/servers', serversRoutes);
-app.use('/api/channels', channelsRoutes);
+app.use('/api/servers', channelsRoutes);
 app.use('/api/messages', messagesRoutes);
 
 // 404 handler

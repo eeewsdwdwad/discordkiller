@@ -21,7 +21,7 @@ const sizeConfig = {
 };
 
 export function StatusIndicator({ status, size = 'md', showLabel = false, className = '' }: StatusIndicatorProps) {
-  const config = statusConfig[status];
+  const config = statusConfig[status] || statusConfig[UserStatus.OFFLINE];
   const sizeClass = sizeConfig[size];
 
   return (
