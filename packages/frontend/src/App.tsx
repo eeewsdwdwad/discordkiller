@@ -7,6 +7,8 @@ import { QuickSwitcher } from './components/QuickSwitcher';
 import { OfflineIndicator } from './components/OfflineIndicator';
 import { SkipLinks } from './components/SkipLinks';
 import { AriaAnnouncer } from './components/AriaAnnouncer';
+import { UserProfileModal } from './components/UserProfileModal';
+import { ToastContainer } from './components/Toast';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import { ChatPage } from './pages/ChatPage';
@@ -22,6 +24,7 @@ import DMsPage from './pages/dms/DMsPage';
 import { TwoFactorSettingsPage } from './pages/TwoFactorSettingsPage';
 import TemplatesPage from './pages/templates/TemplatesPage';
 import TemplateDetailPage from './pages/templates/TemplateDetailPage';
+import { UserSettingsPage } from './pages/UserSettingsPage';
 
 function App() {
   const { user, isLoading, checkAuth } = useAuthStore();
@@ -92,6 +95,10 @@ function App() {
           element={user ? <TwoFactorSettingsPage /> : <Navigate to="/login" replace />}
         />
         <Route
+          path="/settings"
+          element={user ? <UserSettingsPage /> : <Navigate to="/login" replace />}
+        />
+        <Route
           path="/servers/:serverId/events"
           element={user ? <EventsPage /> : <Navigate to="/login" replace />}
         />
@@ -118,6 +125,12 @@ function App() {
 
       {/* Offline Indicator - Shows connection status */}
       {user && <OfflineIndicator />}
+
+      {/* User Profile Modal - Available when authenticated */}
+      {user && <UserProfileModal />}
+
+      {/* Toast Notifications - Global */}
+      <ToastContainer />
     </>
   );
 }

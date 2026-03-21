@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
 import { subscriptionsApi, Subscription } from '../lib/subscriptions-api';
+import { SettingsPageSkeleton } from '../components/SkeletonLoader';
 import { Check, Crown, Zap, X } from 'lucide-react';
 
 const PRICING_TIERS = [
@@ -100,7 +101,7 @@ export default function SubscriptionPage() {
   if (loading) {
     return (
       <div className="min-h-screen bg-background-primary flex items-center justify-center">
-        <div className="text-text-primary">Loading...</div>
+        <SettingsPageSkeleton />
       </div>
     );
   }

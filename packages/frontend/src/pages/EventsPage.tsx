@@ -4,6 +4,7 @@ import { useEventStore } from '../stores/eventStore';
 import { useServerStore } from '../stores/serverStore';
 import { EventCard } from '../components/EventCard';
 import { CreateEventModal } from '../components/CreateEventModal';
+import { EventsListSkeleton } from '../components/SkeletonLoader';
 import { Calendar, Plus } from 'lucide-react';
 import { Button } from '../components/Button';
 
@@ -77,9 +78,7 @@ export const EventsPage = () => {
       {/* Events list */}
       <div className="flex-1 overflow-y-auto p-4">
         {loading ? (
-          <div className="flex items-center justify-center h-64">
-            <div className="text-text-secondary">Loading events...</div>
-          </div>
+          <EventsListSkeleton />
         ) : events.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-64 text-center">
             <Calendar className="w-16 h-16 text-text-muted mb-4" />

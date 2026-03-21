@@ -8,6 +8,7 @@ import { VideoEmbed } from './VideoEmbed';
 import { MarkdownRenderer } from './MarkdownRenderer';
 import { FilePreview } from './FilePreview';
 import { getFileDownloadUrl } from '../lib/files-api';
+import { useUserProfileModalStore } from '../stores/userProfileModalStore';
 
 interface MessageItemProps {
   message: {
@@ -50,6 +51,7 @@ export const MessageItem: React.FC<MessageItemProps> = ({
   const [showThreadModal, setShowThreadModal] = useState(false);
   const [showForwardModal, setShowForwardModal] = useState(false);
   const [showMenu, setShowMenu] = useState(false);
+  const { openProfile } = useUserProfileModalStore();
 
   const isOwnMessage = message.user.id === currentUserId;
   const isForwarded = message.embeds?.type === 'forwarded';
@@ -76,7 +78,19 @@ export const MessageItem: React.FC<MessageItemProps> = ({
   return (
     <>
       <div className="group flex gap-3 px-4 py-2 hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors">
-        <div className="flex-shrink-0">
+        <div
+          className="flex-shrink-0 cursor-pointer"
+          onClick={() => openProfile(message.user.id)}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openProfile(message.user.id);
+            }
+          }}
+          aria-label={`View ${message.user.username}'s profile`}
+        >
           {message.user.avatar ? (
             <img
               src={message.user.avatar}
@@ -92,7 +106,18 @@ export const MessageItem: React.FC<MessageItemProps> = ({
 
         <div className="flex-1 min-w-0">
           <div className="flex items-baseline gap-2">
-            <span className="font-semibold text-gray-900 dark:text-white">
+            <span
+              className="font-semibold text-gray-900 dark:text-white cursor-pointer hover:underline"
+              onClick={() => openProfile(message.user.id)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  openProfile(message.user.id);
+                }
+              }}
+            >
               {message.user.username}
             </span>
             <span className="text-xs text-gray-500 dark:text-gray-400">

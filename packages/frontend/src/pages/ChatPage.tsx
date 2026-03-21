@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useAuthStore } from '../stores/authStore';
 import { useServerStore } from '../stores/serverStore';
 import { useChannelStore } from '../stores/channelStore';
@@ -6,10 +6,13 @@ import { useMessageStore } from '../stores/messageStore';
 import { useVoiceStore } from '../stores/voiceStore';
 import { useNotificationStore } from '../stores/notificationStore';
 import { useEventSocket } from '../hooks/useEventSocket';
+import { useDragAndDrop } from '../hooks/useDragAndDrop';
 import { socketService } from '../lib/socket';
 import VoiceChannel from '../components/VoiceChannel';
 import { NotificationCenter } from '../components/NotificationCenter';
 import { HomeScreen } from '../components/HomeScreen';
+import { DragDropOverlay } from '../components/DragDropOverlay';
+import { ErrorBoundary } from '../components/ErrorBoundary';
 import {
   ServerListWithActions,
   ChannelList,
@@ -24,6 +27,7 @@ import {
 import { SearchResult } from '../lib/api/search';
 import { Search } from 'lucide-react';
 import { useKeyboardShortcuts } from '../hooks/useKeyboardShortcuts';
+import { FILE_SIZE_LIMITS } from '@nexus/shared';
 
 export function ChatPage() {
   const { user } = useAuthStore();
@@ -34,9 +38,54 @@ export function ChatPage() {
   const { markAllAsRead } = useNotificationStore();
   const [isSearchOpen, setIsSearchOpen] = useState(false);
   const [isShortcutsHelpOpen, setIsShortcutsHelpOpen] = useState(false);
+  const [pendingFiles, setPendingFiles] = useState<File[]>([]);
+  const chatContainerRef = useRef<HTMLDivElement>(null);
 
   // Initialize event socket handlers
   useEventSocket();
+
+  // Drag and drop handler
+  const {
+    isDragging,
+    error: dragError,
+    handleDragEnter,
+    handleDragLeave,
+    handleDragOver,
+    handleDrop,
+    clearError,
+  } = useDragAndDrop({
+    onFilesSelected: (files) => {
+      setPendingFiles(files);
+    },
+    maxFileSize: FILE_SIZE_LIMITS.FREE_TIER,
+    maxFiles: 10,
+  });
+
+  // Set up drag and drop listeners
+  useEffect(() => {
+    const container = chatContainerRef.current;
+    if (!container) return;
+
+    container.addEventListener('dragenter', handleDragEnter as any);
+    container.addEventListener('dragleave', handleDragLeave as any);
+    container.addEventListener('dragover', handleDragOver as any);
+    container.addEventListener('drop', handleDrop as any);
+
+    return () => {
+      container.removeEventListener('dragenter', handleDragEnter as any);
+      container.removeEventListener('dragleave', handleDragLeave as any);
+      container.removeEventListener('dragover', handleDragOver as any);
+      container.removeEventListener('drop', handleDrop as any);
+    };
+  }, [handleDragEnter, handleDragLeave, handleDragOver, handleDrop]);
+
+  // Clear drag error after 5 seconds
+  useEffect(() => {
+    if (dragError) {
+      const timer = setTimeout(clearError, 5000);
+      return () => clearTimeout(timer);
+    }
+  }, [dragError, clearError]);
 
   // Keyboard shortcuts
   useKeyboardShortcuts({
@@ -176,12 +225,44 @@ export function ChatPage() {
   }
 
   return (
-    <div className="flex h-screen bg-background-primary">
+    <div className="flex h-screen bg-background-primary" ref={chatContainerRef}>
+      {/* Drag and Drop Overlay */}
+      <DragDropOverlay isVisible={isDragging} />
+
+      {/* Drag Error Notification */}
+      {dragError && (
+        <div className="fixed top-4 right-4 z-50 max-w-md p-4 bg-red-900 border border-red-500 rounded-lg shadow-lg">
+          <div className="flex items-start gap-3">
+            <svg className="w-5 h-5 text-red-400 flex-shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+            </svg>
+            <div className="flex-1">
+              <p className="text-sm text-white font-medium">Upload Error</p>
+              <p className="text-sm text-red-200 mt-1">{dragError}</p>
+            </div>
+            <button
+              onClick={clearError}
+              className="text-red-400 hover:text-red-300"
+            >
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Server List Sidebar */}
-      <ServerListWithActions />
+      <ErrorBoundary>
+        <ServerListWithActions />
+      </ErrorBoundary>
 
       {/* Channel List Sidebar */}
-      {currentServer && <ChannelList serverId={currentServer.id} />}
+      {currentServer && (
+        <ErrorBoundary>
+          <ChannelList serverId={currentServer.id} />
+        </ErrorBoundary>
+      )}
 
       {/* Main Chat Area */}
       <div className="flex-1 flex flex-col">
@@ -208,13 +289,19 @@ export function ChatPage() {
             </div>
 
             {/* Messages */}
-            <MessageList channelId={currentChannel.id} />
+            <ErrorBoundary>
+              <MessageList channelId={currentChannel.id} />
+            </ErrorBoundary>
 
             {/* Typing Indicator */}
             <TypingIndicator channelId={currentChannel.id} />
 
             {/* Message Input */}
-            <MessageInput channelId={currentChannel.id} />
+            <MessageInput
+              channelId={currentChannel.id}
+              initialFiles={pendingFiles}
+              onFilesClear={() => setPendingFiles([])}
+            />
           </>
         ) : currentServer ? (
           <div className="flex-1 flex items-center justify-center bg-background-primary">
@@ -232,7 +319,9 @@ export function ChatPage() {
       {/* Member List Sidebar */}
       {currentServer && (
         <div className="w-60 bg-background-secondary border-l border-border-primary overflow-y-auto">
-          <MemberList serverId={currentServer.id} />
+          <ErrorBoundary>
+            <MemberList serverId={currentServer.id} />
+          </ErrorBoundary>
         </div>
       )}
 

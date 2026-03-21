@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { useServerStore } from '../stores/serverStore';
+import { ServerListSkeleton } from './SkeletonLoader';
 
 export function ServerList() {
   const { servers, currentServer, setCurrentServer, fetchServers, isLoading } = useServerStore();
@@ -9,11 +10,7 @@ export function ServerList() {
   }, [fetchServers]);
 
   if (isLoading) {
-    return (
-      <div className="w-20 bg-gray-900 flex flex-col items-center py-3 space-y-2">
-        <div className="w-12 h-12 bg-gray-700 rounded-full animate-pulse" />
-      </div>
-    );
+    return <ServerListSkeleton />;
   }
 
   return (

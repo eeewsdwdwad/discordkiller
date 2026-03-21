@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { ArrowLeft, Copy, RefreshCw, Plus } from 'lucide-react';
+import { SettingsPageSkeleton } from '../../components/SkeletonLoader';
 
 interface Bot {
   id: string;
@@ -109,7 +110,7 @@ export default function BotSettings() {
   };
 
   if (loading || !bot) {
-    return <div className="p-8 bg-background-primary text-text-secondary">Loading...</div>;
+    return <SettingsPageSkeleton />;
   }
 
   return (

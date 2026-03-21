@@ -14,11 +14,21 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
   content,
   className = '',
 }) => {
+  // Detect standalone image URLs and convert to markdown image syntax
+  const detectImageUrls = (text: string): string => {
+    // Match URLs that end with image extensions
+    const imageUrlRegex = /^(https?:\/\/[^\s]+\.(?:gif|png|jpg|jpeg|webp))$/gim;
+    return text.replace(imageUrlRegex, '![]($1)');
+  };
+
   // Process spoilers ||text||
   const processedContent = content.replace(
     /\|\|(.*?)\|\|/g,
     '<span class="spoiler">$1</span>'
   );
+
+  // Detect and convert image URLs
+  const finalContent = detectImageUrls(processedContent);
 
   return (
     <div className={`markdown-content ${className}`}>
@@ -33,6 +43,15 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
               target="_blank"
               rel="noopener noreferrer"
               className="text-blue-500 hover:text-blue-600 underline"
+            />
+          ),
+          // Custom image rendering
+          img: ({ node, ...props }) => (
+            <img
+              {...props}
+              className="max-w-full max-h-96 rounded mt-2 object-contain"
+              loading="lazy"
+              alt={props.alt || 'Image'}
             />
           ),
           // Custom code block rendering
@@ -81,7 +100,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
           ),
         }}
       >
-        {processedContent}
+        {finalContent}
       </ReactMarkdown>
     </div>
   );

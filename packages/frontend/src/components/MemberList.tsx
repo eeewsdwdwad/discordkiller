@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { useServerStore } from '../stores/serverStore';
 import { UserAvatar, Badge } from '../components';
+import { useUserProfileModalStore } from '../stores/userProfileModalStore';
+import { MemberListSkeleton } from './SkeletonLoader';
 
 interface MemberListProps {
   serverId: string;
@@ -20,6 +22,7 @@ interface Member {
 
 export function MemberList({ serverId }: MemberListProps) {
   const { getServerMembers, removeMember } = useServerStore();
+  const { openProfile } = useUserProfileModalStore();
   const [members, setMembers] = useState<Member[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -59,18 +62,7 @@ export function MemberList({ serverId }: MemberListProps) {
   };
 
   if (isLoading) {
-    return (
-      <div className="p-4">
-        <div className="animate-pulse space-y-3">
-          {[1, 2, 3].map(i => (
-            <div key={i} className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-gray-700 rounded-full" />
-              <div className="flex-1 h-4 bg-gray-700 rounded" />
-            </div>
-          ))}
-        </div>
-      </div>
-    );
+    return <MemberListSkeleton />;
   }
 
   return (
@@ -91,10 +83,23 @@ export function MemberList({ serverId }: MemberListProps) {
                 status={member.user.status as any}
                 size="sm"
                 showStatus
+                onClick={() => openProfile(member.user.id, serverId)}
+                userId={member.user.id}
               />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="text-white font-medium truncate">
+                  <span
+                    className="text-white font-medium truncate cursor-pointer hover:underline"
+                    onClick={() => openProfile(member.user.id, serverId)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        openProfile(member.user.id, serverId);
+                      }
+                    }}
+                  >
                     {member.user.username}
                   </span>
                   <Badge variant={getRoleBadgeVariant(member.role)} size="sm">

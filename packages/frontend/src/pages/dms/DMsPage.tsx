@@ -3,6 +3,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { dmsApi, DMConversation, DirectMessage } from '../../lib/dmsApi';
 import { socket } from '../../lib/socket';
 import { useAuthStore } from '../../stores/authStore';
+import { DMListSkeleton } from '../../components/SkeletonLoader';
 
 export default function DMsPage() {
   const { userId } = useParams();
@@ -145,7 +146,16 @@ export default function DMsPage() {
   const selectedConversation = conversations.find((c) => c.otherUser.id === userId);
 
   if (loading) {
-    return <div className="flex items-center justify-center h-screen">Loading...</div>;
+    return (
+      <div className="flex h-screen">
+        <div className="w-64 bg-background-secondary border-r border-border-primary">
+          <DMListSkeleton />
+        </div>
+        <div className="flex-1 flex items-center justify-center bg-background-primary">
+          <div className="text-text-secondary">Select a conversation</div>
+        </div>
+      </div>
+    );
   }
 
   return (
