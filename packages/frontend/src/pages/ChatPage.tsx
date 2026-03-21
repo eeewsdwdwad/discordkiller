@@ -40,7 +40,7 @@ export function ChatPage() {
 
   // Keyboard shortcuts
   useKeyboardShortcuts({
-    'quick-switcher': () => setIsQuickSwitcherOpen(true),
+    'quick-switcher': () => {}, // QuickSwitcher manages its own state
     'show-shortcuts': () => setIsShortcutsHelpOpen(true),
     'search-channel': () => setIsSearchOpen(true),
     'mark-all-read': () => markAllAsRead(),
@@ -48,7 +48,6 @@ export function ChatPage() {
     'toggle-deafen': () => toggleDeafen(),
     'close-modal': () => {
       setIsSearchOpen(false);
-      setIsQuickSwitcherOpen(false);
       setIsShortcutsHelpOpen(false);
     },
     'navigate-channel-up': () => {
