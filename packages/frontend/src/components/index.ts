@@ -24,3 +24,6 @@ export { ServerSettings } from './ServerSettings';
 export { MemberList } from './MemberList';
 export { ChannelList } from './ChannelList';
 export { CreateChannelModal } from './CreateChannelModal';
+export { MessageList } from './MessageList';
+export { MessageInput } from './MessageInput';
+export { TypingIndicator } from './TypingIndicator';
