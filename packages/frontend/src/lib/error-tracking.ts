@@ -10,11 +10,14 @@ export interface ErrorReport {
 }
 
 class ErrorTracker {
-  private endpoint = '/api/metrics/errors';
+  private endpoint: string;
   private errors: ErrorReport[] = [];
   private maxErrors = 50;
 
   constructor() {
+    // Use the API URL from environment, fallback to localhost
+    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+    this.endpoint = `${apiUrl}/metrics/errors`;
     this.initGlobalHandlers();
   }
 
