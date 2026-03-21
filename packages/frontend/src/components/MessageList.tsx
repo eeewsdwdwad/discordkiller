@@ -9,6 +9,7 @@ import { MessageReactions } from './MessageReactions';
 import { ReactionPicker } from './ReactionPicker';
 import { Embed } from './Embed';
 import { DeleteMessageModal } from './DeleteMessageModal';
+import { MessageListSkeleton } from './SkeletonLoader';
 import { getFileDownloadUrl } from '../lib/files-api';
 import { useUserProfileModalStore } from '../stores/userProfileModalStore';
 
@@ -266,11 +267,7 @@ export function MessageList({ channelId }: MessageListProps) {
   };
 
   if (isLoading) {
-    return (
-      <div className="flex-1 flex items-center justify-center">
-        <div className="text-gray-400">Loading messages...</div>
-      </div>
-    );
+    return <MessageListSkeleton />;
   }
 
   return (
@@ -384,19 +381,21 @@ export function MessageList({ channelId }: MessageListProps) {
                         />
                       </>
                     )}
-                    {user?.id === message.userId && !editingId && (
+                    {user?.id === message.userId && editingId !== message.id && (
                       <div className="absolute top-0 right-4 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-800 border border-gray-700 rounded shadow-lg flex">
                         <button
                           onClick={() => handleEdit(message.id, message.content)}
-                          className="px-2 py-1 text-xs text-gray-300 hover:text-white hover:bg-gray-700"
-                          title="Edit"
+                          className="px-2 py-1 text-xs text-gray-300 hover:text-white hover:bg-gray-700 rounded-l transition-colors"
+                          title="Edit message"
+                          aria-label="Edit message"
                         >
                           ✏️
                         </button>
                         <button
                           onClick={() => handleDelete(message.id)}
-                          className="px-2 py-1 text-xs text-gray-300 hover:text-red-400 hover:bg-gray-700"
-                          title="Delete"
+                          className="px-2 py-1 text-xs text-gray-300 hover:text-red-400 hover:bg-gray-700 rounded-r transition-colors"
+                          title="Delete message"
+                          aria-label="Delete message"
                         >
                           🗑️
                         </button>

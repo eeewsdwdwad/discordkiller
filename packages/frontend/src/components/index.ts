@@ -51,3 +51,5 @@ export { EmojiManagement } from './EmojiManagement';
 export { QuickSwitcher } from './QuickSwitcher';
 export { ShortcutsHelpModal } from './ShortcutsHelpModal';
 export { HomeScreen } from './HomeScreen';
+export { FilePreviewList } from './FilePreviewList';
+export { DragDropOverlay } from './DragDropOverlay';

@@ -120,7 +120,6 @@ export function GifPicker({ onSelect, onClose }: GifPickerProps) {
       if (gifs.length === 0) return;
 
       const columns = window.innerWidth < 640 ? 2 : 3;
-      const rows = Math.ceil(gifs.length / columns);
 
       switch (e.key) {
         case 'ArrowRight':

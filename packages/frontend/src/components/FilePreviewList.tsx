@@ -1,4 +1,3 @@
-import React from 'react';
 import { X, FileIcon, Image as ImageIcon, Film, Music, FileText } from 'lucide-react';
 
 interface FileWithPreview {

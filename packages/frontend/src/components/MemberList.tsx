@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useServerStore } from '../stores/serverStore';
 import { UserAvatar, Badge } from '../components';
 import { useUserProfileModalStore } from '../stores/userProfileModalStore';
+import { MemberListSkeleton } from './SkeletonLoader';
 
 interface MemberListProps {
   serverId: string;
@@ -61,18 +62,7 @@ export function MemberList({ serverId }: MemberListProps) {
   };
 
   if (isLoading) {
-    return (
-      <div className="p-4">
-        <div className="animate-pulse space-y-3">
-          {[1, 2, 3].map(i => (
-            <div key={i} className="flex items-center gap-3">
-              <div className="w-10 h-10 bg-gray-700 rounded-full" />
-              <div className="flex-1 h-4 bg-gray-700 rounded" />
-            </div>
-          ))}
-        </div>
-      </div>
-    );
+    return <MemberListSkeleton />;
   }
 
   return (

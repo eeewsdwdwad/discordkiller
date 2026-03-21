@@ -8,6 +8,7 @@ import { OfflineIndicator } from './components/OfflineIndicator';
 import { SkipLinks } from './components/SkipLinks';
 import { AriaAnnouncer } from './components/AriaAnnouncer';
 import { UserProfileModal } from './components/UserProfileModal';
+import { ToastContainer } from './components/Toast';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import { ChatPage } from './pages/ChatPage';
@@ -127,6 +128,9 @@ function App() {
 
       {/* User Profile Modal - Available when authenticated */}
       {user && <UserProfileModal />}
+
+      {/* Toast Notifications - Global */}
+      <ToastContainer />
     </>
   );
 }

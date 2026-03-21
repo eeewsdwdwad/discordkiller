@@ -4,6 +4,7 @@ import { useChannelStore } from '../stores/channelStore';
 import { useVoiceStore } from '../stores/voiceStore';
 import { CreateChannelModal } from './CreateChannelModal';
 import { ContextMenu } from './ContextMenu';
+import { ChannelListSkeleton } from './SkeletonLoader';
 import { Calendar } from 'lucide-react';
 
 interface ChannelListProps {
@@ -68,15 +69,7 @@ export function ChannelList({ serverId }: ChannelListProps) {
   };
 
   if (isLoading) {
-    return (
-      <div className="w-60 bg-gray-800 p-3">
-        <div className="animate-pulse space-y-2">
-          {[1, 2, 3].map(i => (
-            <div key={i} className="h-8 bg-gray-700 rounded" />
-          ))}
-        </div>
-      </div>
-    );
+    return <ChannelListSkeleton />;
   }
 
   return (
@@ -126,9 +119,10 @@ export function ChannelList({ serverId }: ChannelListProps) {
               ))}
             </div>
           ) : (
-            <p className="text-xs text-gray-500 text-center py-2">
-              No channels yet. Click + to create one!
-            </p>
+            <div className="text-center py-4">
+              <p className="text-xs text-gray-500 mb-2">No channels yet</p>
+              <p className="text-xs text-gray-600">Click + to create one!</p>
+            </div>
           )}
         </div>
 

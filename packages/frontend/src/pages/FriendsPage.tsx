@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import FriendCard from '../components/FriendCard';
+import { FriendsListSkeleton } from '../components/SkeletonLoader';
 import {
   getFriends,
   getOnlineFriends,
@@ -166,11 +167,7 @@ const FriendsPage: React.FC = () => {
 
   const renderContent = () => {
     if (loading) {
-      return (
-        <div className="flex items-center justify-center h-64">
-          <div className="text-text-secondary">Loading...</div>
-        </div>
-      );
+      return <FriendsListSkeleton />;
     }
 
     switch (activeTab) {
@@ -178,8 +175,12 @@ const FriendsPage: React.FC = () => {
         return (
           <div className="space-y-2">
             {friends.length === 0 ? (
-              <div className="text-center py-12 text-text-secondary">
-                No friends yet. Add some friends to get started!
+              <div className="text-center py-16">
+                <div className="mb-4 text-6xl">👥</div>
+                <h3 className="text-lg font-semibold text-text-primary mb-2">No friends yet</h3>
+                <p className="text-sm text-text-secondary">
+                  Add some friends to get started! Check out the suggestions tab.
+                </p>
               </div>
             ) : (
               friends.map((f) => (
@@ -199,8 +200,12 @@ const FriendsPage: React.FC = () => {
         return (
           <div className="space-y-2">
             {onlineFriends.length === 0 ? (
-              <div className="text-center py-12 text-text-secondary">
-                No friends online
+              <div className="text-center py-16">
+                <div className="mb-4 text-6xl">💤</div>
+                <h3 className="text-lg font-semibold text-text-primary mb-2">No friends online</h3>
+                <p className="text-sm text-text-secondary">
+                  Your friends are currently offline. Check back later!
+                </p>
               </div>
             ) : (
               onlineFriends.map((f) => (
@@ -220,8 +225,12 @@ const FriendsPage: React.FC = () => {
         return (
           <div className="space-y-2">
             {pendingRequests.length === 0 ? (
-              <div className="text-center py-12 text-text-secondary">
-                No pending friend requests
+              <div className="text-center py-16">
+                <div className="mb-4 text-6xl">📭</div>
+                <h3 className="text-lg font-semibold text-text-primary mb-2">No pending requests</h3>
+                <p className="text-sm text-text-secondary">
+                  You're all caught up! No friend requests at the moment.
+                </p>
               </div>
             ) : (
               pendingRequests.map((request) => (
@@ -241,8 +250,12 @@ const FriendsPage: React.FC = () => {
         return (
           <div className="space-y-2">
             {suggestions.length === 0 ? (
-              <div className="text-center py-12 text-text-secondary">
-                No friend suggestions available
+              <div className="text-center py-16">
+                <div className="mb-4 text-6xl">🔍</div>
+                <h3 className="text-lg font-semibold text-text-primary mb-2">No suggestions available</h3>
+                <p className="text-sm text-text-secondary">
+                  Join more servers to discover people you might know!
+                </p>
               </div>
             ) : (
               suggestions.map((suggestion) => (
@@ -262,8 +275,12 @@ const FriendsPage: React.FC = () => {
         return (
           <div className="space-y-2">
             {blockedUsers.length === 0 ? (
-              <div className="text-center py-12 text-text-secondary">
-                No blocked users
+              <div className="text-center py-16">
+                <div className="mb-4 text-6xl">✅</div>
+                <h3 className="text-lg font-semibold text-text-primary mb-2">No blocked users</h3>
+                <p className="text-sm text-text-secondary">
+                  You haven't blocked anyone. Keep your space positive!
+                </p>
               </div>
             ) : (
               blockedUsers.map((block) => (
