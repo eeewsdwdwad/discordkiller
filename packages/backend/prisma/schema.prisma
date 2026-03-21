@@ -26,20 +26,21 @@ model User {
   createdAt    DateTime   @default(now()) @map("created_at")
   updatedAt    DateTime   @updatedAt @map("updated_at")
 
-  serverMembers  ServerMember[]
-  ownedServers   Server[]         @relation("ServerOwner")
-  messages       Message[]
-  voiceSessions  VoiceSession[]
-  TwoFactorAuth  TwoFactorAuth?
-  Emoji          Emoji[]
-  ServerTemplate ServerTemplate[]
-  TemplateReview TemplateReview[]
-  ServerFolder   ServerFolder[]
-  AuditLog       AuditLog[]
-  forumPosts     ForumPost[]
-  forumReplies   ForumReply[]
-  forumVotes     ForumVote[]
-  user_badges    user_badges[]
+  serverMembers    ServerMember[]
+  ownedServers     Server[]           @relation("ServerOwner")
+  messages         Message[]
+  voiceSessions    VoiceSession[]
+  uploadedFiles    File[]
+  TwoFactorAuth    TwoFactorAuth?
+  Emoji            Emoji[]
+  ServerTemplate   ServerTemplate[]
+  TemplateReview   TemplateReview[]
+  ServerFolder     ServerFolder[]
+  AuditLog         AuditLog[]
+  forumPosts       ForumPost[]
+  forumReplies     ForumReply[]
+  forumVotes       ForumVote[]
+  user_badges      user_badges[]
 
   @@map("users")
 }
@@ -101,27 +102,57 @@ model Channel {
   createdAt  DateTime    @default(now()) @map("created_at")
   updatedAt  DateTime    @updatedAt @map("updated_at")
 
-  forumPosts    ForumPost[]
   server        Server         @relation(fields: [serverId], references: [id], onDelete: Cascade)
   messages      Message[]
   voiceSessions VoiceSession[]
+  files         File[]
+  forumPosts    ForumPost[]
 
   @@map("channels")
 }
 
 model Message {
-  id        String    @id @default(uuid())
-  channelId String    @map("channel_id")
-  userId    String    @map("user_id")
-  content   String    @db.Text
-  editedAt  DateTime? @map("edited_at")
-  createdAt DateTime  @default(now()) @map("created_at")
+  id          String    @id @default(uuid())
+  channelId   String    @map("channel_id")
+  userId      String    @map("user_id")
+  content     String    @db.Text
+  embeds      Json?
+  encrypted   Boolean   @default(false)
+  senderKeyId String?   @map("sender_key_id")
+  editedAt    DateTime? @map("edited_at")
+  createdAt   DateTime  @default(now()) @map("created_at")
 
   channel Channel @relation(fields: [channelId], references: [id], onDelete: Cascade)
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  files   File[]
 
   @@index([channelId, createdAt])
   @@map("messages")
+}
+
+model File {
+  id           String   @id @default(uuid())
+  filename     String
+  originalName String   @map("original_name")
+  mimetype     String
+  size         Int
+  path         String
+  uploaderId   String   @map("uploader_id")
+  channelId    String?  @map("channel_id")
+  messageId    String?  @map("message_id")
+  isImage      Boolean  @default(false) @map("is_image")
+  imageData    Json?    @map("image_data")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  uploader User     @relation(fields: [uploaderId], references: [id], onDelete: Cascade)
+  channel  Channel? @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  message  Message? @relation(fields: [messageId], references: [id], onDelete: Cascade)
+
+  @@index([channelId])
+  @@index([uploaderId])
+  @@index([messageId])
+  @@index([isImage])
+  @@map("files")
 }
 
 model VoiceSession {
