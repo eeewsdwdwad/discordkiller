@@ -1,0 +1,150 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  ONLINE
+  IDLE
+  DND
+  OFFLINE
+}
+
+model User {
+  id           String     @id @default(uuid())
+  email        String     @unique
+  username     String     @unique
+  passwordHash String     @map("password_hash")
+  avatar       String?
+  bio          String?    @db.Text
+  status       UserStatus @default(OFFLINE)
+  customStatus String?    @map("custom_status")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  serverMembers ServerMember[]
+  ownedServers  Server[]       @relation("ServerOwner")
+  messages      Message[]
+  voiceSessions VoiceSession[]
+
+  @@map("users")
+}
+
+model Server {
+  id        String   @id @default(uuid())
+  name      String
+  icon      String?
+  ownerId   String   @map("owner_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  owner   User           @relation("ServerOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  members ServerMember[]
+  channels Channel[]
+  invites  Invite[]
+  roles    Role[]
+
+  @@map("servers")
+}
+
+enum ServerRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+model ServerMember {
+  id       String     @id @default(uuid())
+  serverId String     @map("server_id")
+  userId   String     @map("user_id")
+  role     ServerRole @default(MEMBER)
+  joinedAt DateTime   @default(now()) @map("joined_at")
+
+  server Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([serverId, userId])
+  @@map("server_members")
+}
+
+enum ChannelType {
+  TEXT
+  VOICE
+}
+
+model Channel {
+  id         String      @id @default(uuid())
+  serverId   String      @map("server_id")
+  name       String
+  type       ChannelType @default(TEXT)
+  position   Int         @default(0)
+  categoryId String?     @map("category_id")
+  createdAt  DateTime    @default(now()) @map("created_at")
+  updatedAt  DateTime    @updatedAt @map("updated_at")
+
+  server        Server         @relation(fields: [serverId], references: [id], onDelete: Cascade)
+  messages      Message[]
+  voiceSessions VoiceSession[]
+
+  @@map("channels")
+}
+
+model Message {
+  id        String    @id @default(uuid())
+  channelId String    @map("channel_id")
+  userId    String    @map("user_id")
+  content   String    @db.Text
+  editedAt  DateTime? @map("edited_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  channel Channel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([channelId, createdAt])
+  @@map("messages")
+}
+
+model VoiceSession {
+  id        String    @id @default(uuid())
+  channelId String    @map("channel_id")
+  userId    String    @map("user_id")
+  joinedAt  DateTime  @default(now()) @map("joined_at")
+  leftAt    DateTime? @map("left_at")
+
+  channel Channel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("voice_sessions")
+}
+
+model Invite {
+  id        String    @id @default(uuid())
+  serverId  String    @map("server_id")
+  code      String    @unique
+  creatorId String    @map("creator_id")
+  expiresAt DateTime? @map("expires_at")
+  maxUses   Int?      @map("max_uses")
+  uses      Int       @default(0)
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  server Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
+
+  @@map("invites")
+}
+
+model Role {
+  id          String @id @default(uuid())
+  serverId    String @map("server_id")
+  name        String
+  permissions Int    @default(0)
+  color       String @default("#99AAB5")
+  position    Int    @default(0)
+
+  server Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
+
+  @@map("roles")
+}

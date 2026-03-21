@@ -12,3 +12,8 @@ export type { BadgeProps } from './Badge';
 
 export { default as Modal } from './Modal';
 export type { ModalProps } from './Modal';
+
+export { UserAvatar } from './UserAvatar';
+export { StatusIndicator } from './StatusIndicator';
+export { UserProfileDisplay } from './UserProfile';
+export { ProfileEditor } from './ProfileEditor';
