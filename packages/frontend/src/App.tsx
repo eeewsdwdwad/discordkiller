@@ -3,6 +3,8 @@ import { useAuthStore } from './stores/authStore';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import HomePage from './pages/HomePage';
+import { ProfilesPage } from './pages/ProfilesPage';
+import { ProfileDetailPage } from './pages/ProfileDetailPage';
 
 function App() {
   const { user, isLoading } = useAuthStore();
@@ -24,6 +26,14 @@ function App() {
       <Route
         path="/register"
         element={user ? <Navigate to="/" replace /> : <RegisterPage />}
+      />
+      <Route
+        path="/profiles"
+        element={user ? <ProfilesPage /> : <Navigate to="/login" replace />}
+      />
+      <Route
+        path="/profiles/:id"
+        element={user ? <ProfileDetailPage /> : <Navigate to="/login" replace />}
       />
       <Route
         path="/*"
