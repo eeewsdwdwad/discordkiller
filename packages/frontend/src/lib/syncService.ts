@@ -63,7 +63,7 @@ class SyncService {
   }
 
   // Sync all data from server
-  async syncFromServer(userId: string) {
+  async syncFromServer(_userId: string) {
     try {
       console.log('[Sync] Syncing data from server...');
 

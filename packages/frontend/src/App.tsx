@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { useAuthStore } from './stores/authStore';
 import { useNotifications } from './hooks/useNotifications';
+import { QuickSwitcher } from './components/QuickSwitcher';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import { ChatPage } from './pages/ChatPage';
@@ -37,68 +38,73 @@ function App() {
   }
 
   return (
-    <Routes>
-      <Route
-        path="/login"
-        element={user ? <Navigate to="/" replace /> : <LoginPage />}
-      />
-      <Route
-        path="/register"
-        element={user ? <Navigate to="/" replace /> : <RegisterPage />}
-      />
-      <Route
-        path="/subscription"
-        element={user ? <SubscriptionPage /> : <Navigate to="/login" replace />}
-      />
-      <Route
-        path="/subscription/success"
-        element={user ? <SubscriptionSuccessPage /> : <Navigate to="/login" replace />}
-      />
-      <Route
-        path="/profiles"
-        element={user ? <ProfilesPage /> : <Navigate to="/login" replace />}
-      />
-      <Route
-        path="/profiles/:id"
-        element={user ? <ProfileDetailPage /> : <Navigate to="/login" replace />}
-      />
-      <Route
-        path="/discovery"
-        element={user ? <ServerDiscoveryPage /> : <Navigate to="/login" replace />}
-      />
-      <Route
-        path="/friends"
-        element={user ? <FriendsPage /> : <Navigate to="/login" replace />}
-      />
-      <Route
-        path="/dms/:userId?"
-        element={user ? <DMsPage /> : <Navigate to="/login" replace />}
-      />
-      <Route
-        path="/settings/security"
-        element={user ? <TwoFactorSettingsPage /> : <Navigate to="/login" replace />}
-      />
-      <Route
-        path="/servers/:serverId/events"
-        element={user ? <EventsPage /> : <Navigate to="/login" replace />}
-      />
-      <Route
-        path="/events/:eventId"
-        element={user ? <EventDetailPage /> : <Navigate to="/login" replace />}
-      />
-      <Route
-        path="/templates"
-        element={user ? <TemplatesPage /> : <Navigate to="/login" replace />}
-      />
-      <Route
-        path="/templates/:id"
-        element={user ? <TemplateDetailPage /> : <Navigate to="/login" replace />}
-      />
-      <Route
-        path="/*"
-        element={user ? <ChatPage /> : <Navigate to="/login" replace />}
-      />
-    </Routes>
+    <>
+      <Routes>
+        <Route
+          path="/login"
+          element={user ? <Navigate to="/" replace /> : <LoginPage />}
+        />
+        <Route
+          path="/register"
+          element={user ? <Navigate to="/" replace /> : <RegisterPage />}
+        />
+        <Route
+          path="/subscription"
+          element={user ? <SubscriptionPage /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="/subscription/success"
+          element={user ? <SubscriptionSuccessPage /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="/profiles"
+          element={user ? <ProfilesPage /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="/profiles/:id"
+          element={user ? <ProfileDetailPage /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="/discovery"
+          element={user ? <ServerDiscoveryPage /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="/friends"
+          element={user ? <FriendsPage /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="/dms/:userId?"
+          element={user ? <DMsPage /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="/settings/security"
+          element={user ? <TwoFactorSettingsPage /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="/servers/:serverId/events"
+          element={user ? <EventsPage /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="/events/:eventId"
+          element={user ? <EventDetailPage /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="/templates"
+          element={user ? <TemplatesPage /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="/templates/:id"
+          element={user ? <TemplateDetailPage /> : <Navigate to="/login" replace />}
+        />
+        <Route
+          path="/*"
+          element={user ? <ChatPage /> : <Navigate to="/login" replace />}
+        />
+      </Routes>
+
+      {/* Global Quick Switcher - Available when authenticated */}
+      {user && <QuickSwitcher />}
+    </>
   );
 }
 

@@ -1,11 +1,14 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import swaggerJsdoc from 'swagger-jsdoc';
+import swaggerUi from 'swagger-ui-express';
 import { env } from './config/env.js';
 import { authLimiter, apiLimiter } from './middleware/rate-limit.js';
 import { correlationIdMiddleware } from './middleware/correlation.js';
 import { requestLogger } from './middleware/requestLogger.js';
 import { metricsMiddleware } from './middleware/metrics.middleware.js';
+import { swaggerOptions } from './docs/swagger.config.js';
 import authRoutes from './modules/auth/auth.routes.js';
 import usersRoutes from './modules/users/users.routes.js';
 import serversRoutes from './modules/servers/servers.routes.js';
@@ -31,12 +34,19 @@ import activitiesRoutes from './modules/activities/activities.routes.js';
 import badgesRoutes from './modules/badges/badges.routes.js';
 import dmsRoutes from './modules/dms/dms.routes.js';
 import pinsRoutes from './modules/pins/pins.routes.js';
+import templatesRoutes from './modules/templates/templates.routes.js';
 import queryMetricsRoutes from './routes/metrics.routes.js';
 import metricsRoutes from './routes/metrics.routes.js';
 import healthRoutes from './routes/health.routes.js';
 import { logger } from './utils/logger.js';
 
 const app = express();
+
+// Initialize Swagger documentation
+const swaggerSpec = swaggerJsdoc(swaggerOptions);
+
+// Initialize Swagger documentation
+const swaggerSpec = swaggerJsdoc(swaggerOptions);
 
 // Security middleware
 app.use(helmet({
@@ -46,6 +56,7 @@ app.use(helmet({
       styleSrc: ["'self'", "'unsafe-inline'"],
       scriptSrc: ["'self'"],
       imgSrc: ["'self'", "data:", "https:"],
+      frameSrc: ["'self'", "https://www.youtube.com", "https://player.vimeo.com", "https://player.twitch.tv", "https://clips.twitch.tv"],
     },
   },
   hsts: {
@@ -77,6 +88,12 @@ app.use(metricsMiddleware);
 // Health and metrics endpoints (no auth required)
 app.use('/', healthRoutes);
 app.use('/api/metrics', queryMetricsRoutes);
+
+// Swagger API Documentation
+app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
+  customCss: '.swagger-ui .topbar { display: none }',
+  customSiteTitle: 'NEXUS API Documentation',
+}));
 
 // Rate limiting on auth endpoints
 app.use('/api/auth/login', authLimiter);
