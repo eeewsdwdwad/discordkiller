@@ -8,7 +8,11 @@ class SocketService {
       return this.socket;
     }
 
-    this.socket = io(import.meta.env.VITE_API_URL || 'http://localhost:3000', {
+    // Socket.IO connects to base URL, not /api endpoint
+    const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+    const baseUrl = apiUrl.replace('/api', '');
+
+    this.socket = io(baseUrl, {
       auth: { token },
       transports: ['websocket'],
     });
