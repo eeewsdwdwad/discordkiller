@@ -24,8 +24,9 @@ const startServer = async () => {
     await prisma.$connect();
     console.log('Database connected');
 
-    httpServer.listen(PORT, () => {
-      console.log(`Server running on http://localhost:${PORT}`);
+    httpServer.listen(PORT, '0.0.0.0', () => {
+      console.log(`Server running on http://0.0.0.0:${PORT}`);
+      console.log(`External: http://5.206.227.170:${PORT}`);
       console.log(`Environment: ${env.NODE_ENV}`);
     });
   } catch (error) {
