@@ -5,6 +5,7 @@ import swaggerJsdoc from 'swagger-jsdoc';
 import swaggerUi from 'swagger-ui-express';
 import { env } from './config/env.js';
 import { authLimiter, apiLimiter, botApiLimiter, webhookLimiter } from './middleware/rate-limit.js';
+import { createTierRateLimiter, createIpRateLimiter, rateLimitHeaders } from './middleware/advanced-rate-limit.js';
 import { correlationIdMiddleware } from './middleware/correlation.js';
 import { requestLogger } from './middleware/requestLogger.js';
 import { metricsMiddleware } from './middleware/metrics.middleware.js';
@@ -38,6 +39,7 @@ import templatesRoutes from './modules/templates/templates.routes.js';
 import videosRoutes from './modules/videos/videos.routes.js';
 import queryMetricsRoutes from './routes/metrics.routes.js';
 import healthRoutes from './routes/health.routes.js';
+import rateLimitRoutes from './routes/rate-limit.routes.js';
 import { logger } from './utils/logger.js';
 
 const app = express();
@@ -92,16 +94,23 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerSpec, {
   customSiteTitle: 'NEXUS API Documentation',
 }));
 
+// IP-based rate limiting (first line of defense)
+app.use('/api/', createIpRateLimiter(60 * 1000, 200));
+
 // Rate limiting on auth endpoints
 app.use('/api/auth/login', authLimiter);
 app.use('/api/auth/register', authLimiter);
 
-// General API rate limiting
-app.use('/api/', apiLimiter);
+// Add rate limit headers to all API requests
+app.use('/api/', rateLimitHeaders);
+
+// Tier-based rate limiting (after authentication)
+app.use('/api/', createTierRateLimiter('api'));
 
 // API routes
 app.use('/api/auth', authRoutes);
 app.use('/api/2fa', twofaRoutes);
+app.use('/api/rate-limits', rateLimitRoutes);
 app.use('/api/users', usersRoutes);
 app.use('/api/servers', serversRoutes);
 app.use('/api/servers', channelsRoutes);

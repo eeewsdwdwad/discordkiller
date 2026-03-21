@@ -104,6 +104,61 @@ export const createWebhook = async (req: AuthRequest, res: Response) => {
 };
 
 /**
+ * Get webhooks for a server
+ * @route GET /api/servers/:serverId/webhooks
+ */
+export const getServerWebhooks = async (req: AuthRequest, res: Response) => {
+  try {
+    const { serverId } = req.params;
+
+    // Verify user has access to the server
+    const server = await prisma.server.findUnique({
+      where: { id: serverId },
+      include: {
+        members: {
+          where: { userId: req.user!.userId },
+        },
+      },
+    });
+
+    if (!server || server.members.length === 0) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+
+    const webhooks = await prisma.webhook.findMany({
+      where: { serverId },
+      include: {
+        channel: {
+          select: {
+            id: true,
+            name: true,
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+
+    const formattedWebhooks = webhooks.map((webhook) => ({
+      id: webhook.id,
+      name: webhook.name,
+      avatar: webhook.avatar,
+      channelId: webhook.channelId,
+      channelName: webhook.channel.name,
+      token: webhook.token,
+      createdAt: webhook.createdAt,
+    }));
+
+    res.json(formattedWebhooks);
+  } catch (error) {
+    logger.error('Failed to get server webhooks', {
+      error,
+      serverId: req.params.serverId,
+    });
+    res.status(500).json({ error: 'Failed to get server webhooks' });
+  }
+};
+
+/**
  * Get webhook details
  * @route GET /api/webhooks/:id
  */
