@@ -137,6 +137,11 @@ app.use('/api/dms', dmsRoutes);
 app.use('/api/templates', templatesRoutes);
 app.use('/api/videos', videosRoutes);
 
+// Bot API routes
+app.use('/api/bots', botsRoutes);
+app.use('/api/v1', botApiLimiter, botApiRoutes);
+app.use('/api/webhooks', webhooksRoutes);
+
 // 404 handler
 app.use((req, res) => {
   res.status(404).json({ error: 'Route not found' });
