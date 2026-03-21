@@ -9,7 +9,8 @@ interface AuthState {
   user: User | null;
   isLoading: boolean;
   setUser: (user: User | null) => void;
-  login: (email: string, password: string) => Promise<void>;
+  setAuth: (user: User, accessToken: string, refreshToken: string) => void;
+  login: (email: string, password: string) => Promise<any>;
   register: (email: string, username: string, password: string) => Promise<void>;
   logout: () => void;
   checkAuth: () => Promise<void>;
@@ -37,8 +38,29 @@ export const useAuthStore = create<AuthState>((set) => ({
     }
   },
 
+  setAuth: (user, accessToken, refreshToken) => {
+    localStorage.setItem('accessToken', accessToken);
+    localStorage.setItem('refreshToken', refreshToken);
+    set({ user });
+    useUserStore.getState().setCurrentUser(user);
+
+    // Connect to Socket.IO
+    socketService.connect(accessToken, user.id);
+
+    // Initialize encryption
+    encryptionService.initialize(user.id).catch((error) => {
+      console.error('Failed to initialize encryption:', error);
+    });
+  },
+
   login: async (email, password) => {
     const response = await api.post('/auth/login', { email, password });
+
+    // Check if 2FA is required
+    if (response.data.requires2FA) {
+      return response.data;
+    }
+
     const { user, accessToken, refreshToken } = response.data;
 
     localStorage.setItem('accessToken', accessToken);
@@ -51,6 +73,8 @@ export const useAuthStore = create<AuthState>((set) => ({
 
     // Initialize encryption
     await encryptionService.initialize(user.id);
+
+    return response.data;
   },
 
   register: async (email, username, password) => {

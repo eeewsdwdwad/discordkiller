@@ -13,6 +13,7 @@ export function CreateChannelModal({ isOpen, onClose, serverId }: CreateChannelM
   const [formData, setFormData] = useState({
     name: '',
     type: 'TEXT' as 'TEXT' | 'VOICE',
+    nsfw: false,
   });
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -26,8 +27,9 @@ export function CreateChannelModal({ isOpen, onClose, serverId }: CreateChannelM
       await createChannel(serverId, {
         name: formData.name.toLowerCase().replace(/\s+/g, '-'),
         type: formData.type,
+        nsfw: formData.nsfw,
       });
-      setFormData({ name: '', type: 'TEXT' });
+      setFormData({ name: '', type: 'TEXT', nsfw: false });
       onClose();
     } catch (err: any) {
       setError(err.response?.data?.error || 'Failed to create channel');
@@ -37,7 +39,7 @@ export function CreateChannelModal({ isOpen, onClose, serverId }: CreateChannelM
   };
 
   const handleClose = () => {
-    setFormData({ name: '', type: 'TEXT' });
+    setFormData({ name: '', type: 'TEXT', nsfw: false });
     setError('');
     onClose();
   };
@@ -88,6 +90,19 @@ export function CreateChannelModal({ isOpen, onClose, serverId }: CreateChannelM
           fullWidth
           helperText="Use lowercase letters, numbers, and hyphens only"
         />
+
+        <div className="flex items-center gap-2">
+          <input
+            type="checkbox"
+            id="nsfw-toggle"
+            checked={formData.nsfw}
+            onChange={(e) => setFormData({ ...formData, nsfw: e.target.checked })}
+            className="w-4 h-4 text-indigo-600 bg-gray-700 border-gray-600 rounded focus:ring-indigo-500"
+          />
+          <label htmlFor="nsfw-toggle" className="text-sm text-gray-300">
+            Mark as NSFW (Age-restricted)
+          </label>
+        </div>
 
         {error && (
           <div

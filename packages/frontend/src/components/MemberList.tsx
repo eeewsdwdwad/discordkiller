@@ -75,44 +75,48 @@ export function MemberList({ serverId }: MemberListProps) {
 
   return (
     <div className="p-4 space-y-2">
-      <h3 className="text-sm font-semibold text-gray-400 uppercase mb-3">
+      <h2 className="text-sm font-semibold text-gray-400 uppercase mb-3">
         Members — {members.length}
-      </h3>
-      {members.map((member) => (
-        <div
-          key={member.id}
-          className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-700/50 transition-colors"
-        >
-          <UserAvatar
-            username={member.user.username}
-            avatar={member.user.avatar}
-            status={member.user.status as any}
-            size="sm"
-            showStatus
-          />
-          <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2">
-              <span className="text-white font-medium truncate">
-                {member.user.username}
-              </span>
-              <Badge variant={getRoleBadgeVariant(member.role)} size="sm">
-                {member.role}
-              </Badge>
-            </div>
-          </div>
-          {member.role !== 'OWNER' && (
-            <div className="flex gap-1">
-              <button
-                onClick={() => handleKick(member.user.id)}
-                className="px-2 py-1 text-xs text-red-400 hover:bg-red-500/10 rounded transition-colors"
-                title="Remove member"
-              >
-                Kick
-              </button>
-            </div>
-          )}
-        </div>
-      ))}
+      </h2>
+      <nav aria-label="Server members">
+        <ul className="space-y-2" role="list">
+          {members.map((member) => (
+            <li
+              key={member.id}
+              className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-700/50 transition-colors"
+            >
+              <UserAvatar
+                username={member.user.username}
+                avatar={member.user.avatar}
+                status={member.user.status as any}
+                size="sm"
+                showStatus
+              />
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center gap-2">
+                  <span className="text-white font-medium truncate">
+                    {member.user.username}
+                  </span>
+                  <Badge variant={getRoleBadgeVariant(member.role)} size="sm">
+                    {member.role}
+                  </Badge>
+                </div>
+              </div>
+              {member.role !== 'OWNER' && (
+                <div className="flex gap-1">
+                  <button
+                    onClick={() => handleKick(member.user.id)}
+                    className="px-2 py-1 text-xs text-red-400 hover:bg-red-500/10 rounded transition-colors"
+                    aria-label={`Remove ${member.user.username} from server`}
+                  >
+                    Kick
+                  </button>
+                </div>
+              )}
+            </li>
+          ))}
+        </ul>
+      </nav>
     </div>
   );
 }

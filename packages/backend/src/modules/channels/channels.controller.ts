@@ -65,6 +65,7 @@ export const createChannel = async (req: AuthRequest, res: Response) => {
         type: data.type,
         serverId,
         categoryId: data.categoryId,
+        nsfw: data.nsfw || false,
         position: (highestPosition?.position ?? -1) + 1,
       },
     });
@@ -192,6 +193,7 @@ export const updateChannel = async (req: AuthRequest, res: Response) => {
         ...(data.name && { name: data.name }),
         ...(data.position !== undefined && { position: data.position }),
         ...(data.categoryId !== undefined && { categoryId: data.categoryId }),
+        ...(data.nsfw !== undefined && { nsfw: data.nsfw }),
       },
     });
 

@@ -13,6 +13,7 @@ import { EventsPage } from './pages/EventsPage';
 import { EventDetailPage } from './pages/EventDetailPage';
 import SubscriptionPage from './pages/SubscriptionPage';
 import SubscriptionSuccessPage from './pages/SubscriptionSuccessPage';
+import DMsPage from './pages/dms/DMsPage';
 
 function App() {
   const { user, isLoading, checkAuth } = useAuthStore();
@@ -65,6 +66,10 @@ function App() {
       <Route
         path="/friends"
         element={user ? <FriendsPage /> : <Navigate to="/login" replace />}
+      />
+      <Route
+        path="/dms/:userId?"
+        element={user ? <DMsPage /> : <Navigate to="/login" replace />}
       />
       <Route
         path="/servers/:serverId/events"

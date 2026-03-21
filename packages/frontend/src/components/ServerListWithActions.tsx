@@ -64,7 +64,7 @@ export function ServerListWithActions() {
 
   return (
     <>
-      <div className="w-20 bg-gray-900 flex flex-col items-center py-3 space-y-2 overflow-y-auto">
+      <nav className="w-20 bg-gray-900 flex flex-col items-center py-3 space-y-2 overflow-y-auto" aria-label="Server navigation">
         {/* Home Button */}
         <button
           onClick={() => setCurrentServer(null)}
@@ -73,12 +73,13 @@ export function ServerListWithActions() {
               ? 'bg-indigo-600 rounded-2xl'
               : 'bg-gray-700 hover:bg-indigo-500'
           }`}
-          title="Home"
+          aria-label="Home"
+          aria-current={!currentServer ? 'page' : undefined}
         >
-          <span className="text-white font-semibold text-xl">🏠</span>
+          <span className="text-white font-semibold text-xl" aria-hidden="true">🏠</span>
         </button>
 
-        <div className="w-8 h-0.5 bg-gray-700 rounded-full" />
+        <div className="w-8 h-0.5 bg-gray-700 rounded-full" role="separator" aria-hidden="true" />
 
         {/* Server List */}
         {servers.map((server) => (
@@ -91,16 +92,18 @@ export function ServerListWithActions() {
                 ? 'bg-indigo-600 rounded-2xl'
                 : 'bg-gray-700 hover:bg-indigo-500'
             }`}
-            title={server.name}
+            aria-label={server.name}
+            aria-current={currentServer?.id === server.id ? 'page' : undefined}
           >
             {server.icon ? (
               <img
                 src={server.icon}
-                alt={server.name}
+                alt=""
                 className="w-full h-full rounded-full object-cover"
+                aria-hidden="true"
               />
             ) : (
-              <span className="text-white font-semibold text-lg">
+              <span className="text-white font-semibold text-lg" aria-hidden="true">
                 {server.name.slice(0, 2).toUpperCase()}
               </span>
             )}
@@ -111,22 +114,22 @@ export function ServerListWithActions() {
         <button
           onClick={handleCreateServer}
           className="w-12 h-12 rounded-full bg-gray-700 hover:bg-green-600 hover:rounded-2xl flex items-center justify-center transition-all"
-          title="Add a Server"
+          aria-label="Add a server"
         >
-          <span className="text-white text-2xl">+</span>
+          <span className="text-white text-2xl" aria-hidden="true">+</span>
         </button>
 
-        <div className="w-8 h-0.5 bg-gray-700 rounded-full" />
+        <div className="w-8 h-0.5 bg-gray-700 rounded-full" role="separator" aria-hidden="true" />
 
         {/* Discover Servers Button */}
         <button
           onClick={() => navigate('/discovery')}
           className="w-12 h-12 rounded-full bg-gray-700 hover:bg-purple-600 hover:rounded-2xl flex items-center justify-center transition-all"
-          title="Discover Servers"
+          aria-label="Discover servers"
         >
-          <span className="text-xl">🔍</span>
+          <span className="text-xl" aria-hidden="true">🔍</span>
         </button>
-      </div>
+      </nav>
 
       <CreateServerModal
         isOpen={showCreateModal}

@@ -126,9 +126,9 @@ export class MetricsService {
         },
       });
 
-      console.log(`Metrics collected for server ${serverId}`);
+      logger.debug('Metrics collected for server', { serverId });
     } catch (error) {
-      console.error(`Error collecting metrics for server ${serverId}:`, error);
+      logger.error('Failed to collect metrics for server', { error, serverId });
       throw error;
     }
   }

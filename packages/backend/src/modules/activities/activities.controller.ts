@@ -92,7 +92,7 @@ export const clearActivity = async (req: Request, res: Response) => {
 
     res.json({ message: 'Activity cleared' });
   } catch (error) {
-    console.error('Error clearing activity:', error);
+    logger.error('Failed to clear activity', { error, userId: (req as any).user?.id });
     res.status(500).json({ error: 'Failed to clear activity' });
   }
 };

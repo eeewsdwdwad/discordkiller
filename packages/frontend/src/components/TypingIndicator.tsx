@@ -40,7 +40,12 @@ export function TypingIndicator({ channelId }: TypingIndicatorProps) {
   const text = count === 1 ? 'Someone is typing...' : `${count} people are typing...`;
 
   return (
-    <div className="px-4 py-2 text-sm text-gray-400 italic">
+    <div
+      className="px-4 py-2 text-sm text-gray-400 italic"
+      role="status"
+      aria-live="polite"
+      aria-atomic="true"
+    >
       {text}
     </div>
   );

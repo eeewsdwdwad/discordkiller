@@ -1,0 +1,533 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserStatus {
+  ONLINE
+  IDLE
+  DND
+  OFFLINE
+}
+
+model User {
+  id           String     @id @default(uuid())
+  email        String     @unique
+  username     String     @unique
+  passwordHash String     @map("password_hash")
+  avatar       String?
+  bio          String?    @db.Text
+  status       UserStatus @default(OFFLINE)
+  customStatus String?    @map("custom_status")
+  createdAt    DateTime   @default(now()) @map("created_at")
+  updatedAt    DateTime   @updatedAt @map("updated_at")
+
+  serverMembers  ServerMember[]
+  ownedServers   Server[]         @relation("ServerOwner")
+  messages       Message[]
+  voiceSessions  VoiceSession[]
+  TwoFactorAuth  TwoFactorAuth?
+  Emoji          Emoji[]
+  ServerTemplate ServerTemplate[]
+  TemplateReview TemplateReview[]
+  ServerFolder   ServerFolder[]
+  AuditLog       AuditLog[]
+
+  @@map("users")
+}
+
+model Server {
+  id        String   @id @default(uuid())
+  name      String
+  icon      String?
+  banner    String?
+  ownerId   String   @map("owner_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  owner        User           @relation("ServerOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  members      ServerMember[]
+  channels     Channel[]
+  invites      Invite[]
+  roles        Role[]
+  ServerMetric ServerMetric[]
+  Emoji        Emoji[]
+  Sticker      Sticker[]
+  AuditLog     AuditLog[]
+
+  @@map("servers")
+}
+
+enum ServerRole {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+model ServerMember {
+  id       String     @id @default(uuid())
+  serverId String     @map("server_id")
+  userId   String     @map("user_id")
+  role     ServerRole @default(MEMBER)
+  joinedAt DateTime   @default(now()) @map("joined_at")
+
+  server Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([serverId, userId])
+  @@map("server_members")
+}
+
+enum ChannelType {
+  TEXT
+  VOICE
+}
+
+model Channel {
+  id         String      @id @default(uuid())
+  serverId   String      @map("server_id")
+  name       String
+  type       ChannelType @default(TEXT)
+  position   Int         @default(0)
+  categoryId String?     @map("category_id")
+  createdAt  DateTime    @default(now()) @map("created_at")
+  updatedAt  DateTime    @updatedAt @map("updated_at")
+
+  server        Server         @relation(fields: [serverId], references: [id], onDelete: Cascade)
+  messages      Message[]
+  voiceSessions VoiceSession[]
+
+  @@map("channels")
+}
+
+model Message {
+  id        String    @id @default(uuid())
+  channelId String    @map("channel_id")
+  userId    String    @map("user_id")
+  content   String    @db.Text
+  editedAt  DateTime? @map("edited_at")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  channel Channel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([channelId, createdAt])
+  @@map("messages")
+}
+
+model VoiceSession {
+  id        String    @id @default(uuid())
+  channelId String    @map("channel_id")
+  userId    String    @map("user_id")
+  joinedAt  DateTime  @default(now()) @map("joined_at")
+  leftAt    DateTime? @map("left_at")
+
+  channel Channel @relation(fields: [channelId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("voice_sessions")
+}
+
+model Invite {
+  id        String    @id @default(uuid())
+  serverId  String    @map("server_id")
+  code      String    @unique
+  creatorId String    @map("creator_id")
+  expiresAt DateTime? @map("expires_at")
+  maxUses   Int?      @map("max_uses")
+  uses      Int       @default(0)
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  server Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
+
+  @@map("invites")
+}
+
+model Role {
+  id          String @id @default(uuid())
+  serverId    String @map("server_id")
+  name        String
+  permissions Int    @default(0)
+  color       String @default("#99AAB5")
+  position    Int    @default(0)
+
+  server Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
+
+  @@map("roles")
+}
+
+// Browser Profile Management
+
+enum ProfileStatus {
+  ACTIVE
+  INACTIVE
+  ARCHIVED
+}
+
+enum CanvasNoiseMode {
+  OFF
+  LOW
+  MEDIUM
+  HIGH
+}
+
+model ProfileGroup {
+  id        String   @id @default(uuid())
+  name      String
+  color     String   @default("#3B82F6")
+  userId    String   @map("user_id")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  profiles Profile[]
+
+  @@map("profile_groups")
+}
+
+model Profile {
+  id             String        @id @default(uuid())
+  name           String
+  notes          String?       @db.Text
+  status         ProfileStatus @default(ACTIVE)
+  groupId        String?       @map("group_id")
+  userId         String        @map("user_id")
+  platformPreset String?       @map("platform_preset")
+  proxyId        String?       @map("proxy_id")
+  startupUrls    String[]      @default([]) @map("startup_urls")
+  lastUsed       DateTime?     @map("last_used")
+  useCount       Int           @default(0) @map("use_count")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  updatedAt      DateTime      @updatedAt @map("updated_at")
+
+  group       ProfileGroup? @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  fingerprint Fingerprint?
+  tags        ProfileTag[]
+  cookies     Cookie[]
+  extensions  Extension[]
+
+  @@index([userId, status])
+  @@index([groupId])
+  @@map("profiles")
+}
+
+model Fingerprint {
+  id        String @id @default(uuid())
+  profileId String @unique @map("profile_id")
+
+  // Navigator properties
+  userAgent           String   @map("user_agent")
+  platform            String
+  language            String
+  languages           String[]
+  hardwareConcurrency Int      @map("hardware_concurrency")
+  deviceMemory        Int      @map("device_memory")
+  maxTouchPoints      Int      @default(0) @map("max_touch_points")
+  vendor              String   @default("Google Inc.")
+
+  // Screen properties
+  screenWidth  Int   @map("screen_width")
+  screenHeight Int   @map("screen_height")
+  availWidth   Int   @map("avail_width")
+  availHeight  Int   @map("avail_height")
+  colorDepth   Int   @map("color_depth")
+  pixelDepth   Int   @map("pixel_depth")
+  pixelRatio   Float @map("pixel_ratio")
+
+  // WebGL
+  webglVendor   String  @map("webgl_vendor")
+  webglRenderer String  @map("webgl_renderer")
+  webglUnmasked Boolean @default(true) @map("webgl_unmasked")
+
+  // Canvas
+  canvasNoise CanvasNoiseMode @default(MEDIUM) @map("canvas_noise")
+
+  // Audio
+  audioNoise Boolean @default(true) @map("audio_noise")
+
+  // Fonts
+  fonts String[] @default([])
+
+  // Timezone & Geolocation
+  timezone            String
+  timezoneOffset      Int    @map("timezone_offset")
+  geolocationLat      Float? @map("geolocation_lat")
+  geolocationLon      Float? @map("geolocation_lon")
+  geolocationAccuracy Float? @default(100) @map("geolocation_accuracy")
+
+  // Media devices
+  mediaDevices Json @default("{}") @map("media_devices")
+
+  // WebRTC
+  webrtcEnabled  Boolean  @default(true) @map("webrtc_enabled")
+  webrtcPublicIp String?  @map("webrtc_public_ip")
+  webrtcLocalIps String[] @default([]) @map("webrtc_local_ips")
+
+  // Battery
+  batteryEnabled  Boolean @default(true) @map("battery_enabled")
+  batteryLevel    Float?  @default(0.95) @map("battery_level")
+  batteryCharging Boolean @default(true) @map("battery_charging")
+
+  // Connection
+  connectionType     String @default("4g") @map("connection_type")
+  connectionDownlink Float  @default(10) @map("connection_downlink")
+  connectionRtt      Int    @default(50) @map("connection_rtt")
+
+  // Plugins
+  plugins Json @default("[]") @map("plugins")
+
+  // Do Not Track
+  doNotTrack String? @default("1") @map("do_not_track")
+
+  // Client rects
+  clientRectsNoise Boolean @default(true) @map("client_rects_noise")
+
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@map("fingerprints")
+}
+
+model ProfileTag {
+  id        String   @id @default(uuid())
+  profileId String   @map("profile_id")
+  name      String
+  color     String   @default("#6B7280")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@unique([profileId, name])
+  @@map("profile_tags")
+}
+
+model Cookie {
+  id        String    @id @default(uuid())
+  profileId String    @map("profile_id")
+  name      String
+  value     String    @db.Text
+  domain    String
+  path      String    @default("/")
+  expires   DateTime?
+  httpOnly  Boolean   @default(false) @map("http_only")
+  secure    Boolean   @default(false)
+  sameSite  String?   @map("same_site")
+  createdAt DateTime  @default(now()) @map("created_at")
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId])
+  @@map("cookies")
+}
+
+model Extension {
+  id        String   @id @default(uuid())
+  profileId String   @map("profile_id")
+  name      String
+  path      String
+  enabled   Boolean  @default(true)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  profile Profile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+
+  @@index([profileId])
+  @@map("extensions")
+}
+
+// Server Analytics and Insights
+
+model ServerMetric {
+  id            String   @id @default(uuid())
+  serverId      String   @map("server_id")
+  date          DateTime
+  memberCount   Int      @map("member_count")
+  activeMembers Int      @map("active_members")
+  messageCount  Int      @map("message_count")
+  voiceMinutes  Int      @map("voice_minutes")
+  newMembers    Int      @map("new_members")
+  leftMembers   Int      @map("left_members")
+
+  server Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
+
+  @@unique([serverId, date])
+  @@index([serverId])
+  @@map("server_metrics")
+}
+
+// Two-Factor Authentication
+
+model TwoFactorAuth {
+  id          String   @id @default(uuid())
+  userId      String   @unique @map("user_id")
+  secret      String // Encrypted TOTP secret
+  enabled     Boolean  @default(false)
+  backupCodes String[] @map("backup_codes") // Hashed backup codes
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("two_factor_auth")
+}
+
+// Custom Emojis and Stickers
+
+model Emoji {
+  id        String   @id @default(uuid())
+  serverId  String?  @map("server_id")
+  userId    String?  @map("user_id")
+  name      String
+  imageUrl  String   @map("image_url")
+  animated  Boolean  @default(false)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  server Server? @relation(fields: [serverId], references: [id], onDelete: Cascade)
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([serverId, name])
+  @@index([serverId])
+  @@index([userId])
+  @@map("emojis")
+}
+
+enum StickerFormat {
+  PNG
+  APNG
+  LOTTIE
+}
+
+model Sticker {
+  id          String        @id @default(uuid())
+  serverId    String?       @map("server_id")
+  name        String
+  description String?
+  imageUrl    String        @map("image_url")
+  format      StickerFormat
+  createdAt   DateTime      @default(now()) @map("created_at")
+
+  server Server? @relation(fields: [serverId], references: [id], onDelete: Cascade)
+
+  @@index([serverId])
+  @@map("stickers")
+}
+
+// Server Templates System
+
+model ServerTemplate {
+  id          String   @id @default(uuid())
+  name        String
+  description String   @db.Text
+  category    String
+  icon        String?
+  banner      String?
+  creatorId   String   @map("creator_id")
+  public      Boolean  @default(false)
+  uses        Int      @default(0)
+  rating      Float    @default(0)
+  data        Json
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  creator User             @relation(fields: [creatorId], references: [id])
+  reviews TemplateReview[]
+
+  @@index([category])
+  @@index([public])
+  @@map("server_templates")
+}
+
+model TemplateReview {
+  id         String   @id @default(uuid())
+  templateId String   @map("template_id")
+  userId     String   @map("user_id")
+  rating     Int
+  comment    String?  @db.Text
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  template ServerTemplate @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  user     User           @relation(fields: [userId], references: [id])
+
+  @@unique([templateId, userId])
+  @@map("template_reviews")
+}
+
+// Server Folders System
+
+model ServerFolder {
+  id        String   @id @default(uuid())
+  userId    String   @map("user_id")
+  name      String
+  color     String   @default("#5865F2")
+  position  Int
+  collapsed Boolean  @default(false)
+  serverIds String[] @map("server_ids")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("server_folders")
+}
+
+// Audit Log System
+
+model AuditLog {
+  id         String   @id @default(uuid())
+  serverId   String   @map("server_id")
+  userId     String?  @map("user_id")
+  action     String
+  targetType String?  @map("target_type")
+  targetId   String?  @map("target_id")
+  changes    Json?
+  reason     String?
+  metadata   Json?
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  server Server @relation(fields: [serverId], references: [id], onDelete: Cascade)
+  user   User?  @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([serverId, createdAt])
+  @@index([userId])
+  @@index([action])
+  @@index([targetType])
+  @@map("audit_logs")
+}
+
+// Server Analytics and Insights
+
+// Badges System
+
+model badges {
+  id          String        @id @default(uuid())
+  name        String
+  description String
+  icon        String
+  type        BadgeType
+  created_at  DateTime      @default(now())
+  user_badges user_badges[]
+
+  @@map("badges")
+}
+
+model user_badges {
+  id         String   @id @default(uuid())
+  user_id    String
+  badge_id   String
+  earned_at  DateTime @default(now())
+  badge      badges   @relation(fields: [badge_id], references: [id], onDelete: Cascade)
+  user       User     @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([user_id, badge_id])
+  @@map("user_badges")
+}
+
+enum BadgeType {
+  PLATFORM
+  ACHIEVEMENT
+  SERVER
+}

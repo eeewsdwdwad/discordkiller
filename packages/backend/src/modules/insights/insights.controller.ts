@@ -119,7 +119,7 @@ export class InsightsController {
 
       res.json({ growth: metrics });
     } catch (error) {
-      console.error('Error fetching member growth:', error);
+      logger.error('Failed to fetch member growth', { error, serverId: req.params.id });
       res.status(500).json({ error: 'Failed to fetch member growth' });
     }
   }
@@ -202,7 +202,7 @@ export class InsightsController {
         peakHours,
       });
     } catch (error) {
-      console.error('Error fetching activity metrics:', error);
+      logger.error('Failed to fetch activity metrics', { error, serverId: req.params.id });
       res.status(500).json({ error: 'Failed to fetch activity metrics' });
     }
   }
@@ -290,7 +290,7 @@ export class InsightsController {
         totalReactions: reactionCount,
       });
     } catch (error) {
-      console.error('Error fetching engagement metrics:', error);
+      logger.error('Failed to fetch engagement metrics', { error, serverId: req.params.id });
       res.status(500).json({ error: 'Failed to fetch engagement metrics' });
     }
   }
@@ -391,7 +391,7 @@ export class InsightsController {
         },
       });
     } catch (error) {
-      console.error('Error fetching retention analysis:', error);
+      logger.error('Failed to fetch retention analysis', { error, serverId: req.params.id });
       res.status(500).json({ error: 'Failed to fetch retention analysis' });
     }
   }
