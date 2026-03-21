@@ -3,6 +3,33 @@ import { createChannelSchema, updateChannelSchema } from '@nexus/shared';
 import prisma from '../../config/database.js';
 import { AuthRequest } from '../../middleware/auth.js';
 
+/**
+ * Create a new channel in a server.
+ * Only server owners and admins can create channels.
+ *
+ * @route POST /api/servers/:serverId/channels
+ * @param req - Authenticated request with serverId param and channel data
+ * @param res - Express response object
+ * @returns Created channel object
+ * @requires Authentication and ADMIN/OWNER role
+ *
+ * @example
+ * Request body:
+ * {
+ *   "name": "general-chat",
+ *   "type": "TEXT",
+ *   "categoryId": "uuid" // optional
+ * }
+ *
+ * Response (201):
+ * {
+ *   "id": "uuid",
+ *   "serverId": "uuid",
+ *   "name": "general-chat",
+ *   "type": "TEXT",
+ *   "position": 0
+ * }
+ */
 export const createChannel = async (req: AuthRequest, res: Response) => {
   try {
     const { serverId } = req.params;
@@ -50,6 +77,28 @@ export const createChannel = async (req: AuthRequest, res: Response) => {
   }
 };
 
+/**
+ * Get all channels in a server.
+ * Returns channels ordered by position.
+ *
+ * @route GET /api/servers/:serverId/channels
+ * @param req - Authenticated request with serverId param
+ * @param res - Express response object
+ * @returns Array of channel objects
+ * @requires Authentication and server membership
+ *
+ * @example
+ * Response (200):
+ * [
+ *   {
+ *     "id": "uuid",
+ *     "serverId": "uuid",
+ *     "name": "general",
+ *     "type": "TEXT",
+ *     "position": 0
+ *   }
+ * ]
+ */
 export const getServerChannels = async (req: AuthRequest, res: Response) => {
   try {
     const { serverId } = req.params;

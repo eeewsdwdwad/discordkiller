@@ -3,6 +3,37 @@ import { createServerSchema, updateServerSchema } from '@nexus/shared';
 import prisma from '../../config/database.js';
 import { AuthRequest } from '../../middleware/auth.js';
 
+/**
+ * Create a new server.
+ * Automatically creates the user as owner and adds a default "general" channel.
+ *
+ * @route POST /api/servers
+ * @param req - Authenticated request with server data
+ * @param res - Express response object
+ * @returns Created server with channels and members
+ * @requires Authentication
+ *
+ * @example
+ * Request body:
+ * {
+ *   "name": "My Server",
+ *   "icon": "data:image/png;base64,..." // optional
+ * }
+ *
+ * Response (201):
+ * {
+ *   "id": "uuid",
+ *   "name": "My Server",
+ *   "icon": "url",
+ *   "ownerId": "uuid",
+ *   "channels": [
+ *     { "id": "uuid", "name": "general", "type": "TEXT" }
+ *   ],
+ *   "members": [
+ *     { "userId": "uuid", "role": "OWNER" }
+ *   ]
+ * }
+ */
 export const createServer = async (req: AuthRequest, res: Response) => {
   try {
     const data = createServerSchema.parse(req.body);
@@ -53,6 +84,29 @@ export const createServer = async (req: AuthRequest, res: Response) => {
   }
 };
 
+/**
+ * Get all servers the authenticated user is a member of.
+ * Includes channels and member information for each server.
+ *
+ * @route GET /api/servers
+ * @param req - Authenticated request
+ * @param res - Express response object
+ * @returns Array of server objects with channels and members
+ * @requires Authentication
+ *
+ * @example
+ * Response (200):
+ * [
+ *   {
+ *     "id": "uuid",
+ *     "name": "My Server",
+ *     "icon": "url",
+ *     "ownerId": "uuid",
+ *     "channels": [...],
+ *     "members": [...]
+ *   }
+ * ]
+ */
 export const getUserServers = async (req: AuthRequest, res: Response) => {
   try {
     const servers = await prisma.server.findMany({

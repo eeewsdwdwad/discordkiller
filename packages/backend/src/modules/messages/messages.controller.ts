@@ -3,6 +3,37 @@ import { createMessageSchema, updateMessageSchema } from '@nexus/shared';
 import prisma from '../../config/database.js';
 import { AuthRequest } from '../../middleware/auth.js';
 
+/**
+ * Create a new message in a channel.
+ * Broadcasts the message to all channel members via WebSocket.
+ *
+ * @route POST /api/channels/:channelId/messages
+ * @param req - Authenticated request with message data
+ * @param res - Express response object
+ * @returns Created message object with user information
+ * @requires Authentication and channel access
+ *
+ * @example
+ * Request body:
+ * {
+ *   "channelId": "uuid",
+ *   "content": "Hello world!"
+ * }
+ *
+ * Response (201):
+ * {
+ *   "id": "uuid",
+ *   "channelId": "uuid",
+ *   "userId": "uuid",
+ *   "content": "Hello world!",
+ *   "createdAt": "2026-03-21T10:00:00Z",
+ *   "user": {
+ *     "id": "uuid",
+ *     "username": "johndoe",
+ *     "avatar": "url"
+ *   }
+ * }
+ */
 export const createMessage = async (req: AuthRequest, res: Response) => {
   try {
     const data = createMessageSchema.parse(req.body);
@@ -62,6 +93,34 @@ export const createMessage = async (req: AuthRequest, res: Response) => {
   }
 };
 
+/**
+ * Get message history for a channel with pagination.
+ * Returns messages in reverse chronological order (newest first).
+ *
+ * @route GET /api/channels/:channelId/messages
+ * @param req - Authenticated request with channelId param and query params
+ * @param res - Express response object
+ * @returns Paginated message array with user information
+ * @requires Authentication and channel access
+ *
+ * @example
+ * Query params:
+ * - limit: Number of messages (1-100, default: 50)
+ * - before: Message ID for pagination (optional)
+ *
+ * Response (200):
+ * {
+ *   "messages": [
+ *     {
+ *       "id": "uuid",
+ *       "content": "Hello!",
+ *       "createdAt": "2026-03-21T10:00:00Z",
+ *       "user": { "id": "uuid", "username": "johndoe" }
+ *     }
+ *   ],
+ *   "hasMore": true
+ * }
+ */
 export const getChannelMessages = async (req: AuthRequest, res: Response) => {
   try {
     const { channelId } = req.params;
