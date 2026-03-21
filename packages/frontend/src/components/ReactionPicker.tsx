@@ -45,7 +45,7 @@ export function ReactionPicker({ onSelect, onClose, position }: ReactionPickerPr
   return (
     <div
       ref={pickerRef}
-      className="fixed z-50 bg-gray-800 border border-gray-700 rounded-lg shadow-xl p-3"
+      className="fixed z-50 bg-background-secondary border border-border-primary rounded-lg shadow-xl p-3"
       style={{
         left: `${position.x}px`,
         top: `${position.y}px`,
@@ -60,7 +60,7 @@ export function ReactionPicker({ onSelect, onClose, position }: ReactionPickerPr
               onSelect(emoji);
               onClose();
             }}
-            className="w-8 h-8 flex items-center justify-center text-xl hover:bg-gray-700 rounded transition-colors"
+            className="w-8 h-8 flex items-center justify-center text-xl hover:bg-background-hover rounded transition-colors"
             title={emoji}
           >
             {emoji}

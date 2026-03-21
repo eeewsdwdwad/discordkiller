@@ -42,15 +42,15 @@ export function MessageReactions({
             onMouseLeave={() => setHoveredEmoji(null)}
             className={`flex items-center gap-1 px-2 py-0.5 rounded border text-sm transition-colors ${
               reaction.hasReacted
-                ? 'bg-indigo-600/20 border-indigo-500 text-indigo-300'
-                : 'bg-gray-800/50 border-gray-700 text-gray-300 hover:bg-gray-700 hover:border-gray-600'
+                ? 'bg-primary-600/20 border-primary-500 text-primary-300'
+                : 'bg-background-tertiary/50 border-border-primary text-text-secondary hover:bg-background-hover hover:border-border-secondary'
             }`}
           >
             <span>{reaction.emoji}</span>
             <span className="text-xs">{reaction.count}</span>
           </button>
           {hoveredEmoji === reaction.emoji && reaction.users.length > 0 && (
-            <div className="absolute bottom-full left-0 mb-2 z-10 bg-gray-900 border border-gray-700 rounded px-2 py-1 text-xs text-gray-300 whitespace-nowrap shadow-lg">
+            <div className="absolute bottom-full left-0 mb-2 z-10 bg-background-tertiary border border-border-primary rounded px-2 py-1 text-xs text-text-secondary whitespace-nowrap shadow-lg">
               {reaction.users.map((user) => user.username).join(', ')}
             </div>
           )}
@@ -58,7 +58,7 @@ export function MessageReactions({
       ))}
       <button
         onClick={(e) => onShowPicker(e)}
-        className="flex items-center justify-center w-7 h-7 rounded border border-gray-700 text-gray-400 hover:bg-gray-700 hover:border-gray-600 hover:text-gray-300 transition-colors"
+        className="flex items-center justify-center w-7 h-7 rounded border border-border-primary text-text-muted hover:bg-background-hover hover:border-border-secondary hover:text-text-secondary transition-colors"
         title="Add reaction"
       >
         <span className="text-sm">➕</span>
