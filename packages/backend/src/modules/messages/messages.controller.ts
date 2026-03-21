@@ -67,7 +67,7 @@ export const createMessage = async (req: AuthRequest, res: Response) => {
         userId: req.user!.userId,
         encrypted: (data as any).encrypted || false,
         senderKeyId: (data as any).senderKeyId || null,
-        embeds: videoEmbeds.length > 0 ? { videos: videoEmbeds } : null,
+        embeds: videoEmbeds.length > 0 ? ({ videos: videoEmbeds } as any) : null,
       },
       include: {
         user: {
@@ -410,7 +410,7 @@ export const forwardMessage = async (req: AuthRequest, res: Response) => {
           originalChannelId: originalMessage.channelId,
           originalTimestamp: originalMessage.createdAt.toISOString(),
           forwardedBy: req.user!.userId,
-        },
+        } as any,
       },
       include: {
         user: {
