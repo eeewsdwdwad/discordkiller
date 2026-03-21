@@ -138,3 +138,23 @@ export const getMe = async (req: AuthRequest, res: Response) => {
     res.status(500).json({ error: 'Failed to get user' });
   }
 };
+
+export const refreshToken = async (req: Request, res: Response) => {
+  try {
+    const { refreshToken } = req.body;
+    
+    if (!refreshToken) {
+      return res.status(401).json({ error: 'Refresh token required' });
+    }
+    
+    const payload = verifyRefreshToken(refreshToken);
+    const accessToken = generateAccessToken({ 
+      userId: payload.userId, 
+      email: payload.email 
+    });
+    
+    res.json({ accessToken });
+  } catch (error) {
+    return res.status(401).json({ error: 'Invalid or expired refresh token' });
+  }
+};

@@ -28,3 +28,4 @@ export { CreateChannelModal } from './CreateChannelModal';
 export { MessageList } from './MessageList';
 export { MessageInput } from './MessageInput';
 export { TypingIndicator } from './TypingIndicator';
+export { ProfileCard } from './ProfileCard';

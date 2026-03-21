@@ -1,27 +1,17 @@
 import { createServer } from 'http';
-import { Server } from 'socket.io';
 import app from './app.js';
 import { env } from './config/env.js';
 import prisma from './config/database.js';
 import redis from './config/redis.js';
+import { initializeSocketIO } from './config/socket.js';
 
 const httpServer = createServer(app);
 
-const io = new Server(httpServer, {
-  cors: {
-    origin: env.FRONTEND_URL,
-    credentials: true,
-  },
-});
+// Initialize Socket.IO with authentication
+const io = initializeSocketIO(httpServer);
 
-// Socket.IO connection handling
-io.on('connection', (socket) => {
-  console.log('Client connected:', socket.id);
-
-  socket.on('disconnect', () => {
-    console.log('Client disconnected:', socket.id);
-  });
-});
+// Make io available to controllers
+app.set('io', io);
 
 const PORT = parseInt(env.PORT, 10);
 

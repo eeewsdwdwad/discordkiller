@@ -1,4 +1,5 @@
 import { Response } from 'express';
+import { updateMessageSchema } from '@nexus/shared';
 import { createMessageSchema } from '@nexus/shared';
 import prisma from '../../config/database.js';
 import { AuthRequest } from '../../middleware/auth.js';
@@ -65,7 +66,7 @@ export const createMessage = async (req: AuthRequest, res: Response) => {
 export const getChannelMessages = async (req: AuthRequest, res: Response) => {
   try {
     const { channelId } = req.params;
-    const limit = parseInt(req.query.limit as string) || 50;
+    const limit = Math.min(Math.max(parseInt(req.query.limit as string) || 50, 1), 100);
     const before = req.query.before as string;
 
     // Verify user has access to channel
@@ -126,12 +127,8 @@ export const getChannelMessages = async (req: AuthRequest, res: Response) => {
 export const updateMessage = async (req: AuthRequest, res: Response) => {
   try {
     const { id } = req.params;
-    const { content } = req.body;
+    const data = updateMessageSchema.parse(req.body);
     const io = req.app.get('io');
-
-    if (!content || content.trim().length === 0) {
-      return res.status(400).json({ error: 'Message content is required' });
-    }
 
     // Find message
     const message = await prisma.message.findUnique({
@@ -154,7 +151,7 @@ export const updateMessage = async (req: AuthRequest, res: Response) => {
     const updatedMessage = await prisma.message.update({
       where: { id },
       data: {
-        content,
+        content: data.content,
         editedAt: new Date(),
       },
       include: {
@@ -178,6 +175,7 @@ export const updateMessage = async (req: AuthRequest, res: Response) => {
     res.status(500).json({ error: 'Failed to update message' });
   }
 };
+
 
 export const deleteMessage = async (req: AuthRequest, res: Response) => {
   try {

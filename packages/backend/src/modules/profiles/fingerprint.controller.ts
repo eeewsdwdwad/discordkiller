@@ -56,7 +56,7 @@ export const updateFingerprint = async (req: AuthRequest, res: Response) => {
 
     const fingerprint = await prisma.fingerprint.update({
       where: { id: profile.fingerprint.id },
-      data,
+      data: data as any,
     });
 
     res.json(fingerprint);
@@ -91,7 +91,7 @@ export const randomizeFingerprint = async (req: AuthRequest, res: Response) => {
 
     const fingerprint = await prisma.fingerprint.update({
       where: { id: profile.fingerprint.id },
-      data: newFingerprintData,
+      data: newFingerprintData as any,
     });
 
     res.json(fingerprint);

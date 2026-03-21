@@ -6,7 +6,6 @@ import {
   bulkCreateProfilesSchema,
   bulkDeleteProfilesSchema,
   profileQuerySchema,
-  addProfileTagSchema,
   PLATFORM_PRESETS,
 } from '@nexus/shared';
 import prisma from '../../config/database.js';

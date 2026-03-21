@@ -5,8 +5,14 @@ const envSchema = z.object({
   PORT: z.string().default('3000'),
   DATABASE_URL: z.string(),
   REDIS_URL: z.string(),
-  JWT_SECRET: z.string(),
-  JWT_REFRESH_SECRET: z.string(),
+  JWT_SECRET: z.string().min(32).refine(
+    (val) => !val.includes('dev-secret') && !val.includes('change'),
+    { message: 'JWT_SECRET must be changed from default value' }
+  ),
+  JWT_REFRESH_SECRET: z.string().min(32).refine(
+    (val) => !val.includes('dev-secret') && !val.includes('change'),
+    { message: 'JWT_REFRESH_SECRET must be changed from default value' }
+  ),
   JWT_EXPIRES_IN: z.string().default('15m'),
   JWT_REFRESH_EXPIRES_IN: z.string().default('7d'),
   FRONTEND_URL: z.string().default('http://localhost:5173'),

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Profile, ProfileStatus } from '@nexus/shared';
-import { Card } from './Card';
-import { Badge } from './Badge';
+import Card from './Card';
+import Badge from './Badge';
 
 interface ProfileCardProps {
   profile: Profile;

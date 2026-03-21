@@ -1,0 +1,67 @@
+import { PlatformPreset } from '../types/profile';
+
+export const PLATFORM_PRESETS: PlatformPreset[] = [
+  {
+    id: 'amazon-de',
+    name: 'Amazon Germany',
+    platform: 'Amazon',
+    region: 'DE',
+    fingerprint: {
+      platform: 'Win32',
+      language: 'de-DE',
+      languages: ['de-DE', 'de', 'en-US', 'en'],
+      timezone: 'Europe/Berlin',
+      timezoneOffset: -60,
+    },
+    startupUrls: ['https://www.amazon.de'],
+    timezone: 'Europe/Berlin',
+    language: 'de-DE',
+  },
+  {
+    id: 'amazon-us',
+    name: 'Amazon United States',
+    platform: 'Amazon',
+    region: 'US',
+    fingerprint: {
+      platform: 'Win32',
+      language: 'en-US',
+      languages: ['en-US', 'en'],
+      timezone: 'America/New_York',
+      timezoneOffset: 300,
+    },
+    startupUrls: ['https://www.amazon.com'],
+    timezone: 'America/New_York',
+    language: 'en-US',
+  },
+  {
+    id: 'amazon-uk',
+    name: 'Amazon United Kingdom',
+    platform: 'Amazon',
+    region: 'UK',
+    fingerprint: {
+      platform: 'Win32',
+      language: 'en-GB',
+      languages: ['en-GB', 'en'],
+      timezone: 'Europe/London',
+      timezoneOffset: 0,
+    },
+    startupUrls: ['https://www.amazon.co.uk'],
+    timezone: 'Europe/London',
+    language: 'en-GB',
+  },
+  {
+    id: 'general',
+    name: 'General Shopping',
+    platform: 'General',
+    fingerprint: {
+      platform: 'Win32',
+      language: 'en-US',
+      languages: ['en-US', 'en'],
+      timezone: 'America/New_York',
+      timezoneOffset: 300,
+    },
+    startupUrls: [],
+    timezone: 'America/New_York',
+    language: 'en-US',
+  },
+];

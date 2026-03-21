@@ -1,0 +1,232 @@
+import { Response } from 'express';
+import { createMessageSchema } from '@nexus/shared';
+import prisma from '../../config/database.js';
+import { AuthRequest } from '../../middleware/auth.js';
+
+export const createMessage = async (req: AuthRequest, res: Response) => {
+  try {
+    const data = createMessageSchema.parse(req.body);
+    const io = req.app.get('io');
+
+    // Verify user has access to channel
+    const channel = await prisma.channel.findUnique({
+      where: { id: data.channelId },
+      include: {
+        server: {
+          include: {
+            members: {
+              where: { userId: req.user!.userId },
+            },
+          },
+        },
+      },
+    });
+
+    if (!channel) {
+      return res.status(404).json({ error: 'Channel not found' });
+    }
+
+    if (channel.server.members.length === 0) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+
+    // Create message
+    const message = await prisma.message.create({
+      data: {
+        content: data.content,
+        channelId: data.channelId,
+        userId: req.user!.userId,
+      },
+      include: {
+        user: {
+          select: {
+            id: true,
+            username: true,
+            avatar: true,
+            status: true,
+          },
+        },
+      },
+    });
+
+    // Emit message to channel room
+    io.to(`channel:${data.channelId}`).emit('message:new', message);
+
+    res.status(201).json(message);
+  } catch (error: any) {
+    if (error.name === 'ZodError') {
+      return res.status(400).json({ error: error.errors[0].message });
+    }
+    console.error('Create message error:', error);
+    res.status(500).json({ error: 'Failed to create message' });
+  }
+};
+
+export const getChannelMessages = async (req: AuthRequest, res: Response) => {
+  try {
+    const { channelId } = req.params;
+    const limit = parseInt(req.query.limit as string) || 50;
+    const before = req.query.before as string;
+
+    // Verify user has access to channel
+    const channel = await prisma.channel.findUnique({
+      where: { id: channelId },
+      include: {
+        server: {
+          include: {
+            members: {
+              where: { userId: req.user!.userId },
+            },
+          },
+        },
+      },
+    });
+
+    if (!channel) {
+      return res.status(404).json({ error: 'Channel not found' });
+    }
+
+    if (channel.server.members.length === 0) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+
+    // Fetch messages
+    const messages = await prisma.message.findMany({
+      where: {
+        channelId,
+        ...(before && {
+          createdAt: {
+            lt: new Date(before),
+          },
+        }),
+      },
+      include: {
+        user: {
+          select: {
+            id: true,
+            username: true,
+            avatar: true,
+            status: true,
+          },
+        },
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+      take: limit,
+    });
+
+    res.json(messages.reverse());
+  } catch (error) {
+    console.error('Get channel messages error:', error);
+    res.status(500).json({ error: 'Failed to get messages' });
+  }
+};
+
+export const updateMessage = async (req: AuthRequest, res: Response) => {
+  try {
+    const { id } = req.params;
+    const { content } = req.body;
+    const io = req.app.get('io');
+
+    if (!content || content.trim().length === 0) {
+      return res.status(400).json({ error: 'Message content is required' });
+    }
+
+    // Find message
+    const message = await prisma.message.findUnique({
+      where: { id },
+      include: {
+        channel: true,
+      },
+    });
+
+    if (!message) {
+      return res.status(404).json({ error: 'Message not found' });
+    }
+
+    // Verify user owns the message
+    if (message.userId !== req.user!.userId) {
+      return res.status(403).json({ error: 'You can only edit your own messages' });
+    }
+
+    // Update message
+    const updatedMessage = await prisma.message.update({
+      where: { id },
+      data: {
+        content,
+        editedAt: new Date(),
+      },
+      include: {
+        user: {
+          select: {
+            id: true,
+            username: true,
+            avatar: true,
+            status: true,
+          },
+        },
+      },
+    });
+
+    // Emit update to channel room
+    io.to(`channel:${message.channelId}`).emit('message:update', updatedMessage);
+
+    res.json(updatedMessage);
+  } catch (error) {
+    console.error('Update message error:', error);
+    res.status(500).json({ error: 'Failed to update message' });
+  }
+};
+
+export const deleteMessage = async (req: AuthRequest, res: Response) => {
+  try {
+    const { id } = req.params;
+    const io = req.app.get('io');
+
+    // Find message
+    const message = await prisma.message.findUnique({
+      where: { id },
+      include: {
+        channel: {
+          include: {
+            server: {
+              include: {
+                members: {
+                  where: { userId: req.user!.userId },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+
+    if (!message) {
+      return res.status(404).json({ error: 'Message not found' });
+    }
+
+    // Check if user owns message or is admin/owner
+    const isOwner = message.userId === req.user!.userId;
+    const isAdmin = message.channel.server.members.some(
+      (m) => m.userId === req.user!.userId && ['OWNER', 'ADMIN'].includes(m.role)
+    );
+
+    if (!isOwner && !isAdmin) {
+      return res.status(403).json({ error: 'Access denied' });
+    }
+
+    // Delete message
+    await prisma.message.delete({
+      where: { id },
+    });
+
+    // Emit delete to channel room
+    io.to(`channel:${message.channelId}`).emit('message:delete', { id });
+
+    res.json({ message: 'Message deleted successfully' });
+  } catch (error) {
+    console.error('Delete message error:', error);
+    res.status(500).json({ error: 'Failed to delete message' });
+  }
+};

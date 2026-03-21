@@ -1,7 +1,8 @@
-import { Server as SocketIOServer } from 'socket.io';
+import { Server as SocketIOServer, Socket } from 'socket.io';
 import { Server as HTTPServer } from 'http';
 import { verifyAccessToken } from '../utils/jwt.js';
 import prisma from '../config/database.js';
+import { env } from './env.js';
 
 interface AuthenticatedSocket extends Socket {
   userId?: string;
@@ -11,7 +12,7 @@ interface AuthenticatedSocket extends Socket {
 export const initializeSocketIO = (httpServer: HTTPServer) => {
   const io = new SocketIOServer(httpServer, {
     cors: {
-      origin: process.env.FRONTEND_URL || 'http://localhost:5173',
+      origin: env.FRONTEND_URL,
       credentials: true,
     },
   });
@@ -111,19 +112,55 @@ export const initializeSocketIO = (httpServer: HTTPServer) => {
     });
 
     // Typing indicator
-    socket.on('typing:start', (channelId: string) => {
-      socket.to(`channel:${channelId}`).emit('typing:start', {
-        userId: socket.userId,
-        channelId,
-      });
+    // Typing indicator with authorization
+    socket.on('typing:start', async (channelId: string) => {
+      try {
+        const channel = await prisma.channel.findUnique({
+          where: { id: channelId },
+          include: {
+            server: {
+              include: {
+                members: { where: { userId: socket.userId } }
+              }
+            }
+          }
+        });
+        
+        if (channel && channel.server.members.length > 0) {
+          socket.to(`channel:${channelId}`).emit('typing:start', {
+            userId: socket.userId,
+            channelId,
+          });
+        }
+      } catch (error) {
+        console.error('Typing start error:', error);
+      }
     });
 
-    socket.on('typing:stop', (channelId: string) => {
-      socket.to(`channel:${channelId}`).emit('typing:stop', {
-        userId: socket.userId,
-        channelId,
-      });
+    socket.on('typing:stop', async (channelId: string) => {
+      try {
+        const channel = await prisma.channel.findUnique({
+          where: { id: channelId },
+          include: {
+            server: {
+              include: {
+                members: { where: { userId: socket.userId } }
+              }
+            }
+          }
+        });
+        
+        if (channel && channel.server.members.length > 0) {
+          socket.to(`channel:${channelId}`).emit('typing:stop', {
+            userId: socket.userId,
+            channelId,
+          });
+        }
+      } catch (error) {
+        console.error('Typing stop error:', error);
+      }
     });
+
 
     // Handle disconnect
     socket.on('disconnect', async () => {
