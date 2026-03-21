@@ -14,6 +14,7 @@ import { EventDetailPage } from './pages/EventDetailPage';
 import SubscriptionPage from './pages/SubscriptionPage';
 import SubscriptionSuccessPage from './pages/SubscriptionSuccessPage';
 import DMsPage from './pages/dms/DMsPage';
+import { TwoFactorSettingsPage } from './pages/TwoFactorSettingsPage';
 import TemplatesPage from './pages/templates/TemplatesPage';
 import TemplateDetailPage from './pages/templates/TemplateDetailPage';
 
@@ -72,6 +73,10 @@ function App() {
       <Route
         path="/dms/:userId?"
         element={user ? <DMsPage /> : <Navigate to="/login" replace />}
+      />
+      <Route
+        path="/settings/security"
+        element={user ? <TwoFactorSettingsPage /> : <Navigate to="/login" replace />}
       />
       <Route
         path="/servers/:serverId/events"

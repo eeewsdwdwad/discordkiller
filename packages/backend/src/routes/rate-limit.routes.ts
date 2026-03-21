@@ -1,5 +1,5 @@
-import { Router, Request, Response } from 'express';
-import { authenticate } from '../middleware/auth.js';
+import { Router, Response } from 'express';
+import { authenticate, AuthRequest } from '../middleware/auth.js';
 import {
   getRateLimitStats,
   clearUserRateLimit,
@@ -14,9 +14,9 @@ const router = Router();
  * GET /api/rate-limits/me
  * Get current user's rate limit status
  */
-router.get('/me', authenticate, async (req: Request, res: Response) => {
+router.get('/me', authenticate, async (req: AuthRequest, res: Response) => {
   try {
-    const userId = (req as any).user.id;
+    const userId = (req as any).user?.userId || (req as any).user?.id;
     const tier = getUserTier(req);
     const stats = await getRateLimitStats(userId);
 
@@ -36,7 +36,7 @@ router.get('/me', authenticate, async (req: Request, res: Response) => {
  * DELETE /api/rate-limits/users/:userId
  * Clear rate limits for a specific user (admin only)
  */
-router.delete('/users/:userId', authenticate, async (req: Request, res: Response) => {
+router.delete('/users/:userId', authenticate, async (req: AuthRequest, res: Response) => {
   try {
     const currentUser = (req as any).user;
 
@@ -50,7 +50,7 @@ router.delete('/users/:userId', authenticate, async (req: Request, res: Response
 
     logger.info('Rate limits cleared', {
       userId,
-      clearedBy: currentUser.id
+      clearedBy: currentUser.userId || currentUser.id
     });
 
     res.json({ message: 'Rate limits cleared successfully' });
@@ -64,7 +64,7 @@ router.delete('/users/:userId', authenticate, async (req: Request, res: Response
  * GET /api/rate-limits/config
  * Get rate limit configuration
  */
-router.get('/config', (req: Request, res: Response) => {
+router.get('/config', (req: AuthRequest, res: Response) => {
   res.json({
     tiers: RATE_LIMIT_CONFIG.tiers,
     endpoints: RATE_LIMIT_CONFIG.endpoints,

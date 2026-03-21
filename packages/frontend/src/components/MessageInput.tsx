@@ -78,6 +78,21 @@ export function MessageInput({ channelId }: MessageInputProps) {
     loadCommands();
   }, [channelId]);
 
+  // Check slowmode status
+  useEffect(() => {
+    const checkSlowmode = async () => {
+      if (currentChannel?.slowmode) {
+        try {
+          const response = await api.get(`/servers/channels/${channelId}/slowmode`);
+          setSlowmodeRemaining(response.data.remainingSeconds || 0);
+        } catch (error) {
+          console.error('Failed to check slowmode:', error);
+        }
+      }
+    };
+    checkSlowmode();
+  }, [channelId, currentChannel?.slowmode]);
+
   useKeyboardShortcuts({
     'format-bold': () => applyFormatting('**', '**'),
     'format-italic': () => applyFormatting('*', '*'),
@@ -138,6 +153,7 @@ export function MessageInput({ channelId }: MessageInputProps) {
     e.preventDefault();
 
     if (!content.trim() && !selectedFile) return;
+    if (slowmodeRemaining > 0) return;
 
     try {
       setIsUploading(true);
@@ -173,8 +189,18 @@ export function MessageInput({ channelId }: MessageInputProps) {
       if (typingTimeoutRef.current) {
         clearTimeout(typingTimeoutRef.current);
       }
+
+      // Set slowmode countdown after successful send
+      if (currentChannel?.slowmode) {
+        setSlowmodeRemaining(currentChannel.slowmode);
+      }
     } catch (error: any) {
-      alert(error.response?.data?.error || 'Failed to send message');
+      if (error.response?.status === 429) {
+        setSlowmodeRemaining(error.response.data.remainingSeconds || 0);
+        alert(`Slowmode active. Please wait ${error.response.data.remainingSeconds} seconds.`);
+      } else {
+        alert(error.response?.data?.error || 'Failed to send message');
+      }
     } finally {
       setIsUploading(false);
     }

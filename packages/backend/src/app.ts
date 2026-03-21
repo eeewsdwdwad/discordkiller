@@ -87,7 +87,6 @@ app.use('/api/', apiLimiter);
 
 // API routes
 app.use('/api/auth', authRoutes);
-app.use('/api/auth', oauthRoutes);
 app.use('/api/2fa', twofaRoutes);
 app.use('/api/users', usersRoutes);
 app.use('/api/servers', serversRoutes);
