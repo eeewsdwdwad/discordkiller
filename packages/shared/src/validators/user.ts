@@ -3,7 +3,7 @@ import { UserStatus } from '../types/user';
 
 const URL_REGEX = /^https?:\/\/.+\..+/;
 
-export const updateProfileSchema = z.object({
+export const updateUserProfileSchema = z.object({
   username: z
     .string()
     .min(3, 'Username must be at least 3 characters')
@@ -28,4 +28,4 @@ export const updateProfileSchema = z.object({
     .nullable(),
 });
 
-export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
+export type UpdateUserProfileInput = z.infer<typeof updateUserProfileSchema>;

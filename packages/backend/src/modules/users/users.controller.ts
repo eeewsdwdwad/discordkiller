@@ -1,5 +1,5 @@
 import { Response } from 'express';
-import { updateProfileSchema } from '@nexus/shared';
+import { updateUserProfileSchema } from '@nexus/shared';
 import prisma from '../../config/database.js';
 import { AuthRequest } from '../../middleware/auth.js';
 
@@ -33,7 +33,7 @@ export const getCurrentUser = async (req: AuthRequest, res: Response) => {
 
 export const updateCurrentUser = async (req: AuthRequest, res: Response) => {
   try {
-    const data = updateProfileSchema.parse(req.body);
+    const data = updateUserProfileSchema.parse(req.body);
 
     // Check if username is taken (if being updated)
     if (data.username) {
