@@ -22,3 +22,5 @@ export { CreateServerModal } from './CreateServerModal';
 export { InviteModal } from './InviteModal';
 export { ServerSettings } from './ServerSettings';
 export { MemberList } from './MemberList';
+export { ChannelList } from './ChannelList';
+export { CreateChannelModal } from './CreateChannelModal';
