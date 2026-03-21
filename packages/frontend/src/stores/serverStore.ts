@@ -46,7 +46,7 @@ interface ServerState {
   updateMemberRole: (serverId: string, userId: string, role: 'ADMIN' | 'MEMBER') => Promise<void>;
 }
 
-export const useServerStore = create<ServerState>((set, get) => ({
+export const useServerStore = create<ServerState>((set, _get) => ({
   servers: [],
   currentServer: null,
   isLoading: false,

@@ -4,7 +4,7 @@ import { CreateServerModal } from '../components';
 
 export function ServerListWithActions() {
   const [showCreateModal, setShowCreateModal] = useState(false);
-  const { servers, currentServer, setCurrentServer, fetchServers, isLoading } = useServerStore();
+  const { servers, currentServer, setCurrentServer, isLoading } = useServerStore();
 
   const handleCreateServer = () => {
     setShowCreateModal(true);

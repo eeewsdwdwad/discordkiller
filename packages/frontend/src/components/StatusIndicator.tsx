@@ -4,6 +4,7 @@ interface StatusIndicatorProps {
   status: UserStatus;
   size?: 'sm' | 'md' | 'lg';
   showLabel?: boolean;
+  className?: string;
 }
 
 const statusConfig = {
@@ -19,12 +20,12 @@ const sizeConfig = {
   lg: 'w-4 h-4',
 };
 
-export function StatusIndicator({ status, size = 'md', showLabel = false }: StatusIndicatorProps) {
+export function StatusIndicator({ status, size = 'md', showLabel = false, className = '' }: StatusIndicatorProps) {
   const config = statusConfig[status];
   const sizeClass = sizeConfig[size];
 
   return (
-    <div className="flex items-center gap-2">
+    <div className={`flex items-center gap-2 ${className}`}>
       <div className={`${sizeClass} ${config.color} rounded-full border-2 border-gray-900`} />
       {showLabel && <span className="text-sm text-gray-300">{config.label}</span>}
     </div>

@@ -23,7 +23,7 @@ interface ChannelState {
   setCurrentChannel: (channel: Channel | null) => void;
 }
 
-export const useChannelStore = create<ChannelState>((set, get) => ({
+export const useChannelStore = create<ChannelState>((set, _get) => ({
   channels: [],
   currentChannel: null,
   isLoading: false,

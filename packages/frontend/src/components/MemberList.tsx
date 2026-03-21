@@ -19,7 +19,7 @@ interface Member {
 }
 
 export function MemberList({ serverId }: MemberListProps) {
-  const { getServerMembers, removeMember, updateMemberRole } = useServerStore();
+  const { getServerMembers, removeMember } = useServerStore();
   const [members, setMembers] = useState<Member[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -47,17 +47,6 @@ export function MemberList({ serverId }: MemberListProps) {
       setMembers(members.filter(m => m.user.id !== userId));
     } catch (error: any) {
       alert(error.response?.data?.error || 'Failed to remove member');
-    }
-  };
-
-  const handleRoleChange = async (userId: string, newRole: 'ADMIN' | 'MEMBER') => {
-    try {
-      await updateMemberRole(serverId, userId, newRole);
-      setMembers(members.map(m =>
-        m.user.id === userId ? { ...m, role: newRole } : m
-      ));
-    } catch (error: any) {
-      alert(error.response?.data?.error || 'Failed to update role');
     }
   };
 

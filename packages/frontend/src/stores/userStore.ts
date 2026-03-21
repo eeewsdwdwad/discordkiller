@@ -16,7 +16,7 @@ interface UserState {
   setCurrentUser: (user: User | null) => void;
 }
 
-export const useUserStore = create<UserState>((set, get) => ({
+export const useUserStore = create<UserState>((set, _get) => ({
   currentUser: null,
   isLoading: false,
 

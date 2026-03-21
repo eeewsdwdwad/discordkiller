@@ -1,18 +1,12 @@
-import { describe, it, expect, vi } from 'vitest';
+import { describe, it, expect } from 'vitest';
 import { render, screen } from '@testing-library/react';
-import userEvent from '@testing-library/user-event';
-import { BrowserRouter } from 'react-router-dom';
 import { UserAvatar } from '../../components/UserAvatar';
 
 describe('UserAvatar Component', () => {
   const defaultProps = {
     username: 'testuser',
-    avatar: null,
+    avatar: undefined,
     size: 'md' as const,
-  };
-
-  const renderWithRouter = (component: React.ReactElement) => {
-    return render(<BrowserRouter>{component}</BrowserRouter>);
   };
 
   it('should render with username initial when no avatar', () => {
