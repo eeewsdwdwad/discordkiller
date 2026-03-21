@@ -59,7 +59,7 @@ export class SlowmodeService {
 
     const key = this.getRedisKey(channelId, userId);
     const now = Date.now();
-    await redis.setex(key, channel.slowmode + 5, now.toString());
+    await redis.setEx(key, channel.slowmode + 5, now.toString());
   }
 
   async getRemainingTime(channelId: string, userId: string): Promise<number> {

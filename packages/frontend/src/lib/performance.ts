@@ -133,13 +133,17 @@ class PerformanceMonitor {
     this.customMetrics = [];
 
     try {
+      // Get API base URL
+      const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
+      const metricsEndpoint = `${apiUrl}/metrics/frontend`;
+
       // Use sendBeacon for reliability (works even when page is closing)
       if (navigator.sendBeacon) {
         const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
-        navigator.sendBeacon(this.endpoint, blob);
+        navigator.sendBeacon(metricsEndpoint, blob);
       } else {
         // Fallback to fetch
-        await fetch(this.endpoint, {
+        await fetch(metricsEndpoint, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload),

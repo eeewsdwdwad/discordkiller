@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import {
   LineChart,
@@ -139,29 +139,29 @@ export default function ServerInsightsPage() {
 
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="text-gray-400">Loading insights...</div>
+      <div className="flex items-center justify-center h-screen bg-background-primary">
+        <div className="text-text-secondary">Loading insights...</div>
       </div>
     );
   }
 
   if (!insights || !activity || !engagement || !retention) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="text-gray-400">No data available</div>
+      <div className="flex items-center justify-center h-screen bg-background-primary">
+        <div className="text-text-secondary">No data available</div>
       </div>
     );
   }
 
   return (
-    <div className="p-6 space-y-6 bg-gray-900 min-h-screen">
+    <div className="p-6 space-y-6 bg-background-primary min-h-screen">
       <div className="flex justify-between items-center">
-        <h1 className="text-3xl font-bold text-white">Server Insights</h1>
+        <h1 className="text-3xl font-bold text-text-primary">Server Insights</h1>
         <div className="flex gap-4">
           <select
             value={days}
             onChange={(e) => setDays(Number(e.target.value))}
-            className="bg-gray-800 text-white px-4 py-2 rounded-lg border border-gray-700"
+            className="bg-background-secondary text-text-primary px-4 py-2 rounded-lg border border-border-primary"
           >
             <option value={7}>Last 7 days</option>
             <option value={30}>Last 30 days</option>
@@ -169,7 +169,7 @@ export default function ServerInsightsPage() {
           </select>
           <button
             onClick={exportData}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg"
+            className="bg-primary-500 hover:bg-primary-600 text-white px-4 py-2 rounded-lg"
           >
             Export CSV
           </button>
@@ -178,35 +178,35 @@ export default function ServerInsightsPage() {
 
       {/* Key Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        <div className="bg-gray-800 p-6 rounded-lg">
-          <div className="text-gray-400 text-sm">Total Members</div>
-          <div className="text-3xl font-bold text-white mt-2">
+        <div className="bg-background-secondary p-6 rounded-lg">
+          <div className="text-text-secondary text-sm">Total Members</div>
+          <div className="text-3xl font-bold text-text-primary mt-2">
             {insights.currentStats.totalMembers}
           </div>
-          <div className="text-green-500 text-sm mt-2">
+          <div className="text-success-500 text-sm mt-2">
             {insights.growthRate}% growth
           </div>
         </div>
-        <div className="bg-gray-800 p-6 rounded-lg">
-          <div className="text-gray-400 text-sm">Active (7d)</div>
-          <div className="text-3xl font-bold text-white mt-2">
+        <div className="bg-background-secondary p-6 rounded-lg">
+          <div className="text-text-secondary text-sm">Active (7d)</div>
+          <div className="text-3xl font-bold text-text-primary mt-2">
             {insights.currentStats.activeMembers7d}
           </div>
-          <div className="text-gray-400 text-sm mt-2">
+          <div className="text-text-secondary text-sm mt-2">
             {((insights.currentStats.activeMembers7d / insights.currentStats.totalMembers) * 100).toFixed(1)}% of total
           </div>
         </div>
-        <div className="bg-gray-800 p-6 rounded-lg">
-          <div className="text-gray-400 text-sm">Active (30d)</div>
+        <div className="bg-background-secondary p-6 rounded-lg">
+          <div className="text-text-secondary text-sm">Active (30d)</div>
           <div className="text-3xl font-bold text-white mt-2">
             {insights.currentStats.activeMembers30d}
           </div>
-          <div className="text-gray-400 text-sm mt-2">
+          <div className="text-text-secondary text-sm mt-2">
             {((insights.currentStats.activeMembers30d / insights.currentStats.totalMembers) * 100).toFixed(1)}% of total
           </div>
         </div>
-        <div className="bg-gray-800 p-6 rounded-lg">
-          <div className="text-gray-400 text-sm">Today's Messages</div>
+        <div className="bg-background-secondary p-6 rounded-lg">
+          <div className="text-text-secondary text-sm">Today's Messages</div>
           <div className="text-3xl font-bold text-white mt-2">
             {insights.currentStats.todayMessages}
           </div>
@@ -214,7 +214,7 @@ export default function ServerInsightsPage() {
       </div>
 
       {/* Member Growth Chart */}
-      <div className="bg-gray-800 p-6 rounded-lg">
+      <div className="bg-background-secondary p-6 rounded-lg">
         <h2 className="text-xl font-bold text-white mb-4">Member Growth</h2>
         <ResponsiveContainer width="100%" height={300}>
           <LineChart data={insights.metrics}>
@@ -238,7 +238,7 @@ export default function ServerInsightsPage() {
       </div>
 
       {/* Activity Chart */}
-      <div className="bg-gray-800 p-6 rounded-lg">
+      <div className="bg-background-secondary p-6 rounded-lg">
         <h2 className="text-xl font-bold text-white mb-4">Activity Metrics</h2>
         <ResponsiveContainer width="100%" height={300}>
           <BarChart data={activity.metrics}>
@@ -262,23 +262,23 @@ export default function ServerInsightsPage() {
 
       {/* Active Channels and Peak Hours */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-gray-800 p-6 rounded-lg">
+        <div className="bg-background-secondary p-6 rounded-lg">
           <h2 className="text-xl font-bold text-white mb-4">Most Active Channels</h2>
           <div className="space-y-3">
             {activity.activeChannels.slice(0, 5).map((channel, index) => (
               <div key={channel.id} className="flex justify-between items-center">
                 <div className="flex items-center gap-2">
-                  <span className="text-gray-400">#{index + 1}</span>
+                  <span className="text-text-secondary">#{index + 1}</span>
                   <span className="text-white">{channel.name}</span>
-                  <span className="text-xs text-gray-500">({channel.type})</span>
+                  <span className="text-xs text-text-muted">({channel.type})</span>
                 </div>
-                <span className="text-blue-400">{channel.messageCount} msgs</span>
+                <span className="text-primary-400">{channel.messageCount} msgs</span>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="bg-gray-800 p-6 rounded-lg">
+        <div className="bg-background-secondary p-6 rounded-lg">
           <h2 className="text-xl font-bold text-white mb-4">Peak Activity Hours</h2>
           <ResponsiveContainer width="100%" height={200}>
             <BarChart data={activity.peakHours}>
@@ -296,47 +296,47 @@ export default function ServerInsightsPage() {
 
       {/* Engagement Metrics */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <div className="bg-gray-800 p-6 rounded-lg">
+        <div className="bg-background-secondary p-6 rounded-lg">
           <h2 className="text-xl font-bold text-white mb-4">Top Contributors</h2>
           <div className="space-y-3">
             {engagement.activeMembers.slice(0, 10).map((member, index) => (
               <div key={member.id} className="flex justify-between items-center">
                 <div className="flex items-center gap-3">
-                  <span className="text-gray-400">#{index + 1}</span>
+                  <span className="text-text-secondary">#{index + 1}</span>
                   {member.avatar ? (
                     <img src={member.avatar} alt={member.username} className="w-8 h-8 rounded-full" />
                   ) : (
-                    <div className="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white">
+                    <div className="w-8 h-8 rounded-full bg-primary-600 flex items-center justify-center text-white">
                       {member.username[0].toUpperCase()}
                     </div>
                   )}
                   <span className="text-white">{member.username}</span>
                 </div>
-                <span className="text-blue-400">{member.messageCount} msgs</span>
+                <span className="text-primary-400">{member.messageCount} msgs</span>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="bg-gray-800 p-6 rounded-lg">
+        <div className="bg-background-secondary p-6 rounded-lg">
           <h2 className="text-xl font-bold text-white mb-4">Engagement Stats</h2>
           <div className="space-y-4">
             <div>
-              <div className="text-gray-400 text-sm">Engagement Rate</div>
+              <div className="text-text-secondary text-sm">Engagement Rate</div>
               <div className="text-3xl font-bold text-white">{engagement.engagementRate}%</div>
-              <div className="text-gray-500 text-sm">of members active</div>
+              <div className="text-text-muted text-sm">of members active</div>
             </div>
             <div>
-              <div className="text-gray-400 text-sm">Reactions per Message</div>
+              <div className="text-text-secondary text-sm">Reactions per Message</div>
               <div className="text-3xl font-bold text-white">{engagement.reactionsPerMessage}</div>
             </div>
             <div className="grid grid-cols-2 gap-4 mt-4">
-              <div className="bg-gray-700 p-3 rounded">
-                <div className="text-gray-400 text-xs">Total Messages</div>
+              <div className="bg-background-tertiary p-3 rounded">
+                <div className="text-text-secondary text-xs">Total Messages</div>
                 <div className="text-xl font-bold text-white">{engagement.totalMessages}</div>
               </div>
-              <div className="bg-gray-700 p-3 rounded">
-                <div className="text-gray-400 text-xs">Total Reactions</div>
+              <div className="bg-background-tertiary p-3 rounded">
+                <div className="text-text-secondary text-xs">Total Reactions</div>
                 <div className="text-xl font-bold text-white">{engagement.totalReactions}</div>
               </div>
             </div>
@@ -345,7 +345,7 @@ export default function ServerInsightsPage() {
       </div>
 
       {/* Retention Analysis */}
-      <div className="bg-gray-800 p-6 rounded-lg">
+      <div className="bg-background-secondary p-6 rounded-lg">
         <h2 className="text-xl font-bold text-white mb-4">Retention Analysis</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <div>

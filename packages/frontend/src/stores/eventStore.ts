@@ -28,7 +28,7 @@ interface EventStore {
   reset: () => void;
 }
 
-export const useEventStore = create<EventStore>((set, get) => ({
+export const useEventStore = create<EventStore>((set) => ({
   events: [],
   currentEvent: null,
   loading: false,

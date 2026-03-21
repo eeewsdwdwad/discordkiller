@@ -77,4 +77,9 @@ router.post('/errors', async (req: Request, res: Response) => {
   }
 });
 
+// Health check for metrics endpoint
+router.get('/health', (req: Request, res: Response) => {
+  res.status(200).json({ status: 'ok', service: 'metrics' });
+});
+
 export default router;

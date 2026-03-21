@@ -121,18 +121,18 @@ export function WebhooksPage() {
   };
 
   if (isLoading) {
-    return <div className="p-6">Loading webhooks...</div>;
+    return <div className="p-6 bg-background-primary text-text-secondary">Loading webhooks...</div>;
   }
 
   return (
-    <div className="p-6">
+    <div className="p-6 bg-background-primary min-h-screen">
       <div className="flex justify-between items-center mb-6">
-        <h1 className="text-2xl font-bold text-white">Webhooks</h1>
+        <h1 className="text-2xl font-bold text-text-primary">Webhooks</h1>
         <Button onClick={() => setShowCreateModal(true)}>Create Webhook</Button>
       </div>
 
       {webhooks.length === 0 ? (
-        <div className="text-center py-12 text-gray-400">
+        <div className="text-center py-12 text-text-secondary">
           <p>No webhooks yet. Create one to get started!</p>
         </div>
       ) : (
@@ -140,7 +140,7 @@ export function WebhooksPage() {
           {webhooks.map((webhook) => (
             <div
               key={webhook.id}
-              className="bg-gray-800 rounded-lg p-4 flex items-center justify-between"
+              className="bg-background-secondary rounded-lg p-4 flex items-center justify-between"
             >
               <div className="flex items-center gap-4">
                 {webhook.avatar && (
@@ -151,8 +151,8 @@ export function WebhooksPage() {
                   />
                 )}
                 <div>
-                  <h3 className="text-white font-semibold">{webhook.name}</h3>
-                  <p className="text-sm text-gray-400">#{webhook.channelName}</p>
+                  <h3 className="text-text-primary font-semibold">{webhook.name}</h3>
+                  <p className="text-sm text-text-secondary">#{webhook.channelName}</p>
                 </div>
               </div>
 

@@ -1,7 +1,5 @@
-import React, { useState } from 'react';
-import api from '../../lib/api';
-import Button from '../../components/Button';
-import Input from '../../components/Input';
+import { useState } from 'react';
+import api from '../lib/api';
 
 interface CreateAutoModRuleModalProps {
   serverId: string;

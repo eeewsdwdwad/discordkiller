@@ -22,6 +22,11 @@ const envSchema = z.object({
   FRONTEND_URL: z.string().default('http://localhost:5173'),
   MAX_FILE_SIZE: z.string().default('10485760'),
   UPLOAD_DIR: z.string().default('./uploads'),
+  SPOTIFY_CLIENT_ID: z.string().optional(),
+  SPOTIFY_CLIENT_SECRET: z.string().optional(),
+  ADMIN_EMAILS: z.string().optional(),
+  MEILISEARCH_HOST: z.string().optional(),
+  MEILISEARCH_API_KEY: z.string().optional(),
 });
 
 export const env = envSchema.parse(process.env);

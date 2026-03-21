@@ -99,25 +99,25 @@ export default function SubscriptionPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
-        <div className="text-white">Loading...</div>
+      <div className="min-h-screen bg-background-primary flex items-center justify-center">
+        <div className="text-text-primary">Loading...</div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gray-900 py-12 px-4">
+    <div className="min-h-screen bg-background-primary py-12 px-4">
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-12">
-          <h1 className="text-4xl font-bold text-white mb-4">
+          <h1 className="text-4xl font-bold text-text-primary mb-4">
             Choose Your Plan
           </h1>
-          <p className="text-gray-400 text-lg">
+          <p className="text-text-secondary text-lg">
             Unlock premium features and boost your experience
           </p>
           {subscription && subscription.tier !== 'FREE' && (
             <div className="mt-4">
-              <span className="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 text-white rounded-full">
+              <span className="inline-flex items-center gap-2 px-4 py-2 bg-primary-500 text-white rounded-full">
                 <Crown className="w-4 h-4" />
                 Current Plan: {subscription.tier.replace('_', ' ')}
               </span>
@@ -133,41 +133,41 @@ export default function SubscriptionPage() {
             return (
               <div
                 key={tier.tier}
-                className={`relative bg-gray-800 rounded-lg p-8 ${
-                  tier.popular ? 'ring-2 ring-purple-500' : ''
+                className={`relative bg-background-secondary rounded-lg p-8 ${
+                  tier.popular ? 'ring-2 ring-primary-500' : ''
                 }`}
               >
                 {tier.popular && (
                   <div className="absolute -top-4 left-1/2 transform -translate-x-1/2">
-                    <span className="bg-purple-600 text-white px-4 py-1 rounded-full text-sm font-semibold">
+                    <span className="bg-primary-500 text-white px-4 py-1 rounded-full text-sm font-semibold">
                       Most Popular
                     </span>
                   </div>
                 )}
 
                 <div className="text-center mb-6">
-                  <h3 className="text-2xl font-bold text-white mb-2">
+                  <h3 className="text-2xl font-bold text-text-primary mb-2">
                     {tier.name}
                   </h3>
                   <div className="flex items-baseline justify-center gap-1">
-                    <span className="text-4xl font-bold text-white">
+                    <span className="text-4xl font-bold text-text-primary">
                       {tier.price}
                     </span>
-                    <span className="text-gray-400">/{tier.period}</span>
+                    <span className="text-text-secondary">/{tier.period}</span>
                   </div>
                 </div>
 
                 <ul className="space-y-3 mb-8">
                   {tier.features.map((feature, index) => (
                     <li key={index} className="flex items-start gap-2">
-                      <Check className="w-5 h-5 text-green-500 flex-shrink-0 mt-0.5" />
-                      <span className="text-gray-300">{feature}</span>
+                      <Check className="w-5 h-5 text-success-500 flex-shrink-0 mt-0.5" />
+                      <span className="text-text-secondary">{feature}</span>
                     </li>
                   ))}
                   {tier.limitations.map((limitation, index) => (
                     <li key={index} className="flex items-start gap-2">
-                      <X className="w-5 h-5 text-gray-600 flex-shrink-0 mt-0.5" />
-                      <span className="text-gray-500">{limitation}</span>
+                      <X className="w-5 h-5 text-text-muted flex-shrink-0 mt-0.5" />
+                      <span className="text-text-muted">{limitation}</span>
                     </li>
                   ))}
                 </ul>
@@ -175,7 +175,7 @@ export default function SubscriptionPage() {
                 {isCurrentTier ? (
                   <button
                     disabled
-                    className="w-full py-3 px-4 bg-gray-700 text-gray-400 rounded-lg font-semibold cursor-not-allowed"
+                    className="w-full py-3 px-4 bg-background-tertiary text-text-muted rounded-lg font-semibold cursor-not-allowed"
                   >
                     Current Plan
                   </button>
@@ -183,14 +183,14 @@ export default function SubscriptionPage() {
                   <button
                     onClick={() => handleUpgrade(tier.tier as 'PRO' | 'PRO_PLUS')}
                     disabled={processingTier === tier.tier}
-                    className="w-full py-3 px-4 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-semibold transition disabled:opacity-50"
+                    className="w-full py-3 px-4 bg-primary-500 hover:bg-primary-600 text-white rounded-lg font-semibold transition disabled:opacity-50"
                   >
                     {processingTier === tier.tier ? 'Processing...' : 'Upgrade Now'}
                   </button>
                 ) : tier.tier === 'FREE' ? (
                   <button
                     disabled
-                    className="w-full py-3 px-4 bg-gray-700 text-gray-400 rounded-lg font-semibold cursor-not-allowed"
+                    className="w-full py-3 px-4 bg-background-tertiary text-text-muted rounded-lg font-semibold cursor-not-allowed"
                   >
                     Free Forever
                   </button>

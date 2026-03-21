@@ -2,7 +2,7 @@ import api from '../api';
 import { BotCommand, SlashCommandExecution, SlashCommandResponse } from '@nexus/shared';
 
 export const getChannelCommands = async (channelId: string): Promise<BotCommand[]> => {
-  const response = await api.get(`/channels/${channelId}/commands`);
+  const response = await api.get(`/servers/channels/${channelId}/commands`);
   return response.data;
 };
 

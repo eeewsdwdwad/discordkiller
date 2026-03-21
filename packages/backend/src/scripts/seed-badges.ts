@@ -62,7 +62,7 @@ async function seedBadges() {
     const allBadges = [...platformBadges, ...achievementBadges];
 
     for (const badge of allBadges) {
-      await prisma.badge.upsert({
+      await prisma.badges.upsert({
         where: { name: badge.name },
         update: badge,
         create: badge,

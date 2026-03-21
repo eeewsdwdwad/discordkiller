@@ -18,8 +18,8 @@ export const sendFriendRequest = async (req: AuthRequest, res: Response) => {
     const isBlocked = await prisma.block.findFirst({
       where: {
         OR: [
-          { userId: friendId, blockedId: userId },
-          { userId, blockedId: friendId },
+          { blockerId: friendId, blockedId: userId },
+          { blockerId: userId, blockedId: friendId },
         ],
       },
     });
@@ -32,8 +32,8 @@ export const sendFriendRequest = async (req: AuthRequest, res: Response) => {
     const existingFriendship = await prisma.friendship.findFirst({
       where: {
         OR: [
-          { userId, friendId },
-          { userId: friendId, friendId: userId },
+          { senderId: userId, receiverId: friendId },
+          { senderId: friendId, receiverId: userId },
         ],
       },
     });
@@ -50,12 +50,12 @@ export const sendFriendRequest = async (req: AuthRequest, res: Response) => {
     // Create friend request
     const friendship = await prisma.friendship.create({
       data: {
-        userId,
-        friendId,
+        senderId: userId,
+        receiverId: friendId,
         status: 'PENDING',
       },
       include: {
-        user: {
+        sender: {
           select: {
             id: true,
             username: true,
@@ -70,7 +70,7 @@ export const sendFriendRequest = async (req: AuthRequest, res: Response) => {
     const io = getIO();
     io.to(`user:${friendId}`).emit('friend:request', {
       id: friendship.id,
-      user: friendship.user,
+      user: friendship.sender,
       createdAt: friendship.createdAt,
     });
 
@@ -92,11 +92,11 @@ export const getPendingRequests = async (req: AuthRequest, res: Response) => {
 
     const requests = await prisma.friendship.findMany({
       where: {
-        friendId: userId,
+        receiverId: userId,
         status: 'PENDING',
       },
       include: {
-        user: {
+        sender: {
           select: {
             id: true,
             username: true,
@@ -154,7 +154,7 @@ export const acceptFriendRequest = async (req: AuthRequest, res: Response) => {
       return res.status(404).json({ error: 'Friend request not found' });
     }
 
-    if (friendship.friendId !== userId) {
+    if (friendship.receiverId !== userId) {
       return res.status(403).json({ error: 'Not authorized' });
     }
 
@@ -170,13 +170,13 @@ export const acceptFriendRequest = async (req: AuthRequest, res: Response) => {
 
     // Emit socket event to both users
     const io = getIO();
-    io.to(`user:${friendship.userId}`).emit('friend:accepted', {
+    io.to(`user:${friendship.senderId}`).emit('friend:accepted', {
       id: friendship.id,
-      friend: friendship.friend,
+      friend: friendship.receiver,
     });
-    io.to(`user:${friendship.friendId}`).emit('friend:accepted', {
+    io.to(`user:${friendship.receiverId}`).emit('friend:accepted', {
       id: friendship.id,
-      friend: friendship.user,
+      friend: friendship.sender,
     });
 
     res.json(updatedFriendship);
@@ -204,7 +204,7 @@ export const declineFriendRequest = async (req: AuthRequest, res: Response) => {
       return res.status(404).json({ error: 'Friend request not found' });
     }
 
-    if (friendship.friendId !== userId) {
+    if (friendship.receiverId !== userId) {
       return res.status(403).json({ error: 'Not authorized' });
     }
 
@@ -236,8 +236,8 @@ export const removeFriend = async (req: AuthRequest, res: Response) => {
     const friendship = await prisma.friendship.findFirst({
       where: {
         OR: [
-          { id, userId },
-          { id, friendId: userId },
+          { id, senderId: userId },
+          { id, receiverId: userId },
         ],
       },
     });
@@ -252,7 +252,7 @@ export const removeFriend = async (req: AuthRequest, res: Response) => {
 
     // Emit socket event
     const io = getIO();
-    const otherUserId = friendship.userId === userId ? friendship.friendId : friendship.userId;
+    const otherUserId = friendship.senderId === userId ? friendship.receiverId : friendship.senderId;
     io.to(`user:${otherUserId}`).emit('friend:removed', { friendshipId: id });
 
     res.json({ message: 'Friend removed' });
@@ -274,12 +274,12 @@ export const getFriends = async (req: AuthRequest, res: Response) => {
     const friendships = await prisma.friendship.findMany({
       where: {
         OR: [
-          { userId, status: 'ACCEPTED' },
-          { friendId: userId, status: 'ACCEPTED' },
+          { senderId: userId, status: 'ACCEPTED' },
+          { receiverId: userId, status: 'ACCEPTED' },
         ],
       },
       include: {
-        user: {
+        sender: {
           select: {
             id: true,
             username: true,
@@ -289,7 +289,7 @@ export const getFriends = async (req: AuthRequest, res: Response) => {
             bio: true,
           },
         },
-        friend: {
+        receiver: {
           select: {
             id: true,
             username: true,
@@ -305,7 +305,7 @@ export const getFriends = async (req: AuthRequest, res: Response) => {
     // Map to return the friend (not the current user)
     const friends = friendships.map((f) => ({
       friendshipId: f.id,
-      friend: f.userId === userId ? f.friend : f.user,
+      friend: f.senderId === userId ? f.receiver : f.sender,
       since: f.createdAt,
     }));
 
@@ -328,12 +328,12 @@ export const getOnlineFriends = async (req: AuthRequest, res: Response) => {
     const friendships = await prisma.friendship.findMany({
       where: {
         OR: [
-          { userId, status: 'ACCEPTED' },
-          { friendId: userId, status: 'ACCEPTED' },
+          { senderId: userId, status: 'ACCEPTED' },
+          { receiverId: userId, status: 'ACCEPTED' },
         ],
       },
       include: {
-        user: {
+        sender: {
           select: {
             id: true,
             username: true,
@@ -342,7 +342,7 @@ export const getOnlineFriends = async (req: AuthRequest, res: Response) => {
             customStatus: true,
           },
         },
-        friend: {
+        receiver: {
           select: {
             id: true,
             username: true,
@@ -358,7 +358,7 @@ export const getOnlineFriends = async (req: AuthRequest, res: Response) => {
     const onlineFriends = friendships
       .map((f) => ({
         friendshipId: f.id,
-        friend: f.userId === userId ? f.friend : f.user,
+        friend: f.senderId === userId ? f.receiver : f.sender,
       }))
       .filter((f) => f.friend.status !== 'OFFLINE');
 
@@ -386,8 +386,8 @@ export const blockUser = async (req: AuthRequest, res: Response) => {
     // Check if already blocked
     const existingBlock = await prisma.block.findUnique({
       where: {
-        userId_blockedId: {
-          userId,
+        blockerId_blockedId: {
+          blockerId: userId,
           blockedId: id,
         },
       },
@@ -401,8 +401,8 @@ export const blockUser = async (req: AuthRequest, res: Response) => {
     await prisma.friendship.deleteMany({
       where: {
         OR: [
-          { userId, friendId: id },
-          { userId: id, friendId: userId },
+          { senderId: userId, receiverId: id },
+          { senderId: id, receiverId: userId },
         ],
       },
     });
@@ -410,7 +410,7 @@ export const blockUser = async (req: AuthRequest, res: Response) => {
     // Create block
     const block = await prisma.block.create({
       data: {
-        userId,
+        blockerId: userId,
         blockedId: id,
       },
       include: {
@@ -443,8 +443,8 @@ export const unblockUser = async (req: AuthRequest, res: Response) => {
 
     const block = await prisma.block.findUnique({
       where: {
-        userId_blockedId: {
-          userId,
+        blockerId_blockedId: {
+          blockerId: userId,
           blockedId: id,
         },
       },
@@ -456,8 +456,8 @@ export const unblockUser = async (req: AuthRequest, res: Response) => {
 
     await prisma.block.delete({
       where: {
-        userId_blockedId: {
-          userId,
+        blockerId_blockedId: {
+          blockerId: userId,
           blockedId: id,
         },
       },
@@ -480,7 +480,7 @@ export const getBlockedUsers = async (req: AuthRequest, res: Response) => {
     const userId = req.user!.userId;
 
     const blocks = await prisma.block.findMany({
-      where: { userId },
+      where: { blockerId: userId },
       include: {
         blocked: {
           select: {

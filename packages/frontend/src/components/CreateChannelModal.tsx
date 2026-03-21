@@ -27,7 +27,6 @@ export function CreateChannelModal({ isOpen, onClose, serverId }: CreateChannelM
       await createChannel(serverId, {
         name: formData.name.toLowerCase().replace(/\s+/g, '-'),
         type: formData.type,
-        nsfw: formData.nsfw,
       });
       setFormData({ name: '', type: 'TEXT', nsfw: false });
       onClose();

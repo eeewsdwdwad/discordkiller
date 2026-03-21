@@ -32,8 +32,8 @@ export const EventDetailPage = () => {
 
   if (loading || !currentEvent) {
     return (
-      <div className="flex items-center justify-center h-screen">
-        <div className="text-gray-400">Loading event...</div>
+      <div className="flex items-center justify-center h-screen bg-background-primary">
+        <div className="text-text-secondary">Loading event...</div>
       </div>
     );
   }
@@ -76,12 +76,12 @@ export const EventDetailPage = () => {
   };
 
   return (
-    <div className="flex-1 flex flex-col bg-gray-900">
+    <div className="flex-1 flex flex-col bg-background-primary">
       {/* Header */}
-      <div className="bg-gray-800 border-b border-gray-700 p-4">
+      <div className="bg-background-secondary border-b border-border-primary p-4">
         <button
           onClick={() => navigate(-1)}
-          className="flex items-center gap-2 text-gray-400 hover:text-white mb-4"
+          className="flex items-center gap-2 text-text-secondary hover:text-text-primary mb-4"
         >
           <ArrowLeft className="w-4 h-4" />
           Back
@@ -104,7 +104,7 @@ export const EventDetailPage = () => {
               <h1 className="text-2xl font-bold text-white">{currentEvent.name}</h1>
             </div>
 
-            <div className="flex items-center gap-4 text-sm text-gray-400 mb-3">
+            <div className="flex items-center gap-4 text-sm text-text-secondary mb-3">
               <div className="flex items-center gap-2">
                 <Calendar className="w-4 h-4" />
                 <span>
@@ -121,12 +121,12 @@ export const EventDetailPage = () => {
             </div>
 
             {currentEvent.channel && (
-              <div className="text-sm text-gray-400 mb-3">
+              <div className="text-sm text-text-secondary mb-3">
                 Channel: #{currentEvent.channel.name}
               </div>
             )}
 
-            <div className="flex items-center gap-2 text-sm text-gray-400">
+            <div className="flex items-center gap-2 text-sm text-text-secondary">
               <img
                 src={currentEvent.creator.avatar || '/default-avatar.png'}
                 alt={currentEvent.creator.username}
@@ -174,14 +174,14 @@ export const EventDetailPage = () => {
       </div>
 
       {/* Tabs */}
-      <div className="bg-gray-800 border-b border-gray-700 px-4">
+      <div className="bg-background-secondary border-b border-border-primary px-4">
         <div className="flex gap-4">
           <button
             onClick={() => setSelectedTab('details')}
             className={`py-3 px-2 border-b-2 transition-colors ${
               selectedTab === 'details'
-                ? 'border-blue-500 text-white'
-                : 'border-transparent text-gray-400 hover:text-white'
+                ? 'border-primary-500 text-white'
+                : 'border-transparent text-text-secondary hover:text-white'
             }`}
           >
             Details
@@ -190,8 +190,8 @@ export const EventDetailPage = () => {
             onClick={() => setSelectedTab('rsvps')}
             className={`py-3 px-2 border-b-2 transition-colors ${
               selectedTab === 'rsvps'
-                ? 'border-blue-500 text-white'
-                : 'border-transparent text-gray-400 hover:text-white'
+                ? 'border-primary-500 text-white'
+                : 'border-transparent text-text-secondary hover:text-white'
             }`}
           >
             <Users className="w-4 h-4 inline mr-1" />
@@ -205,16 +205,16 @@ export const EventDetailPage = () => {
         {selectedTab === 'details' && (
           <div className="max-w-3xl">
             {currentEvent.description && (
-              <div className="bg-gray-800 rounded-lg p-4 mb-4">
+              <div className="bg-background-secondary rounded-lg p-4 mb-4">
                 <h2 className="text-lg font-semibold text-white mb-2">Description</h2>
-                <p className="text-gray-300 whitespace-pre-wrap">{currentEvent.description}</p>
+                <p className="text-text-secondary whitespace-pre-wrap">{currentEvent.description}</p>
               </div>
             )}
 
             {currentEvent.recurring && currentEvent.recurrence && (
-              <div className="bg-gray-800 rounded-lg p-4">
+              <div className="bg-background-secondary rounded-lg p-4">
                 <h2 className="text-lg font-semibold text-white mb-2">Recurrence</h2>
-                <p className="text-gray-300">
+                <p className="text-text-secondary">
                   Repeats every {currentEvent.recurrence.interval}{' '}
                   {currentEvent.recurrence.frequency.toLowerCase()}
                 </p>
@@ -226,7 +226,7 @@ export const EventDetailPage = () => {
         {selectedTab === 'rsvps' && (
           <div className="max-w-3xl space-y-4">
             {goingRsvps.length > 0 && (
-              <div className="bg-gray-800 rounded-lg p-4">
+              <div className="bg-background-secondary rounded-lg p-4">
                 <h2 className="text-lg font-semibold text-white mb-3">
                   Going ({goingRsvps.length})
                 </h2>
@@ -246,7 +246,7 @@ export const EventDetailPage = () => {
             )}
 
             {interestedRsvps.length > 0 && (
-              <div className="bg-gray-800 rounded-lg p-4">
+              <div className="bg-background-secondary rounded-lg p-4">
                 <h2 className="text-lg font-semibold text-white mb-3">
                   Interested ({interestedRsvps.length})
                 </h2>
@@ -266,7 +266,7 @@ export const EventDetailPage = () => {
             )}
 
             {currentEvent.rsvps.length === 0 && (
-              <div className="text-center text-gray-400 py-8">
+              <div className="text-center text-text-secondary py-8">
                 No RSVPs yet. Be the first to respond!
               </div>
             )}

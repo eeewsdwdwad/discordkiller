@@ -94,21 +94,21 @@ const AutoModPage: React.FC = () => {
     return labels[type] || type;
   };
 
-  if (loading) return <div className="p-6">Loading...</div>;
+  if (loading) return <div className="p-6 bg-background-primary text-text-secondary">Loading...</div>;
 
   return (
-    <div className="flex-1 flex flex-col h-screen bg-gray-900">
-      <div className="p-6 border-b border-gray-800">
-        <h1 className="text-2xl font-bold text-white mb-2">AutoMod Settings</h1>
-        <p className="text-gray-400">Configure automated moderation for your server</p>
+    <div className="flex-1 flex flex-col h-screen bg-background-primary">
+      <div className="p-6 border-b border-border-primary">
+        <h1 className="text-2xl font-bold text-text-primary mb-2">AutoMod Settings</h1>
+        <p className="text-text-secondary">Configure automated moderation for your server</p>
       </div>
-      <div className="flex border-b border-gray-800">
+      <div className="flex border-b border-border-primary">
         <button onClick={() => setActiveTab('rules')}
-          className={`px-6 py-3 font-medium ${activeTab === 'rules' ? 'text-blue-400 border-b-2 border-blue-400' : 'text-gray-400 hover:text-gray-300'}`}>
+          className={`px-6 py-3 font-medium ${activeTab === 'rules' ? 'text-primary-500 border-b-2 border-primary-500' : 'text-text-secondary hover:text-text-primary'}`}>
           Rules
         </button>
         <button onClick={() => setActiveTab('log')}
-          className={`px-6 py-3 font-medium ${activeTab === 'log' ? 'text-blue-400 border-b-2 border-blue-400' : 'text-gray-400 hover:text-gray-300'}`}>
+          className={`px-6 py-3 font-medium ${activeTab === 'log' ? 'text-primary-500 border-b-2 border-primary-500' : 'text-text-secondary hover:text-text-primary'}`}>
           Mod Log
         </button>
       </div>
@@ -116,12 +116,12 @@ const AutoModPage: React.FC = () => {
         {activeTab === 'rules' && (
           <div className="space-y-4">
             <div className="flex justify-between items-center mb-4">
-              <p className="text-gray-400">{rules.length} active rules</p>
+              <p className="text-text-secondary">{rules.length} active rules</p>
               <Button onClick={() => setShowCreateModal(true)}>Create Rule</Button>
             </div>
             {rules.length === 0 ? (
               <Card><div className="text-center py-8">
-                <p className="text-gray-400 mb-4">No automod rules configured</p>
+                <p className="text-text-secondary mb-4">No automod rules configured</p>
                 <Button onClick={() => setShowCreateModal(true)}>Create Your First Rule</Button>
               </div></Card>
             ) : (
@@ -130,15 +130,15 @@ const AutoModPage: React.FC = () => {
                   <div className="flex items-start justify-between">
                     <div className="flex-1">
                       <div className="flex items-center gap-3 mb-2">
-                        <h3 className="text-lg font-semibold text-white">{rule.name}</h3>
-                        <span className="px-2 py-1 text-xs rounded bg-gray-700 text-gray-300">
+                        <h3 className="text-lg font-semibold text-text-primary">{rule.name}</h3>
+                        <span className="px-2 py-1 text-xs rounded bg-background-tertiary text-text-secondary">
                           {getRuleTypeLabel(rule.type)}
                         </span>
-                        <span className={`px-2 py-1 text-xs rounded ${rule.enabled ? 'bg-green-900 text-green-300' : 'bg-gray-700 text-gray-400'}`}>
+                        <span className={`px-2 py-1 text-xs rounded ${rule.enabled ? 'bg-success-500/20 text-success-500' : 'bg-background-tertiary text-text-muted'}`}>
                           {rule.enabled ? 'Enabled' : 'Disabled'}
                         </span>
                       </div>
-                      <div className="text-sm text-gray-400 space-y-1">
+                      <div className="text-sm text-text-secondary space-y-1">
                         <div><span className="font-medium">Actions:</span>{' '}
                           {Array.isArray(rule.actions) ? rule.actions.map((a: any) => getActionLabel(a.type)).join(', ') : getActionLabel(rule.actions.type)}
                         </div>
@@ -161,22 +161,22 @@ const AutoModPage: React.FC = () => {
         )}
         {activeTab === 'log' && (
           <div className="space-y-4">
-            <p className="text-gray-400 mb-4">{actions.length} recent actions</p>
+            <p className="text-text-secondary mb-4">{actions.length} recent actions</p>
             {actions.length === 0 ? (
-              <Card><div className="text-center py-8"><p className="text-gray-400">No moderation actions yet</p></div></Card>
+              <Card><div className="text-center py-8"><p className="text-text-secondary">No moderation actions yet</p></div></Card>
             ) : (
               actions.map(action => (
                 <Card key={action.id}>
                   <div className="flex items-start gap-4">
                     <div className="flex-1">
                       <div className="flex items-center gap-2 mb-1">
-                        <span className="font-medium text-white">{action.user.username}</span>
-                        <span className="text-gray-400">•</span>
-                        <span className="text-gray-400 capitalize">{action.type}</span>
-                        {action.duration && (<><span className="text-gray-400">•</span><span className="text-gray-400">{action.duration}s</span></>)}
+                        <span className="font-medium text-text-primary">{action.user.username}</span>
+                        <span className="text-text-muted">•</span>
+                        <span className="text-text-secondary capitalize">{action.type}</span>
+                        {action.duration && (<><span className="text-text-muted">•</span><span className="text-text-secondary">{action.duration}s</span></>)}
                       </div>
-                      {action.reason && <p className="text-sm text-gray-400">{action.reason}</p>}
-                      <p className="text-xs text-gray-500 mt-1">
+                      {action.reason && <p className="text-sm text-text-secondary">{action.reason}</p>}
+                      <p className="text-xs text-text-muted mt-1">
                         {action.moderator ? `By ${action.moderator.username}` : 'By AutoMod'} • {new Date(action.createdAt).toLocaleString()}
                       </p>
                     </div>

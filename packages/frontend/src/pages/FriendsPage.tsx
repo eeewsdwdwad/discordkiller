@@ -173,7 +173,7 @@ const FriendsPage: React.FC = () => {
     if (loading) {
       return (
         <div className="flex items-center justify-center h-64">
-          <div className="text-gray-400">Loading...</div>
+          <div className="text-text-secondary">Loading...</div>
         </div>
       );
     }
@@ -183,7 +183,7 @@ const FriendsPage: React.FC = () => {
         return (
           <div className="space-y-2">
             {friends.length === 0 ? (
-              <div className="text-center py-12 text-gray-400">
+              <div className="text-center py-12 text-text-secondary">
                 No friends yet. Add some friends to get started!
               </div>
             ) : (
@@ -204,7 +204,7 @@ const FriendsPage: React.FC = () => {
         return (
           <div className="space-y-2">
             {onlineFriends.length === 0 ? (
-              <div className="text-center py-12 text-gray-400">
+              <div className="text-center py-12 text-text-secondary">
                 No friends online
               </div>
             ) : (
@@ -225,7 +225,7 @@ const FriendsPage: React.FC = () => {
         return (
           <div className="space-y-2">
             {pendingRequests.length === 0 ? (
-              <div className="text-center py-12 text-gray-400">
+              <div className="text-center py-12 text-text-secondary">
                 No pending friend requests
               </div>
             ) : (
@@ -246,7 +246,7 @@ const FriendsPage: React.FC = () => {
         return (
           <div className="space-y-2">
             {suggestions.length === 0 ? (
-              <div className="text-center py-12 text-gray-400">
+              <div className="text-center py-12 text-text-secondary">
                 No friend suggestions available
               </div>
             ) : (
@@ -267,7 +267,7 @@ const FriendsPage: React.FC = () => {
         return (
           <div className="space-y-2">
             {blockedUsers.length === 0 ? (
-              <div className="text-center py-12 text-gray-400">
+              <div className="text-center py-12 text-text-secondary">
                 No blocked users
               </div>
             ) : (
@@ -289,22 +289,22 @@ const FriendsPage: React.FC = () => {
   };
 
   return (
-    <div className="flex flex-col h-screen bg-gray-900">
-      <div className="flex-shrink-0 border-b border-gray-800 p-4">
-        <h1 className="text-2xl font-bold text-white mb-4">Friends</h1>
+    <div className="flex flex-col h-screen bg-background-primary">
+      <div className="flex-shrink-0 border-b border-border-primary p-4">
+        <h1 className="text-2xl font-bold text-text-primary mb-4">Friends</h1>
 
         <div className="flex items-center space-x-4 mb-4">
           <button
             onClick={() => handleTabChange('all')}
             className={`px-4 py-2 rounded-lg transition-colors ${
               activeTab === 'all'
-                ? 'bg-indigo-600 text-white'
-                : 'text-gray-400 hover:text-white hover:bg-gray-800'
+                ? 'bg-primary-500 text-white'
+                : 'text-text-secondary hover:text-text-primary hover:bg-background-tertiary'
             }`}
           >
             All Friends
             {friends.length > 0 && (
-              <span className="ml-2 text-xs bg-gray-700 px-2 py-1 rounded-full">
+              <span className="ml-2 text-xs bg-background-tertiary px-2 py-1 rounded-full">
                 {friends.length}
               </span>
             )}
@@ -314,13 +314,13 @@ const FriendsPage: React.FC = () => {
             onClick={() => handleTabChange('online')}
             className={`px-4 py-2 rounded-lg transition-colors ${
               activeTab === 'online'
-                ? 'bg-indigo-600 text-white'
-                : 'text-gray-400 hover:text-white hover:bg-gray-800'
+                ? 'bg-primary-500 text-white'
+                : 'text-text-secondary hover:text-text-primary hover:bg-background-tertiary'
             }`}
           >
             Online
             {onlineFriends.length > 0 && (
-              <span className="ml-2 text-xs bg-green-600 px-2 py-1 rounded-full">
+              <span className="ml-2 text-xs bg-success-500 px-2 py-1 rounded-full">
                 {onlineFriends.length}
               </span>
             )}
@@ -330,13 +330,13 @@ const FriendsPage: React.FC = () => {
             onClick={() => handleTabChange('pending')}
             className={`px-4 py-2 rounded-lg transition-colors ${
               activeTab === 'pending'
-                ? 'bg-indigo-600 text-white'
-                : 'text-gray-400 hover:text-white hover:bg-gray-800'
+                ? 'bg-primary-500 text-white'
+                : 'text-text-secondary hover:text-text-primary hover:bg-background-tertiary'
             }`}
           >
             Pending
             {pendingRequests.length > 0 && (
-              <span className="ml-2 text-xs bg-yellow-600 px-2 py-1 rounded-full">
+              <span className="ml-2 text-xs bg-warning-500 px-2 py-1 rounded-full">
                 {pendingRequests.length}
               </span>
             )}
@@ -346,8 +346,8 @@ const FriendsPage: React.FC = () => {
             onClick={() => handleTabChange('suggestions')}
             className={`px-4 py-2 rounded-lg transition-colors ${
               activeTab === 'suggestions'
-                ? 'bg-indigo-600 text-white'
-                : 'text-gray-400 hover:text-white hover:bg-gray-800'
+                ? 'bg-primary-500 text-white'
+                : 'text-text-secondary hover:text-text-primary hover:bg-background-tertiary'
             }`}
           >
             Suggestions
@@ -357,8 +357,8 @@ const FriendsPage: React.FC = () => {
             onClick={() => handleTabChange('blocked')}
             className={`px-4 py-2 rounded-lg transition-colors ${
               activeTab === 'blocked'
-                ? 'bg-indigo-600 text-white'
-                : 'text-gray-400 hover:text-white hover:bg-gray-800'
+                ? 'bg-primary-500 text-white'
+                : 'text-text-secondary hover:text-text-primary hover:bg-background-tertiary'
             }`}
           >
             Blocked

@@ -49,3 +49,4 @@ export { EmojiPicker } from './EmojiPicker';
 export { EmojiManagement } from './EmojiManagement';
 export { QuickSwitcher } from './QuickSwitcher';
 export { ShortcutsHelpModal } from './ShortcutsHelpModal';
+export { HomeScreen } from './HomeScreen';

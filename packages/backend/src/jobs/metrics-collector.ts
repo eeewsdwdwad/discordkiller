@@ -1,6 +1,6 @@
 import cron from 'node-cron';
-import { MetricsService } from '../modules/insights/metrics.service';
-import { logger } from '../utils/logger';
+import { MetricsService } from '../modules/insights/metrics.service.js';
+import { logger } from '../utils/logger.js';
 
 const metricsService = new MetricsService();
 

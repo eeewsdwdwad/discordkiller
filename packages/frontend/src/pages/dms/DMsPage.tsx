@@ -151,21 +151,21 @@ export default function DMsPage() {
   return (
     <div className="flex h-screen">
       {/* Conversations List */}
-      <div className="w-64 bg-gray-800 border-r border-gray-700 overflow-y-auto">
-        <div className="p-4 border-b border-gray-700">
-          <h2 className="text-xl font-bold text-white">Direct Messages</h2>
+      <div className="w-64 bg-background-secondary border-r border-border-primary overflow-y-auto">
+        <div className="p-4 border-b border-border-primary">
+          <h2 className="text-xl font-bold text-text-primary">Direct Messages</h2>
         </div>
         <div className="space-y-1 p-2">
           {conversations.map((conv) => (
             <button
               key={conv.id}
               onClick={() => navigate(`/dms/${conv.otherUser.id}`)}
-              className={`w-full p-3 rounded flex items-center space-x-3 hover:bg-gray-700 transition ${
-                userId === conv.otherUser.id ? 'bg-gray-700' : ''
+              className={`w-full p-3 rounded flex items-center space-x-3 hover:bg-background-tertiary transition ${
+                userId === conv.otherUser.id ? 'bg-background-tertiary' : ''
               }`}
             >
               <div className="relative">
-                <div className="w-10 h-10 rounded-full bg-gray-600 flex items-center justify-center">
+                <div className="w-10 h-10 rounded-full bg-background-tertiary flex items-center justify-center">
                   {conv.otherUser.avatar ? (
                     <img
                       src={conv.otherUser.avatar}
@@ -173,30 +173,30 @@ export default function DMsPage() {
                       className="w-full h-full rounded-full"
                     />
                   ) : (
-                    <span className="text-white font-semibold">
+                    <span className="text-text-primary font-semibold">
                       {conv.otherUser.username[0].toUpperCase()}
                     </span>
                   )}
                 </div>
                 <div
-                  className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-gray-800 ${
+                  className={`absolute bottom-0 right-0 w-3 h-3 rounded-full border-2 border-background-secondary ${
                     conv.otherUser.status === 'ONLINE'
-                      ? 'bg-green-500'
+                      ? 'bg-success-500'
                       : conv.otherUser.status === 'IDLE'
-                      ? 'bg-yellow-500'
+                      ? 'bg-warning-500'
                       : conv.otherUser.status === 'DND'
-                      ? 'bg-red-500'
-                      : 'bg-gray-500'
+                      ? 'bg-error-500'
+                      : 'bg-text-muted'
                   }`}
                 />
               </div>
               <div className="flex-1 text-left">
                 <div className="flex items-center justify-between">
-                  <span className="text-white font-medium">
+                  <span className="text-text-primary font-medium">
                     {conv.otherUser.username}
                   </span>
                   {conv.unreadCount > 0 && (
-                    <span className="bg-red-500 text-white text-xs rounded-full px-2 py-0.5">
+                    <span className="bg-error-500 text-white text-xs rounded-full px-2 py-0.5">
                       {conv.unreadCount}
                     </span>
                   )}
@@ -212,9 +212,9 @@ export default function DMsPage() {
         {userId && selectedConversation ? (
           <>
             {/* Header */}
-            <div className="h-16 bg-gray-800 border-b border-gray-700 flex items-center px-4">
+            <div className="h-16 bg-background-secondary border-b border-border-primary flex items-center px-4">
               <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 rounded-full bg-gray-600 flex items-center justify-center">
+                <div className="w-10 h-10 rounded-full bg-background-tertiary flex items-center justify-center">
                   {selectedConversation.otherUser.avatar ? (
                     <img
                       src={selectedConversation.otherUser.avatar}
@@ -222,19 +222,19 @@ export default function DMsPage() {
                       className="w-full h-full rounded-full"
                     />
                   ) : (
-                    <span className="text-white font-semibold">
+                    <span className="text-text-primary font-semibold">
                       {selectedConversation.otherUser.username[0].toUpperCase()}
                     </span>
                   )}
                 </div>
-                <span className="text-white font-semibold">
+                <span className="text-text-primary font-semibold">
                   {selectedConversation.otherUser.username}
                 </span>
               </div>
             </div>
 
             {/* Messages */}
-            <div className="flex-1 overflow-y-auto p-4 space-y-4">
+            <div className="flex-1 overflow-y-auto p-4 space-y-4 bg-background-primary">
               {messages.map((message) => (
                 <div
                   key={message.id}
@@ -245,8 +245,8 @@ export default function DMsPage() {
                   <div
                     className={`max-w-md px-4 py-2 rounded-lg ${
                       message.senderId === currentUser?.id
-                        ? 'bg-blue-600 text-white'
-                        : 'bg-gray-700 text-white'
+                        ? 'bg-primary-500 text-white'
+                        : 'bg-background-secondary text-text-primary'
                     }`}
                   >
                     <p>{message.content}</p>
@@ -260,7 +260,7 @@ export default function DMsPage() {
               ))}
               {isTyping && (
                 <div className="flex justify-start">
-                  <div className="bg-gray-700 text-white px-4 py-2 rounded-lg">
+                  <div className="bg-background-secondary text-text-primary px-4 py-2 rounded-lg">
                     <span className="italic">typing...</span>
                   </div>
                 </div>
@@ -268,18 +268,18 @@ export default function DMsPage() {
             </div>
 
             {/* Input */}
-            <form onSubmit={sendMessage} className="p-4 bg-gray-800 border-t border-gray-700">
+            <form onSubmit={sendMessage} className="p-4 bg-background-secondary border-t border-border-primary">
               <input
                 type="text"
                 value={messageInput}
                 onChange={handleInputChange}
                 placeholder={`Message @${selectedConversation.otherUser.username}`}
-                className="w-full px-4 py-2 bg-gray-700 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-2 bg-background-tertiary text-text-primary rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 placeholder-text-muted"
               />
             </form>
           </>
         ) : (
-          <div className="flex-1 flex items-center justify-center text-gray-400">
+          <div className="flex-1 flex items-center justify-center text-text-secondary bg-background-primary">
             <p>Select a conversation to start messaging</p>
           </div>
         )}

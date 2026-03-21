@@ -212,10 +212,18 @@ class SocketService {
     this.socket?.off(event, callback);
   }
 
+  on(event: string, callback: any) {
+    this.socket?.on(event, callback);
+  }
+
+  emit(event: string, ...args: any[]) {
+    this.socket?.emit(event, ...args);
+  }
+
   getSocket() {
     return this.socket;
   }
 }
 
 export const socketService = new SocketService();
-export const socket = socketService.getSocket() || socketService;
+export const socket = socketService;

@@ -43,6 +43,10 @@ model User {
   user_badges        user_badges[]
   activities         Activity[]
   spotifyConnection  SpotifyConnection?
+  sentFriendRequests     Friendship[] @relation("SentFriendRequests")
+  receivedFriendRequests Friendship[] @relation("ReceivedFriendRequests")
+  blockedUsers           Block[]      @relation("BlockedUsers")
+  blockedBy              Block[]      @relation("BlockedBy")
 
   @@map("users")
 }
@@ -95,15 +99,17 @@ enum ChannelType {
 }
 
 model Channel {
-  id         String      @id @default(uuid())
-  serverId   String      @map("server_id")
-  name       String
-  type       ChannelType @default(TEXT)
-  position   Int         @default(0)
-  categoryId String?     @map("category_id")
-  nsfw       Boolean     @default(false)
-  createdAt  DateTime    @default(now()) @map("created_at")
-  updatedAt  DateTime    @updatedAt @map("updated_at")
+  id              String      @id @default(uuid())
+  serverId        String      @map("server_id")
+  name            String
+  type            ChannelType @default(TEXT)
+  position        Int         @default(0)
+  categoryId      String?     @map("category_id")
+  nsfw            Boolean     @default(false)
+  slowmode        Int?        @default(0)
+  slowmodeExempt  String[]    @default([]) @map("slowmode_exempt")
+  createdAt       DateTime    @default(now()) @map("created_at")
+  updatedAt       DateTime    @updatedAt @map("updated_at")
 
   server        Server         @relation(fields: [serverId], references: [id], onDelete: Cascade)
   messages      Message[]
@@ -667,6 +673,131 @@ model ForumVote {
   @@map("forum_votes")
 }
 
-// Server Analytics and Insights
+// Server Boost System
+
+model ServerBoost {
+  id        String   @id @default(uuid())
+  serverId  String   @map("server_id")
+  userId    String   @map("user_id")
+  expiresAt DateTime @map("expires_at")
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@index([serverId])
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("server_boosts")
+}
+
+// Notifications System
+
+enum NotificationType {
+  MESSAGE
+  MENTION
+  REPLY
+  FRIEND_REQUEST
+  SERVER_INVITE
+  SYSTEM
+}
+
+enum NotificationLevel {
+  ALL
+  MENTIONS
+  NONE
+}
+
+model Notification {
+  id        String           @id @default(uuid())
+  userId    String           @map("user_id")
+  type      NotificationType
+  title     String
+  message   String           @db.Text
+  data      Json?
+  read      Boolean          @default(false)
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  @@index([userId, read])
+  @@index([userId, createdAt])
+  @@map("notifications")
+}
+
+model NotificationSettings {
+  id             String            @id @default(uuid())
+  userId         String            @map("user_id")
+  serverId       String?           @map("server_id")
+  channelId      String?           @map("channel_id")
+  level          NotificationLevel @default(ALL)
+  keywords       String[]          @default([])
+  muteUntil      DateTime?         @map("mute_until")
+  soundEnabled   Boolean           @default(true) @map("sound_enabled")
+  desktopEnabled Boolean           @default(true) @map("desktop_enabled")
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @updatedAt @map("updated_at")
+
+  @@unique([userId, serverId, channelId], name: "userId_serverId_channelId")
+  @@index([userId])
+  @@map("notification_settings")
+}
+
+// Friend System
+
+enum FriendshipStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+}
+
+model Friendship {
+  id         String           @id @default(uuid())
+  senderId   String           @map("sender_id")
+  receiverId String           @map("receiver_id")
+  status     FriendshipStatus @default(PENDING)
+  createdAt  DateTime         @default(now()) @map("created_at")
+  updatedAt  DateTime         @updatedAt @map("updated_at")
+
+  sender   User @relation("SentFriendRequests", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver User @relation("ReceivedFriendRequests", fields: [receiverId], references: [id], onDelete: Cascade)
+
+  @@unique([senderId, receiverId])
+  @@index([senderId])
+  @@index([receiverId])
+  @@index([status])
+  @@map("friendships")
+}
+
+model Block {
+  id        String   @id @default(uuid())
+  blockerId String   @map("blocker_id")
+  blockedId String   @map("blocked_id")
+  reason    String?
+  createdAt DateTime @default(now()) @map("created_at")
+
+  blocker User @relation("BlockedUsers", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked User @relation("BlockedBy", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@unique([blockerId, blockedId])
+  @@index([blockerId])
+  @@index([blockedId])
+  @@map("blocks")
+}
+
+// Slash Commands System
+
+model Command {
+  id          String   @id @default(uuid())
+  serverId    String?  @map("server_id")
+  channelId   String?  @map("channel_id")
+  name        String
+  description String
+  options     Json?
+  enabled     Boolean  @default(true)
+  createdBy   String   @map("created_by")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  @@unique([serverId, name])
+  @@index([serverId])
+  @@index([channelId])
+  @@map("commands")
+}
 
 // Server Analytics and Insights

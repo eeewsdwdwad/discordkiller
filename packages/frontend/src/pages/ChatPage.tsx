@@ -9,6 +9,7 @@ import { useEventSocket } from '../hooks/useEventSocket';
 import { socketService } from '../lib/socket';
 import VoiceChannel from '../components/VoiceChannel';
 import { NotificationCenter } from '../components/NotificationCenter';
+import { HomeScreen } from '../components/HomeScreen';
 import {
   ServerListWithActions,
   ChannelList,
@@ -177,7 +178,7 @@ export function ChatPage() {
   }
 
   return (
-    <div className="flex h-screen bg-gray-900">
+    <div className="flex h-screen bg-background-primary">
       {/* Server List Sidebar */}
       <ServerListWithActions />
 
@@ -189,17 +190,17 @@ export function ChatPage() {
         {currentChannel ? (
           <>
             {/* Channel Header */}
-            <div className="h-12 bg-gray-800 border-b border-gray-700 flex items-center justify-between px-4">
+            <div className="h-12 bg-background-secondary border-b border-border-primary flex items-center justify-between px-4">
               <div className="flex items-center">
-                <span className="text-xl text-gray-400 mr-2">
+                <span className="text-xl text-text-secondary mr-2">
                   {currentChannel.type === 'TEXT' ? '#' : '🔊'}
                 </span>
-                <span className="text-white font-semibold">{currentChannel.name}</span>
+                <span className="text-text-primary font-semibold">{currentChannel.name}</span>
               </div>
               <div className="flex items-center gap-2">
                 <button
                   onClick={() => setIsSearchOpen(true)}
-                  className="p-2 text-gray-400 hover:text-white hover:bg-gray-700 rounded transition-colors"
+                  className="p-2 text-text-secondary hover:text-text-primary hover:bg-background-tertiary rounded transition-colors"
                   title="Search messages (Ctrl+F)"
                 >
                   <Search className="w-5 h-5" />
@@ -217,20 +218,22 @@ export function ChatPage() {
             {/* Message Input */}
             <MessageInput channelId={currentChannel.id} />
           </>
-        ) : (
-          <div className="flex-1 flex items-center justify-center">
+        ) : currentServer ? (
+          <div className="flex-1 flex items-center justify-center bg-background-primary">
             <div className="text-center">
-              <p className="text-gray-400 text-lg mb-2">
-                {currentServer ? 'Select a channel to start chatting' : 'Select a server to get started'}
+              <p className="text-text-secondary text-lg mb-2">
+                Select a channel to start chatting
               </p>
             </div>
           </div>
+        ) : (
+          <HomeScreen />
         )}
       </div>
 
       {/* Member List Sidebar */}
       {currentServer && (
-        <div className="w-60 bg-gray-800 border-l border-gray-700 overflow-y-auto">
+        <div className="w-60 bg-background-secondary border-l border-border-primary overflow-y-auto">
           <MemberList serverId={currentServer.id} />
         </div>
       )}

@@ -134,7 +134,7 @@ const AuditLogPage: React.FC = () => {
   const renderChanges = (changes: any) => {
     if (!changes) return null;
     return (
-      <div className="text-sm text-gray-600 mt-1">
+      <div className="text-sm text-text-secondary mt-1">
         {Object.entries(changes).map(([key, value]) => (
           <div key={key}>
             <span className="font-medium">{key}:</span> {JSON.stringify(value)}
@@ -145,21 +145,21 @@ const AuditLogPage: React.FC = () => {
   };
 
   return (
-    <div className="p-6">
+    <div className="p-6 bg-background-primary min-h-screen">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold mb-2">Audit Log</h1>
-        <p className="text-gray-600">View all server actions and changes</p>
+        <h1 className="text-2xl font-bold text-text-primary mb-2">Audit Log</h1>
+        <p className="text-text-secondary">View all server actions and changes</p>
       </div>
 
-      <div className="bg-white rounded-lg shadow p-4 mb-6">
-        <h2 className="text-lg font-semibold mb-4">Filters</h2>
+      <div className="bg-background-secondary rounded-lg shadow p-4 mb-6">
+        <h2 className="text-lg font-semibold text-text-primary mb-4">Filters</h2>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           <div>
-            <label className="block text-sm font-medium mb-1">Action Type</label>
+            <label className="block text-sm font-medium text-text-primary mb-1">Action Type</label>
             <select
               value={actionFilter}
               onChange={(e) => { setActionFilter(e.target.value); setPage(0); }}
-              className="w-full border rounded px-3 py-2"
+              className="w-full bg-background-tertiary border border-border-primary text-text-primary rounded px-3 py-2 focus:ring-2 focus:ring-primary-500"
             >
               <option value="">All Actions</option>
               {actionTypes.map(action => (
@@ -169,11 +169,11 @@ const AuditLogPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">Target Type</label>
+            <label className="block text-sm font-medium text-text-primary mb-1">Target Type</label>
             <select
               value={targetTypeFilter}
               onChange={(e) => { setTargetTypeFilter(e.target.value); setPage(0); }}
-              className="w-full border rounded px-3 py-2"
+              className="w-full bg-background-tertiary border border-border-primary text-text-primary rounded px-3 py-2 focus:ring-2 focus:ring-primary-500"
             >
               <option value="">All Types</option>
               {targetTypes.map(type => (
@@ -183,18 +183,18 @@ const AuditLogPage: React.FC = () => {
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">User ID</label>
+            <label className="block text-sm font-medium text-text-primary mb-1">User ID</label>
             <input
               type="text"
               value={userIdFilter}
               onChange={(e) => { setUserIdFilter(e.target.value); setPage(0); }}
               placeholder="Filter by user ID"
-              className="w-full border rounded px-3 py-2"
+              className="w-full bg-background-tertiary border border-border-primary text-text-primary rounded px-3 py-2 focus:ring-2 focus:ring-primary-500 placeholder-text-muted"
             />
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">Start Date</label>
+            <label className="block text-sm font-medium text-text-primary mb-1">Start Date</label>
             <input
               type="datetime-local"
               value={startDate}

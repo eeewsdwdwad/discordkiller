@@ -40,15 +40,15 @@ export function ActivitySettingsPage() {
   if (!user) return null;
 
   return (
-    <div className="max-w-4xl mx-auto p-6">
+    <div className="max-w-4xl mx-auto p-6 bg-background-primary min-h-screen">
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-white mb-2">Activity Status</h1>
-        <p className="text-gray-400">Manage your rich presence and activity status</p>
+        <h1 className="text-2xl font-bold text-text-primary mb-2">Activity Status</h1>
+        <p className="text-text-secondary">Manage your rich presence and activity status</p>
       </div>
 
       {/* Current Activity */}
-      <div className="bg-gray-800 rounded-lg p-6 mb-6">
-        <h2 className="text-lg font-semibold text-white mb-4">Current Activity</h2>
+      <div className="bg-background-secondary rounded-lg p-6 mb-6">
+        <h2 className="text-lg font-semibold text-text-primary mb-4">Current Activity</h2>
 
         {currentActivity ? (
           <div className="space-y-4">
@@ -56,13 +56,13 @@ export function ActivitySettingsPage() {
             <div className="flex gap-3">
               <button
                 onClick={() => setShowSetActivity(true)}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+                className="px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors"
               >
                 Change Activity
               </button>
               <button
                 onClick={handleClearActivity}
-                className="px-4 py-2 bg-gray-700 text-white rounded-lg hover:bg-gray-600 transition-colors"
+                className="px-4 py-2 bg-background-tertiary text-text-primary rounded-lg hover:bg-background-hover transition-colors"
               >
                 Clear Activity
               </button>
@@ -70,11 +70,11 @@ export function ActivitySettingsPage() {
           </div>
         ) : (
           <div className="text-center py-8">
-            <Activity className="w-12 h-12 text-gray-600 mx-auto mb-3" />
-            <p className="text-gray-400 mb-4">No activity set</p>
+            <Activity className="w-12 h-12 text-text-muted mx-auto mb-3" />
+            <p className="text-text-secondary mb-4">No activity set</p>
             <button
               onClick={() => setShowSetActivity(true)}
-              className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
+              className="px-4 py-2 bg-primary-500 text-white rounded-lg hover:bg-primary-600 transition-colors"
             >
               Set Activity
             </button>
@@ -84,13 +84,13 @@ export function ActivitySettingsPage() {
 
       {/* Spotify Connection */}
       <div className="mb-6">
-        <h2 className="text-lg font-semibold text-white mb-4">Connections</h2>
+        <h2 className="text-lg font-semibold text-text-primary mb-4">Connections</h2>
         <SpotifyConnection onConnect={loadCurrentActivity} />
       </div>
 
       {/* Activity History */}
-      <div className="bg-gray-800 rounded-lg p-6">
-        <h2 className="text-lg font-semibold text-white mb-4">Activity History</h2>
+      <div className="bg-background-secondary rounded-lg p-6">
+        <h2 className="text-lg font-semibold text-text-primary mb-4">Activity History</h2>
         <ActivityHistory />
       </div>
 

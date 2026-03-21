@@ -40,10 +40,13 @@ import videosRoutes from './modules/videos/videos.routes.js';
 import botsRoutes from './modules/bots/bots.routes.js';
 import botApiRoutes from './modules/bots/botApi.routes.js';
 import webhooksRoutes from './modules/bots/webhooks.routes.js';
+import adminRoutes from './modules/admin/admin.routes.js';
+import feedRoutes from './modules/feed/feed.routes.js';
 import queryMetricsRoutes from './routes/metrics.routes.js';
 import healthRoutes from './routes/health.routes.js';
 import rateLimitRoutes from './routes/rate-limit.routes.js';
 import { logger } from './utils/logger.js';
+import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 
 const app = express();
 
@@ -89,6 +92,7 @@ app.use(metricsMiddleware);
 
 // Health and metrics endpoints (no auth required)
 app.use('/', healthRoutes);
+app.use('/api', healthRoutes); // Also mount at /api for consistency
 app.use('/api/metrics', queryMetricsRoutes);
 
 // Swagger API Documentation
@@ -137,6 +141,7 @@ app.use('/api/search', searchRoutes);
 app.use('/api/badges', badgesRoutes);
 app.use('/api', activitiesRoutes);
 app.use('/api/dms', dmsRoutes);
+app.use('/api/feed', feedRoutes);
 app.use('/api/templates', templatesRoutes);
 app.use('/api/videos', videosRoutes);
 
@@ -145,28 +150,13 @@ app.use('/api/bots', botsRoutes);
 app.use('/api/v1', botApiLimiter, botApiRoutes);
 app.use('/api/webhooks', webhooksRoutes);
 
+// Admin routes
+app.use('/api/admin', adminRoutes);
+
 // 404 handler
-app.use((req, res) => {
-  res.status(404).json({ error: 'Route not found' });
-});
+app.use(notFoundHandler);
 
 // Error handler
-app.use((err: any, req: express.Request, res: express.Response, next: express.NextFunction) => {
-  logger.error('Unhandled error', {
-    error: err,
-    message: err.message,
-    status: err.status,
-    correlationId: (req as any).correlationId,
-    path: req.path,
-    method: req.method,
-    ...(env.NODE_ENV === 'development' && { stack: err.stack })
-  });
-
-  res.status(err.status || 500).json({
-    error: env.NODE_ENV === 'production'
-      ? 'Internal server error'
-      : err.message
-  });
-});
+app.use(errorHandler);
 
 export default app;

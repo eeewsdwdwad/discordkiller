@@ -66,15 +66,15 @@ export function TwoFactorSettingsPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-900 text-white flex items-center justify-center">
-        <div className="text-gray-400">Loading...</div>
+      <div className="min-h-screen bg-background-primary text-text-primary flex items-center justify-center">
+        <div className="text-text-secondary">Loading...</div>
       </div>
     );
   }
 
   if (showSetup) {
     return (
-      <div className="min-h-screen bg-gray-900 text-white flex items-center justify-center p-4">
+      <div className="min-h-screen bg-background-primary text-text-primary flex items-center justify-center p-4">
         <TwoFactorSetup
           onComplete={() => {
             setShowSetup(false);
@@ -87,17 +87,17 @@ export function TwoFactorSettingsPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white p-6">
+    <div className="min-h-screen bg-background-primary text-text-primary p-6">
       <div className="max-w-2xl mx-auto">
         <h1 className="text-3xl font-bold mb-6">Two-Factor Authentication</h1>
 
         {error && (
-          <div className="bg-red-500/10 border border-red-500 text-red-500 rounded p-4 mb-6">
+          <div className="bg-error-500/10 border border-error-500 text-error-500 rounded p-4 mb-6">
             {error}
           </div>
         )}
 
-        <div className="bg-gray-800 rounded-lg p-6 mb-6">
+        <div className="bg-background-secondary rounded-lg p-6 mb-6">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h2 className="text-xl font-semibold mb-2">Status</h2>

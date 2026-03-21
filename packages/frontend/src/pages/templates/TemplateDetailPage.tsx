@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import axios from 'axios';
 
@@ -96,20 +96,20 @@ export default function TemplateDetailPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gray-900 flex items-center justify-center">
-        <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
+      <div className="min-h-screen bg-background-primary flex items-center justify-center">
+        <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary-500"></div>
       </div>
     );
   }
 
   if (!template) {
     return (
-      <div className="min-h-screen bg-gray-900 text-white flex items-center justify-center">
+      <div className="min-h-screen bg-background-primary text-text-primary flex items-center justify-center">
         <div className="text-center">
           <h2 className="text-2xl font-bold mb-2">Template not found</h2>
           <button
             onClick={() => navigate('/templates')}
-            className="text-blue-500 hover:underline"
+            className="text-primary-500 hover:underline"
           >
             Back to templates
           </button>
@@ -119,11 +119,11 @@ export default function TemplateDetailPage() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white">
+    <div className="min-h-screen bg-background-primary text-text-primary">
       <div className="max-w-4xl mx-auto px-4 py-8">
         <button
           onClick={() => navigate('/templates')}
-          className="mb-6 text-gray-400 hover:text-white"
+          className="mb-6 text-text-secondary hover:text-text-primary"
         >
           ← Back to templates
         </button>
@@ -146,7 +146,7 @@ export default function TemplateDetailPage() {
           )}
           <div className="flex-1">
             <h1 className="text-3xl font-bold mb-2">{template.name}</h1>
-            <p className="text-gray-400 mb-2">{template.category}</p>
+            <p className="text-text-secondary mb-2">{template.category}</p>
             <div className="flex items-center gap-4 text-sm">
               <span>⭐ {template.rating.toFixed(1)} ({template.reviews.length} reviews)</span>
               <span>{template.uses.toLocaleString()} uses</span>
@@ -154,42 +154,42 @@ export default function TemplateDetailPage() {
           </div>
         </div>
 
-        <div className="bg-gray-800 rounded-lg p-6 mb-6">
+        <div className="bg-background-secondary rounded-lg p-6 mb-6">
           <h2 className="text-xl font-semibold mb-4">Use this template</h2>
           <input
             type="text"
             placeholder="Server name"
             value={serverName}
             onChange={(e) => setServerName(e.target.value)}
-            className="w-full px-4 py-2 bg-gray-700 rounded-lg mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="w-full px-4 py-2 bg-background-tertiary rounded-lg mb-4 focus:outline-none focus:ring-2 focus:ring-primary-500"
           />
           <button
             onClick={handleUseTemplate}
             disabled={creating}
-            className="w-full bg-blue-600 hover:bg-blue-700 px-6 py-3 rounded-lg font-semibold disabled:opacity-50"
+            className="w-full bg-primary-600 hover:bg-primary-700 px-6 py-3 rounded-lg font-semibold disabled:opacity-50"
           >
             {creating ? 'Creating...' : 'Create Server'}
           </button>
         </div>
 
-        <div className="bg-gray-800 rounded-lg p-6 mb-6">
+        <div className="bg-background-secondary rounded-lg p-6 mb-6">
           <h2 className="text-xl font-semibold mb-4">Description</h2>
-          <p className="text-gray-300">{template.description}</p>
+          <p className="text-text-secondary">{template.description}</p>
         </div>
 
-        <div className="bg-gray-800 rounded-lg p-6">
+        <div className="bg-background-secondary rounded-lg p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-xl font-semibold">Reviews</h2>
             <button
               onClick={() => setShowReviewForm(!showReviewForm)}
-              className="text-blue-500 hover:underline"
+              className="text-primary-500 hover:underline"
             >
               Write a review
             </button>
           </div>
 
           {showReviewForm && (
-            <div className="mb-6 p-4 bg-gray-700 rounded-lg">
+            <div className="mb-6 p-4 bg-background-tertiary rounded-lg">
               <div className="mb-4">
                 <label className="block mb-2">Rating</label>
                 <div className="flex gap-2">
@@ -198,7 +198,7 @@ export default function TemplateDetailPage() {
                       key={star}
                       onClick={() => setReviewRating(star)}
                       className={`text-2xl ${
-                        star <= reviewRating ? 'text-yellow-500' : 'text-gray-500'
+                        star <= reviewRating ? 'text-warning-500' : 'text-text-muted'
                       }`}
                     >
                       ★
@@ -210,19 +210,19 @@ export default function TemplateDetailPage() {
                 placeholder="Your review (optional)"
                 value={reviewComment}
                 onChange={(e) => setReviewComment(e.target.value)}
-                className="w-full px-4 py-2 bg-gray-600 rounded-lg mb-4 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-2 bg-background-hover rounded-lg mb-4 focus:outline-none focus:ring-2 focus:ring-primary-500"
                 rows={3}
               />
               <div className="flex gap-2">
                 <button
                   onClick={handleSubmitReview}
-                  className="bg-blue-600 hover:bg-blue-700 px-4 py-2 rounded-lg"
+                  className="bg-primary-600 hover:bg-primary-700 px-4 py-2 rounded-lg"
                 >
                   Submit
                 </button>
                 <button
                   onClick={() => setShowReviewForm(false)}
-                  className="bg-gray-600 hover:bg-gray-500 px-4 py-2 rounded-lg"
+                  className="bg-background-hover hover:bg-background-tertiary px-4 py-2 rounded-lg"
                 >
                   Cancel
                 </button>
@@ -231,11 +231,11 @@ export default function TemplateDetailPage() {
           )}
 
           {template.reviews.length === 0 ? (
-            <p className="text-gray-400">No reviews yet</p>
+            <p className="text-text-secondary">No reviews yet</p>
           ) : (
             <div className="space-y-4">
               {template.reviews.map((review) => (
-                <div key={review.id} className="border-t border-gray-700 pt-4">
+                <div key={review.id} className="border-t border-border-primary pt-4">
                   <div className="flex items-center gap-3 mb-2">
                     {review.user.avatar && (
                       <img
@@ -246,7 +246,7 @@ export default function TemplateDetailPage() {
                     )}
                     <div>
                       <p className="font-semibold">{review.user.username}</p>
-                      <div className="flex items-center gap-2 text-sm text-gray-400">
+                      <div className="flex items-center gap-2 text-sm text-text-secondary">
                         <span>{'★'.repeat(review.rating)}{'☆'.repeat(5 - review.rating)}</span>
                         <span>•</span>
                         <span>{new Date(review.createdAt).toLocaleDateString()}</span>
@@ -254,7 +254,7 @@ export default function TemplateDetailPage() {
                     </div>
                   </div>
                   {review.comment && (
-                    <p className="text-gray-300 ml-11">{review.comment}</p>
+                    <p className="text-text-secondary ml-11">{review.comment}</p>
                   )}
                 </div>
               ))}

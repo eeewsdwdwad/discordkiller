@@ -25,13 +25,13 @@ export const EventsPage = () => {
   const pastEvents = events.filter((e) => new Date(e.startTime) <= new Date());
 
   return (
-    <div className="flex-1 flex flex-col bg-gray-900">
+    <div className="flex-1 flex flex-col bg-background-primary">
       {/* Header */}
-      <div className="bg-gray-800 border-b border-gray-700 p-4">
+      <div className="bg-background-secondary border-b border-border-primary p-4">
         <div className="flex items-center justify-between mb-4">
           <div className="flex items-center gap-3">
-            <Calendar className="w-6 h-6 text-white" />
-            <h1 className="text-2xl font-bold text-white">Events</h1>
+            <Calendar className="w-6 h-6 text-text-primary" />
+            <h1 className="text-2xl font-bold text-text-primary">Events</h1>
           </div>
           <Button onClick={() => setShowCreateModal(true)}>
             <Plus className="w-4 h-4 mr-2" />
@@ -45,8 +45,8 @@ export const EventsPage = () => {
             onClick={() => setFilter('upcoming')}
             className={`px-4 py-2 rounded transition-colors ${
               filter === 'upcoming'
-                ? 'bg-blue-600 text-white'
-                : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+                ? 'bg-primary-500 text-white'
+                : 'bg-background-tertiary text-text-secondary hover:bg-background-hover'
             }`}
           >
             Upcoming ({upcomingEvents.length})
@@ -55,8 +55,8 @@ export const EventsPage = () => {
             onClick={() => setFilter('past')}
             className={`px-4 py-2 rounded transition-colors ${
               filter === 'past'
-                ? 'bg-blue-600 text-white'
-                : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+                ? 'bg-primary-500 text-white'
+                : 'bg-background-tertiary text-text-secondary hover:bg-background-hover'
             }`}
           >
             Past ({pastEvents.length})
@@ -65,8 +65,8 @@ export const EventsPage = () => {
             onClick={() => setFilter('all')}
             className={`px-4 py-2 rounded transition-colors ${
               filter === 'all'
-                ? 'bg-blue-600 text-white'
-                : 'bg-gray-700 text-gray-300 hover:bg-gray-600'
+                ? 'bg-primary-500 text-white'
+                : 'bg-background-tertiary text-text-secondary hover:bg-background-hover'
             }`}
           >
             All ({events.length})
@@ -78,13 +78,13 @@ export const EventsPage = () => {
       <div className="flex-1 overflow-y-auto p-4">
         {loading ? (
           <div className="flex items-center justify-center h-64">
-            <div className="text-gray-400">Loading events...</div>
+            <div className="text-text-secondary">Loading events...</div>
           </div>
         ) : events.length === 0 ? (
           <div className="flex flex-col items-center justify-center h-64 text-center">
-            <Calendar className="w-16 h-16 text-gray-600 mb-4" />
-            <h2 className="text-xl font-semibold text-gray-400 mb-2">No events yet</h2>
-            <p className="text-gray-500 mb-4">
+            <Calendar className="w-16 h-16 text-text-muted mb-4" />
+            <h2 className="text-xl font-semibold text-text-secondary mb-2">No events yet</h2>
+            <p className="text-text-muted mb-4">
               Create your first event to get started
             </p>
             <Button onClick={() => setShowCreateModal(true)}>

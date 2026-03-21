@@ -80,7 +80,13 @@ export const useDiscoveryStore = create<DiscoveryState>((set, get) => ({
       const params = new URLSearchParams({
         page: pagination.page.toString(),
         limit: pagination.limit.toString(),
-        ...filters,
+      });
+
+      // Add filters to params
+      Object.entries(filters).forEach(([key, value]) => {
+        if (value !== undefined && value !== null && key !== 'tags') {
+          params.append(key, String(value));
+        }
       });
 
       if (filters.tags && filters.tags.length > 0) {

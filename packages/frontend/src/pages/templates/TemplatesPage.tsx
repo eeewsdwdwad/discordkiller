@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
 
@@ -65,11 +65,11 @@ export default function TemplatesPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-900 text-white">
+    <div className="min-h-screen bg-background-primary text-text-primary">
       <div className="max-w-7xl mx-auto px-4 py-8">
         <div className="mb-8">
           <h1 className="text-4xl font-bold mb-2">Server Templates</h1>
-          <p className="text-gray-400">
+          <p className="text-text-secondary">
             Start your server with a pre-made template
           </p>
         </div>
@@ -80,12 +80,12 @@ export default function TemplatesPage() {
             placeholder="Search templates..."
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            className="flex-1 px-4 py-2 bg-gray-800 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="flex-1 px-4 py-2 bg-background-secondary text-text-primary rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500 placeholder-text-muted"
           />
           <select
             value={sortBy}
             onChange={(e) => setSortBy(e.target.value)}
-            className="px-4 py-2 bg-gray-800 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+            className="px-4 py-2 bg-background-secondary text-text-primary rounded-lg focus:outline-none focus:ring-2 focus:ring-primary-500"
           >
             <option value="popular">Most Popular</option>
             <option value="rating">Highest Rated</option>
@@ -100,8 +100,8 @@ export default function TemplatesPage() {
               onClick={() => setSelectedCategory(category)}
               className={`px-4 py-2 rounded-lg transition ${
                 selectedCategory === category
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-gray-800 text-gray-300 hover:bg-gray-700'
+                  ? 'bg-primary-600 text-text-primary'
+                  : 'bg-background-secondary text-text-secondary hover:bg-background-hover'
               }`}
             >
               {category}
@@ -111,10 +111,10 @@ export default function TemplatesPage() {
 
         {loading ? (
           <div className="text-center py-12">
-            <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-500"></div>
+            <div className="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-primary-500"></div>
           </div>
         ) : templates.length === 0 ? (
-          <div className="text-center py-12 text-gray-400">
+          <div className="text-center py-12 text-text-secondary">
             No templates found
           </div>
         ) : (
@@ -122,7 +122,7 @@ export default function TemplatesPage() {
             {templates.map((template) => (
               <div
                 key={template.id}
-                className="bg-gray-800 rounded-lg overflow-hidden hover:shadow-xl transition cursor-pointer"
+                className="bg-background-secondary rounded-lg overflow-hidden hover:shadow-xl transition cursor-pointer"
                 onClick={() => handleUseTemplate(template.id)}
               >
                 {template.banner && (
@@ -143,20 +143,20 @@ export default function TemplatesPage() {
                     )}
                     <div>
                       <h3 className="font-semibold text-lg">{template.name}</h3>
-                      <p className="text-sm text-gray-400">{template.category}</p>
+                      <p className="text-sm text-text-secondary">{template.category}</p>
                     </div>
                   </div>
-                  <p className="text-gray-300 text-sm mb-4 line-clamp-2">
+                  <p className="text-text-secondary text-sm mb-4 line-clamp-2">
                     {template.description}
                   </p>
-                  <div className="flex items-center justify-between text-sm text-gray-400">
+                  <div className="flex items-center justify-between text-sm text-text-muted">
                     <div className="flex items-center gap-4">
                       <span>⭐ {template.rating.toFixed(1)}</span>
                       <span>💬 {template._count.reviews}</span>
                     </div>
                     <span>{template.uses.toLocaleString()} uses</span>
                   </div>
-                  <div className="mt-3 pt-3 border-t border-gray-700 flex items-center gap-2">
+                  <div className="mt-3 pt-3 border-t border-border-primary flex items-center gap-2">
                     {template.creator.avatar && (
                       <img
                         src={template.creator.avatar}
@@ -164,7 +164,7 @@ export default function TemplatesPage() {
                         className="w-6 h-6 rounded-full"
                       />
                     )}
-                    <span className="text-sm text-gray-400">
+                    <span className="text-sm text-text-secondary">
                       by {template.creator.username}
                     </span>
                   </div>

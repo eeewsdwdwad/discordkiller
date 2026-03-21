@@ -77,6 +77,17 @@ export class WebRTCManager {
     this.userId = userId;
 
     try {
+      // Check if mediaDevices is available
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        const isSecureContext = window.isSecureContext;
+        const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+
+        if (!isSecureContext && !isLocalhost) {
+          throw new Error('Voice/video requires HTTPS. Please access the app via HTTPS or localhost.');
+        }
+        throw new Error('Your browser does not support audio/video capture. Please use a modern browser like Chrome, Firefox, or Edge.');
+      }
+
       // Get user media
       this.localStream = await navigator.mediaDevices.getUserMedia({
         audio: {
@@ -288,6 +299,17 @@ export class WebRTCManager {
 
   async startScreenShare(): Promise<MediaStream> {
     try {
+      // Check if getDisplayMedia is available
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) {
+        const isSecureContext = window.isSecureContext;
+        const isLocalhost = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
+
+        if (!isSecureContext && !isLocalhost) {
+          throw new Error('Screen sharing requires HTTPS. Please access the app via HTTPS or localhost.');
+        }
+        throw new Error('Screen sharing is not supported in your browser. Please use a modern browser like Chrome, Firefox, or Edge.');
+      }
+
       this.screenStream = await navigator.mediaDevices.getDisplayMedia({
         video: {
           width: { ideal: 1920 },

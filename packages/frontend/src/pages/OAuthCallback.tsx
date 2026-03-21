@@ -1,11 +1,12 @@
 import { useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore';
+import api from '../lib/api';
 
 export default function OAuthCallback() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { setTokens } = useAuthStore();
+  const setAuth = useAuthStore((state) => state.setAuth);
 
   useEffect(() => {
     const accessToken = searchParams.get('accessToken');
@@ -19,12 +20,21 @@ export default function OAuthCallback() {
     }
 
     if (accessToken && refreshToken) {
-      setTokens(accessToken, refreshToken);
-      navigate('/');
+      // Fetch user data with the access token
+      api.defaults.headers.common['Authorization'] = `Bearer ${accessToken}`;
+      api.get('/auth/me')
+        .then((response) => {
+          setAuth(response.data, accessToken, refreshToken);
+          navigate('/');
+        })
+        .catch((error) => {
+          console.error('Failed to fetch user:', error);
+          navigate('/login?error=oauth_failed');
+        });
     } else {
       navigate('/login?error=oauth_failed');
     }
-  }, [searchParams, navigate, setTokens]);
+  }, [searchParams, navigate, setAuth]);
 
   return (
     <div className="flex items-center justify-center min-h-screen">
