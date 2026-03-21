@@ -26,21 +26,21 @@ model User {
   createdAt    DateTime   @default(now()) @map("created_at")
   updatedAt    DateTime   @updatedAt @map("updated_at")
 
-  serverMembers    ServerMember[]
-  ownedServers     Server[]           @relation("ServerOwner")
-  messages         Message[]
-  voiceSessions    VoiceSession[]
-  uploadedFiles    File[]
-  TwoFactorAuth    TwoFactorAuth?
-  Emoji            Emoji[]
-  ServerTemplate   ServerTemplate[]
-  TemplateReview   TemplateReview[]
-  ServerFolder     ServerFolder[]
-  AuditLog         AuditLog[]
-  forumPosts       ForumPost[]
-  forumReplies     ForumReply[]
-  forumVotes       ForumVote[]
-  user_badges      user_badges[]
+  serverMembers  ServerMember[]
+  ownedServers   Server[]         @relation("ServerOwner")
+  messages       Message[]
+  voiceSessions  VoiceSession[]
+  uploadedFiles  File[]
+  TwoFactorAuth  TwoFactorAuth?
+  Emoji          Emoji[]
+  ServerTemplate ServerTemplate[]
+  TemplateReview TemplateReview[]
+  ServerFolder   ServerFolder[]
+  AuditLog       AuditLog[]
+  forumPosts     ForumPost[]
+  forumReplies   ForumReply[]
+  forumVotes     ForumVote[]
+  user_badges    user_badges[]
 
   @@map("users")
 }

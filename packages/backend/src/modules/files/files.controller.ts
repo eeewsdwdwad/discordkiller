@@ -2,9 +2,9 @@ import { Response } from 'express';
 import { uploadFileSchema, FILE_SIZE_LIMITS } from '@nexus/shared';
 import prisma from '../../config/database.js';
 import { AuthRequest } from '../../middleware/auth.js';
-import fs from 'fs/promises';
-import path from 'path';
+import { promises as fs } from 'fs';
 import { logger } from '../../utils/logger.js';
+import { processImage, isProcessableImage, cleanupProcessedImages } from '../../utils/image-processor.js';
 
 /**
  * Upload a file to a channel.
