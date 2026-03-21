@@ -12,11 +12,16 @@
     "type-check": "pnpm --filter \"./packages/*\" type-check"
   },
   "devDependencies": {
-    "prettier": "^3.2.5",
-    "typescript": "^5.4.2"
+    "prettier": "^3.8.1",
+    "typescript": "^5.9.3"
   },
   "engines": {
     "node": ">=20.0.0",
     "pnpm": ">=8.0.0"
+  },
+  "pnpm": {
+    "overrides": {
+      "flatted": "3.4.2"
+    }
   }
 }
