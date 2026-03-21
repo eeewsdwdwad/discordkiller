@@ -8,6 +8,8 @@ interface UserAvatarProps {
   size?: 'sm' | 'md' | 'lg' | 'xl';
   showStatus?: boolean;
   onContextMenu?: (e: React.MouseEvent) => void;
+  onClick?: () => void;
+  userId?: string;
 }
 
 const sizeConfig = {
@@ -23,22 +25,37 @@ export function UserAvatar({
   status = UserStatus.OFFLINE,
   size = 'md',
   showStatus = false,
-  onContextMenu
+  onContextMenu,
+  onClick
 }: UserAvatarProps) {
   const config = sizeConfig[size];
   const initials = username.slice(0, 2).toUpperCase();
+  const isClickable = onClick || onContextMenu;
 
   return (
-    <div className="relative inline-block" onContextMenu={onContextMenu}>
+    <div
+      className="relative inline-block"
+      onContextMenu={onContextMenu}
+      onClick={onClick}
+      role={onClick ? 'button' : undefined}
+      tabIndex={onClick ? 0 : undefined}
+      onKeyDown={onClick ? (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          onClick();
+        }
+      } : undefined}
+      aria-label={onClick ? `View ${username}'s profile` : undefined}
+    >
       {avatar ? (
         <img
           src={avatar}
           alt={username}
-          className={`${config.container} rounded-full object-cover bg-gray-700 ${onContextMenu ? 'cursor-pointer' : ''}`}
+          className={`${config.container} rounded-full object-cover bg-gray-700 ${isClickable ? 'cursor-pointer' : ''}`}
         />
       ) : (
         <div
-          className={`${config.container} ${config.text} rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center font-semibold text-white ${onContextMenu ? 'cursor-pointer' : ''}`}
+          className={`${config.container} ${config.text} rounded-full bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center font-semibold text-white ${isClickable ? 'cursor-pointer' : ''}`}
         >
           {initials}
         </div>

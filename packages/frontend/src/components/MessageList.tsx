@@ -1,13 +1,16 @@
 import { useEffect, useRef, useState } from 'react';
 import { useMessageStore } from '../stores/messageStore';
 import { useAuthStore } from '../stores/authStore';
+import { useToastStore } from '../stores/toastStore';
 import { UserAvatar } from './UserAvatar';
 import { ContextMenu } from './ContextMenu';
 import { FilePreview } from './FilePreview';
 import { MessageReactions } from './MessageReactions';
 import { ReactionPicker } from './ReactionPicker';
 import { Embed } from './Embed';
+import { DeleteMessageModal } from './DeleteMessageModal';
 import { getFileDownloadUrl } from '../lib/files-api';
+import { useUserProfileModalStore } from '../stores/userProfileModalStore';
 
 interface MessageListProps {
   channelId: string;
@@ -16,9 +19,17 @@ interface MessageListProps {
 export function MessageList({ channelId }: MessageListProps) {
   const { messages, fetchMessages, isLoading, addReaction, removeReaction } = useMessageStore();
   const { user } = useAuthStore();
+  const { openProfile } = useUserProfileModalStore();
+  const { addToast } = useToastStore();
   const messagesEndRef = useRef<HTMLDivElement>(null);
+  const editTextareaRef = useRef<HTMLTextAreaElement>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [editContent, setEditContent] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+  const [deleteModal, setDeleteModal] = useState<{
+    messageId: string;
+    content: string;
+  } | null>(null);
   const [reactionPicker, setReactionPicker] = useState<{
     messageId: string;
     position: { x: number; y: number };
@@ -50,6 +61,34 @@ export function MessageList({ channelId }: MessageListProps) {
     scrollToBottom();
   }, [channelMessages]);
 
+  useEffect(() => {
+    if (editingId && editTextareaRef.current) {
+      const textarea = editTextareaRef.current;
+      textarea.focus();
+      textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+
+      // Auto-resize textarea
+      textarea.style.height = 'auto';
+      textarea.style.height = textarea.scrollHeight + 'px';
+    }
+  }, [editingId]);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      // Up arrow to edit last own message
+      if (e.key === 'ArrowUp' && !editingId && document.activeElement?.tagName !== 'INPUT' && document.activeElement?.tagName !== 'TEXTAREA') {
+        const ownMessages = channelMessages.filter(m => m.userId === user?.id);
+        if (ownMessages.length > 0) {
+          const lastMessage = ownMessages[ownMessages.length - 1];
+          handleEdit(lastMessage.id, lastMessage.content);
+        }
+      }
+    };
+
+    document.addEventListener('keydown', handleKeyDown);
+    return () => document.removeEventListener('keydown', handleKeyDown);
+  }, [channelMessages, user?.id, editingId]);
+
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
@@ -60,22 +99,76 @@ export function MessageList({ channelId }: MessageListProps) {
   };
 
   const handleSaveEdit = async (messageId: string) => {
+    if (isSaving || !editContent.trim()) return;
+
+    const trimmedContent = editContent.trim();
+    const originalMessage = channelMessages.find(m => m.id === messageId);
+
+    if (!originalMessage || trimmedContent === originalMessage.content) {
+      setEditingId(null);
+      setEditContent('');
+      return;
+    }
+
+    setIsSaving(true);
+
+    // Optimistic update
+    const optimisticMessage = {
+      ...originalMessage,
+      content: trimmedContent,
+      editedAt: new Date(),
+    };
+    useMessageStore.getState().updateMessageInStore(optimisticMessage);
+
     try {
-      await useMessageStore.getState().updateMessage(messageId, editContent);
+      await useMessageStore.getState().updateMessage(messageId, trimmedContent);
       setEditingId(null);
       setEditContent('');
     } catch (error) {
+      // Revert optimistic update
+      useMessageStore.getState().updateMessageInStore(originalMessage);
       console.error('Failed to update message:', error);
+      addToast('Failed to update message. Please try again.', 'error');
+    } finally {
+      setIsSaving(false);
     }
   };
 
+  const handleCancelEdit = () => {
+    setEditingId(null);
+    setEditContent('');
+    setIsSaving(false);
+  };
+
   const handleDelete = async (messageId: string) => {
-    if (!confirm('Are you sure you want to delete this message?')) return;
+    const message = channelMessages.find(m => m.id === messageId);
+    if (!message) return;
+
+    setDeleteModal({
+      messageId,
+      content: message.content,
+    });
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteModal) return;
+
+    const { messageId } = deleteModal;
+    const originalMessage = channelMessages.find(m => m.id === messageId);
+
+    if (!originalMessage) return;
+
+    // Optimistic delete
+    useMessageStore.getState().removeMessage(messageId, channelId);
+    setDeleteModal(null);
 
     try {
       await useMessageStore.getState().deleteMessage(messageId);
     } catch (error) {
+      // Revert optimistic delete
+      useMessageStore.getState().addMessage(originalMessage);
       console.error('Failed to delete message:', error);
+      addToast('Failed to delete message. Please try again.', 'error');
     }
   };
 
@@ -200,11 +293,13 @@ export function MessageList({ channelId }: MessageListProps) {
                     status={message.user.status as any}
                     size="md"
                     showStatus
+                    onClick={() => openProfile(message.userId)}
                   />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-baseline gap-2">
                       <span
                         className="font-semibold text-white hover:underline cursor-pointer"
+                        onClick={() => openProfile(message.userId)}
                         onContextMenu={(e) => handleUserContextMenu(e, message.userId, message.user.username)}
                       >
                         {message.user.username}
@@ -215,31 +310,49 @@ export function MessageList({ channelId }: MessageListProps) {
                       )}
                     </div>
                     {editingId === message.id ? (
-                      <div className="mt-1">
-                        <input
-                          type="text"
+                      <div className="mt-1 animate-[fade-in_150ms_ease-out]">
+                        <textarea
+                          ref={editTextareaRef}
                           value={editContent}
-                          onChange={(e) => setEditContent(e.target.value)}
-                          className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded text-white"
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') handleSaveEdit(message.id);
-                            if (e.key === 'Escape') setEditingId(null);
+                          onChange={(e) => {
+                            setEditContent(e.target.value);
+                            // Auto-resize
+                            e.target.style.height = 'auto';
+                            e.target.style.height = e.target.scrollHeight + 'px';
                           }}
-                          autoFocus
+                          className="w-full px-3 py-2 bg-gray-700 border border-indigo-500 rounded text-white resize-none focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' && !e.shiftKey) {
+                              e.preventDefault();
+                              handleSaveEdit(message.id);
+                            }
+                            if (e.key === 'Escape') {
+                              handleCancelEdit();
+                            }
+                          }}
+                          rows={1}
+                          disabled={isSaving}
                         />
-                        <div className="flex gap-2 mt-2">
-                          <button
-                            onClick={() => handleSaveEdit(message.id)}
-                            className="px-3 py-1 bg-indigo-600 text-white rounded text-sm hover:bg-indigo-700"
-                          >
-                            Save
-                          </button>
-                          <button
-                            onClick={() => setEditingId(null)}
-                            className="px-3 py-1 bg-gray-600 text-white rounded text-sm hover:bg-gray-700"
-                          >
-                            Cancel
-                          </button>
+                        <div className="flex items-center justify-between mt-2">
+                          <span className="text-xs text-gray-400">
+                            escape to <span className="text-indigo-400">cancel</span> • enter to <span className="text-indigo-400">save</span>
+                          </span>
+                          <div className="flex gap-2">
+                            <button
+                              onClick={handleCancelEdit}
+                              disabled={isSaving}
+                              className="px-3 py-1 text-sm text-gray-300 hover:text-white hover:underline transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                              Cancel
+                            </button>
+                            <button
+                              onClick={() => handleSaveEdit(message.id)}
+                              disabled={isSaving || !editContent.trim()}
+                              className="px-4 py-1 bg-indigo-600 text-white rounded text-sm hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
+                            >
+                              {isSaving ? 'Saving...' : 'Save'}
+                            </button>
+                          </div>
                         </div>
                       </div>
                     ) : (
@@ -298,31 +411,49 @@ export function MessageList({ channelId }: MessageListProps) {
                   </div>
                   <div className="flex-1 min-w-0">
                     {editingId === message.id ? (
-                      <div>
-                        <input
-                          type="text"
+                      <div className="animate-[fade-in_150ms_ease-out]">
+                        <textarea
+                          ref={editTextareaRef}
                           value={editContent}
-                          onChange={(e) => setEditContent(e.target.value)}
-                          className="w-full px-3 py-2 bg-gray-700 border border-gray-600 rounded text-white"
-                          onKeyDown={(e) => {
-                            if (e.key === 'Enter') handleSaveEdit(message.id);
-                            if (e.key === 'Escape') setEditingId(null);
+                          onChange={(e) => {
+                            setEditContent(e.target.value);
+                            // Auto-resize
+                            e.target.style.height = 'auto';
+                            e.target.style.height = e.target.scrollHeight + 'px';
                           }}
-                          autoFocus
+                          className="w-full px-3 py-2 bg-gray-700 border border-indigo-500 rounded text-white resize-none focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' && !e.shiftKey) {
+                              e.preventDefault();
+                              handleSaveEdit(message.id);
+                            }
+                            if (e.key === 'Escape') {
+                              handleCancelEdit();
+                            }
+                          }}
+                          rows={1}
+                          disabled={isSaving}
                         />
-                        <div className="flex gap-2 mt-2">
-                          <button
-                            onClick={() => handleSaveEdit(message.id)}
-                            className="px-3 py-1 bg-indigo-600 text-white rounded text-sm hover:bg-indigo-700"
-                          >
-                            Save
-                          </button>
-                          <button
-                            onClick={() => setEditingId(null)}
-                            className="px-3 py-1 bg-gray-600 text-white rounded text-sm hover:bg-gray-700"
-                          >
-                            Cancel
-                          </button>
+                        <div className="flex items-center justify-between mt-2">
+                          <span className="text-xs text-gray-400">
+                            escape to <span className="text-indigo-400">cancel</span> • enter to <span className="text-indigo-400">save</span>
+                          </span>
+                          <div className="flex gap-2">
+                            <button
+                              onClick={handleCancelEdit}
+                              disabled={isSaving}
+                              className="px-3 py-1 text-sm text-gray-300 hover:text-white hover:underline transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
+                            >
+                              Cancel
+                            </button>
+                            <button
+                              onClick={() => handleSaveEdit(message.id)}
+                              disabled={isSaving || !editContent.trim()}
+                              className="px-4 py-1 bg-indigo-600 text-white rounded text-sm hover:bg-indigo-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed font-medium"
+                            >
+                              {isSaving ? 'Saving...' : 'Save'}
+                            </button>
+                          </div>
                         </div>
                       </div>
                     ) : (
@@ -359,19 +490,21 @@ export function MessageList({ channelId }: MessageListProps) {
                         />
                       </>
                     )}
-                    {user?.id === message.userId && !editingId && (
+                    {user?.id === message.userId && editingId !== message.id && (
                       <div className="absolute top-0 right-4 opacity-0 group-hover:opacity-100 transition-opacity bg-gray-800 border border-gray-700 rounded shadow-lg flex">
                         <button
                           onClick={() => handleEdit(message.id, message.content)}
-                          className="px-2 py-1 text-xs text-gray-300 hover:text-white hover:bg-gray-700"
-                          title="Edit"
+                          className="px-2 py-1 text-xs text-gray-300 hover:text-white hover:bg-gray-700 rounded-l transition-colors"
+                          title="Edit message"
+                          aria-label="Edit message"
                         >
                           ✏️
                         </button>
                         <button
                           onClick={() => handleDelete(message.id)}
-                          className="px-2 py-1 text-xs text-gray-300 hover:text-red-400 hover:bg-gray-700"
-                          title="Delete"
+                          className="px-2 py-1 text-xs text-gray-300 hover:text-red-400 hover:bg-gray-700 rounded-r transition-colors"
+                          title="Delete message"
+                          aria-label="Delete message"
                         >
                           🗑️
                         </button>
@@ -483,6 +616,14 @@ export function MessageList({ channelId }: MessageListProps) {
                 ]
               : []),
           ]}
+        />
+      )}
+      {deleteModal && (
+        <DeleteMessageModal
+          isOpen={true}
+          messageContent={deleteModal.content}
+          onClose={() => setDeleteModal(null)}
+          onConfirm={confirmDelete}
         />
       )}
     </>

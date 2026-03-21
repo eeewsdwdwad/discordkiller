@@ -3,6 +3,7 @@ import { User } from '../lib/friends-api';
 import { StickyNote } from 'lucide-react';
 import { notesApi } from '../lib/notes-api';
 import Button from './Button';
+import { useUserProfileModalStore } from '../stores/userProfileModalStore';
 
 interface FriendCardProps {
   user: User;
@@ -28,6 +29,7 @@ const FriendCard: React.FC<FriendCardProps> = ({
   onAddFriend,
 }) => {
   const [hasNote, setHasNote] = useState(false);
+  const { openProfile } = useUserProfileModalStore();
 
   useEffect(() => {
     checkForNote();
@@ -58,7 +60,19 @@ const FriendCard: React.FC<FriendCardProps> = ({
   return (
     <div className="flex items-center justify-between p-4 bg-gray-800 rounded-lg hover:bg-gray-750 transition-colors">
       <div className="flex items-center space-x-3">
-        <div className="relative">
+        <div
+          className="relative cursor-pointer"
+          onClick={() => openProfile(user.id)}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              openProfile(user.id);
+            }
+          }}
+          aria-label={`View ${user.username}'s profile`}
+        >
           {user.avatar ? (
             <img
               src={user.avatar}
@@ -80,7 +94,20 @@ const FriendCard: React.FC<FriendCardProps> = ({
         </div>
         <div className="flex-1">
           <div className="flex items-center gap-2">
-            <h3 className="text-white font-medium">{user.username}</h3>
+            <h3
+              className="text-white font-medium cursor-pointer hover:underline"
+              onClick={() => openProfile(user.id)}
+              role="button"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' || e.key === ' ') {
+                  e.preventDefault();
+                  openProfile(user.id);
+                }
+              }}
+            >
+              {user.username}
+            </h3>
             {hasNote && (
               <StickyNote className="w-4 h-4 text-yellow-500" />
             )}

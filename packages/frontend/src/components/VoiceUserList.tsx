@@ -1,4 +1,5 @@
 import { VoiceUser } from '../lib/webrtc';
+import { useUserProfileModalStore } from '../stores/userProfileModalStore';
 
 interface VoiceUserListProps {
   users: VoiceUser[];
@@ -6,6 +7,7 @@ interface VoiceUserListProps {
 }
 
 export default function VoiceUserList({ users, currentUserId }: VoiceUserListProps) {
+  const { openProfile } = useUserProfileModalStore();
   return (
     <div className="space-y-2">
       <div className="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-2">
@@ -18,7 +20,10 @@ export default function VoiceUserList({ users, currentUserId }: VoiceUserListPro
             className="flex items-center gap-3 p-2 rounded hover:bg-gray-700/50 transition-colors"
           >
             {/* Avatar */}
-            <div className="relative">
+            <div
+              className="relative cursor-pointer"
+              onClick={() => openProfile(user.userId)}
+            >
               {user.avatar ? (
                 <img
                   src={user.avatar}
@@ -39,7 +44,10 @@ export default function VoiceUserList({ users, currentUserId }: VoiceUserListPro
 
             {/* Username */}
             <div className="flex-1 min-w-0">
-              <div className="text-sm font-medium text-white truncate">
+              <div
+                className="text-sm font-medium text-white truncate cursor-pointer hover:underline"
+                onClick={() => openProfile(user.userId)}
+              >
                 {user.username}
                 {user.userId === currentUserId && (
                   <span className="text-gray-400 ml-1">(You)</span>

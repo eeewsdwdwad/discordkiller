@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useServerStore } from '../stores/serverStore';
 import { UserAvatar, Badge } from '../components';
+import { useUserProfileModalStore } from '../stores/userProfileModalStore';
 
 interface MemberListProps {
   serverId: string;
@@ -20,6 +21,7 @@ interface Member {
 
 export function MemberList({ serverId }: MemberListProps) {
   const { getServerMembers, removeMember } = useServerStore();
+  const { openProfile } = useUserProfileModalStore();
   const [members, setMembers] = useState<Member[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -91,10 +93,23 @@ export function MemberList({ serverId }: MemberListProps) {
                 status={member.user.status as any}
                 size="sm"
                 showStatus
+                onClick={() => openProfile(member.user.id, serverId)}
+                userId={member.user.id}
               />
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className="text-white font-medium truncate">
+                  <span
+                    className="text-white font-medium truncate cursor-pointer hover:underline"
+                    onClick={() => openProfile(member.user.id, serverId)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        openProfile(member.user.id, serverId);
+                      }
+                    }}
+                  >
                     {member.user.username}
                   </span>
                   <Badge variant={getRoleBadgeVariant(member.role)} size="sm">

@@ -15,10 +15,12 @@ import { dmsApi, DMConversation } from '../lib/dmsApi';
 import { friendsApi, Friend as FriendType } from '../lib/api/friends';
 import { feedApi, ActivityFeedItem } from '../lib/api/feed';
 import { useAuthStore } from '../stores/authStore';
+import { useUserProfileModalStore } from '../stores/userProfileModalStore';
 
 export function HomeScreen() {
   const navigate = useNavigate();
   const user = useAuthStore((state) => state.user);
+  const { openProfile } = useUserProfileModalStore();
   const [conversations, setConversations] = useState<DMConversation[]>([]);
   const [friends, setFriends] = useState<FriendType[]>([]);
   const [activities, setActivities] = useState<ActivityFeedItem[]>([]);
@@ -198,18 +200,20 @@ export function HomeScreen() {
                     {friends.map((friendship, index) => (
                       <div
                         key={friendship.friendshipId}
-                        className="group flex items-center gap-3 p-3 rounded-xl hover:bg-background-hover/50 transition-all duration-200 cursor-pointer animate-fade-in"
+                        className="group flex items-center gap-3 p-3 rounded-xl hover:bg-background-hover/50 transition-all duration-200 animate-fade-in"
                         style={{ animationDelay: `${index * 50}ms` }}
-                        onClick={() => navigate(`/dms/${friendship.friend.id}`)}
                       >
-                        <div className="relative">
+                        <div
+                          className="relative cursor-pointer"
+                          onClick={() => openProfile(friendship.friend.id)}
+                        >
                           <div className="w-10 h-10 rounded-full bg-gradient-to-br from-cyan-500 to-purple-500 flex items-center justify-center text-white font-semibold text-sm">
                             {getInitials(friendship.friend.username)}
                           </div>
                           <div className={`absolute bottom-0 right-0 w-3 h-3 ${getStatusColor(friendship.friend.status)} rounded-full border-2 border-background-primary ${friendship.friend.status === 'ONLINE' ? 'animate-pulse' : ''}`} />
                         </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="text-text-primary font-medium">{friendship.friend.username}</div>
+                        <div className="flex-1 min-w-0 cursor-pointer" onClick={() => navigate(`/dms/${friendship.friend.id}`)}>
+                          <div className="text-text-primary font-medium hover:underline">{friendship.friend.username}</div>
                           {friendship.friend.customStatus && (
                             <div className="text-text-secondary text-sm truncate">{friendship.friend.customStatus}</div>
                           )}
@@ -253,11 +257,13 @@ export function HomeScreen() {
                       {conversations.map((conv, index) => (
                         <div
                           key={conv.id}
-                          className="group flex items-center gap-3 p-4 rounded-xl hover:bg-background-hover/50 transition-all duration-200 cursor-pointer animate-fade-in"
+                          className="group flex items-center gap-3 p-4 rounded-xl hover:bg-background-hover/50 transition-all duration-200 animate-fade-in"
                           style={{ animationDelay: `${index * 50}ms` }}
-                          onClick={() => navigate(`/dms/${conv.otherUser.id}`)}
                         >
-                          <div className="relative">
+                          <div
+                            className="relative cursor-pointer"
+                            onClick={() => openProfile(conv.otherUser.id)}
+                          >
                             <div className="w-12 h-12 rounded-full bg-gradient-to-br from-purple-500 to-pink-500 flex items-center justify-center text-white font-semibold text-sm flex-shrink-0">
                               {getInitials(conv.otherUser.username)}
                             </div>
@@ -267,8 +273,8 @@ export function HomeScreen() {
                               </div>
                             )}
                           </div>
-                          <div className="flex-1 min-w-0">
-                            <div className="text-text-primary font-semibold">{conv.otherUser.username}</div>
+                          <div className="flex-1 min-w-0 cursor-pointer" onClick={() => navigate(`/dms/${conv.otherUser.id}`)}>
+                            <div className="text-text-primary font-semibold hover:underline">{conv.otherUser.username}</div>
                             <div className="text-text-secondary text-sm flex items-center gap-1">
                               <Clock className="w-3 h-3" />
                               {conv.lastMessageAt ? new Date(conv.lastMessageAt).toLocaleDateString() : 'No messages yet'}
