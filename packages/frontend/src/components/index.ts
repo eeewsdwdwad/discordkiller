@@ -17,3 +17,5 @@ export { UserAvatar } from './UserAvatar';
 export { StatusIndicator } from './StatusIndicator';
 export { UserProfileDisplay } from './UserProfile';
 export { ProfileEditor } from './ProfileEditor';
+export { ServerList } from './ServerList';
+export { CreateServerModal } from './CreateServerModal';

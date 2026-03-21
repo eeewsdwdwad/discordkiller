@@ -1,0 +1,47 @@
+import { useEffect } from 'react';
+import { useServerStore } from '../stores/serverStore';
+
+export function ServerList() {
+  const { servers, currentServer, setCurrentServer, fetchServers, isLoading } = useServerStore();
+
+  useEffect(() => {
+    fetchServers();
+  }, [fetchServers]);
+
+  if (isLoading) {
+    return (
+      <div className="w-20 bg-gray-900 flex flex-col items-center py-3 space-y-2">
+        <div className="w-12 h-12 bg-gray-700 rounded-full animate-pulse" />
+      </div>
+    );
+  }
+
+  return (
+    <div className="w-20 bg-gray-900 flex flex-col items-center py-3 space-y-2 overflow-y-auto">
+      {servers.map((server) => (
+        <button
+          key={server.id}
+          onClick={() => setCurrentServer(server)}
+          className={`w-12 h-12 rounded-full flex items-center justify-center transition-all hover:rounded-2xl ${
+            currentServer?.id === server.id
+              ? 'bg-indigo-600 rounded-2xl'
+              : 'bg-gray-700 hover:bg-indigo-500'
+          }`}
+          title={server.name}
+        >
+          {server.icon ? (
+            <img
+              src={server.icon}
+              alt={server.name}
+              className="w-full h-full rounded-full object-cover"
+            />
+          ) : (
+            <span className="text-white font-semibold text-lg">
+              {server.name.slice(0, 2).toUpperCase()}
+            </span>
+          )}
+        </button>
+      ))}
+    </div>
+  );
+}
