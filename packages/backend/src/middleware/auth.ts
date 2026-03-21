@@ -41,14 +41,51 @@ export const authenticate = (
 ) => {
   try {
     const authHeader = req.headers.authorization;
-    
+
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
       return res.status(401).json({ error: 'No token provided' });
     }
 
     const token = authHeader.substring(7);
     const payload = verifyAccessToken(token);
-    
+
+    req.user = payload;
+    next();
+  } catch (error) {
+    return res.status(401).json({ error: 'Invalid or expired token' });
+  }
+};
+
+/**
+ * Authentication middleware for file downloads that accepts tokens from
+ * both Authorization header and query parameter.
+ * This is needed for direct file access in <img>, <video>, <a> tags.
+ */
+export const authenticateFileAccess = (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction
+) => {
+  try {
+    let token: string | undefined;
+
+    // Try Authorization header first
+    const authHeader = req.headers.authorization;
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      token = authHeader.substring(7);
+    }
+
+    // Fall back to query parameter
+    if (!token && req.query.token) {
+      token = req.query.token as string;
+    }
+
+    if (!token) {
+      return res.status(401).json({ error: 'No token provided' });
+    }
+
+    const payload = verifyAccessToken(token);
+
     req.user = payload;
     next();
   } catch (error) {
