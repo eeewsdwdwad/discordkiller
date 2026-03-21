@@ -1,10 +1,14 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useServerStore } from '../stores/serverStore';
 import { CreateServerModal } from '../components';
 
 export function ServerListWithActions() {
   const [showCreateModal, setShowCreateModal] = useState(false);
-  const { servers, currentServer, setCurrentServer, isLoading } = useServerStore();
+  const { servers, currentServer, setCurrentServer, fetchServers, isLoading } = useServerStore();
+
+  useEffect(() => {
+    fetchServers();
+  }, [fetchServers]);
 
   const handleCreateServer = () => {
     setShowCreateModal(true);
