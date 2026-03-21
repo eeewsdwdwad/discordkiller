@@ -2,6 +2,7 @@ import { create } from 'zustand';
 import { User } from '@nexus/shared';
 import api from '../lib/api';
 import { useUserStore } from './userStore';
+import { socketService } from '../lib/socket';
 
 interface AuthState {
   user: User | null;
@@ -20,6 +21,14 @@ export const useAuthStore = create<AuthState>((set) => ({
   setUser: (user) => {
     set({ user });
     useUserStore.getState().setCurrentUser(user);
+
+    // Connect to Socket.IO when user is set
+    if (user) {
+      const token = localStorage.getItem('accessToken');
+      if (token) {
+        socketService.connect(token);
+      }
+    }
   },
 
   login: async (email, password) => {
@@ -30,6 +39,9 @@ export const useAuthStore = create<AuthState>((set) => ({
     localStorage.setItem('refreshToken', refreshToken);
     set({ user });
     useUserStore.getState().setCurrentUser(user);
+
+    // Connect to Socket.IO after login
+    socketService.connect(accessToken);
   },
 
   register: async (email, username, password) => {
@@ -40,6 +52,9 @@ export const useAuthStore = create<AuthState>((set) => ({
     localStorage.setItem('refreshToken', refreshToken);
     set({ user });
     useUserStore.getState().setCurrentUser(user);
+
+    // Connect to Socket.IO after registration
+    socketService.connect(accessToken);
   },
 
   logout: () => {
@@ -47,6 +62,9 @@ export const useAuthStore = create<AuthState>((set) => ({
     localStorage.removeItem('refreshToken');
     set({ user: null });
     useUserStore.getState().setCurrentUser(null);
+
+    // Disconnect from Socket.IO on logout
+    socketService.disconnect();
   },
 
   checkAuth: async () => {
@@ -60,6 +78,9 @@ export const useAuthStore = create<AuthState>((set) => ({
       const response = await api.get('/auth/me');
       set({ user: response.data, isLoading: false });
       useUserStore.getState().setCurrentUser(response.data);
+
+      // Connect to Socket.IO if authenticated
+      socketService.connect(token);
     } catch (error) {
       localStorage.removeItem('accessToken');
       localStorage.removeItem('refreshToken');
