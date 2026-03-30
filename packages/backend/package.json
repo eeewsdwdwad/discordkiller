@@ -20,7 +20,7 @@
   },
   "dependencies": {
     "@nexus/shared": "workspace:*",
-    "@prisma/client": "^5.22.0",
+    "@prisma/client": "^7.6.0",
     "@privacyresearch/libsignal-protocol-typescript": "^0.0.16",
     "bcrypt": "^6.0.0",
     "cheerio": "^1.2.0",
