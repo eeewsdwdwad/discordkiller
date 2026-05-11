@@ -1,5 +1,5 @@
 # Stage 1: Dependencies and build
-FROM node:20-alpine AS builder
+FROM node:26-alpine AS builder
 
 # Install pnpm
 RUN npm install -g pnpm@9
@@ -33,7 +33,7 @@ WORKDIR /app/packages/backend
 RUN pnpm build
 
 # Stage 2: Production dependencies only
-FROM node:20-alpine AS deps
+FROM node:26-alpine AS deps
 
 RUN npm install -g pnpm@9
 
@@ -47,7 +47,7 @@ COPY packages/shared/package.json ./packages/shared/
 RUN pnpm install --frozen-lockfile --prod
 
 # Stage 3: Production runtime
-FROM node:20-alpine
+FROM node:26-alpine
 
 # Create non-root user with specific UID/GID
 RUN addgroup -g 1001 -S nodejs && \
